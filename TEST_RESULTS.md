@@ -1,26 +1,34 @@
-# BAKERA TEST RESULTS — V1.2.0 (SMP04.1 – SMP09 ULTRA)
+# BAKERA TEST RESULTS — V1.2.1 (SMP04.1 – SMP10)
 
 - **Date**: 2026-12-25
-- **Unit Test Suite (`npm test`)**: **7 test files passed, 61/61 tests passed**
+- **Unit Test Suite (`npm test`)**: **8 test files passed, 69/69 tests passed** (3.62s)
   - `src/domain/engines.test.ts`: 9/9 passed
   - `src/domain/smp04.test.ts`: 12/12 passed
   - `src/domain/smp06.test.ts`: 8/8 passed
   - `src/domain/smp07.test.ts`: 9/9 passed
   - `src/domain/smp08.test.ts`: 6/6 passed
   - `src/domain/smp09.test.ts`: 9/9 passed (26-asset SHA-256 duplicate audit, Hamming perceptual distance, rotating product gallery, Product Master Data 360 with zero fake ratings, Demo Transaction Adapter multi-vendor split/idempotency/lifecycle/failure handling, strict API cache allowlist + `authScope` isolation, Central CMS Draft/Preview/Publish/Rollback)
+  - `src/domain/smp10.test.ts`: 8/8 passed (`BAKERA_MODE` default EXPERIENCE, real payment blocked in EXPERIENCE even with DB/keys, PRODUCTION missing DB / outage -> `READ_ONLY_FALLBACK` with no silent demo fallback, `PRODUCTION_LIVE`, conflicting env lock, STAGING sandbox, legacy env shim)
   - `src/server/auth.test.ts`: 8/8 passed
 - **Type Check (`tsc --noEmit` / `lint_applet`)**: Passed with 0 errors.
-- **Production Build (`npm run build` — Vite 8.4.6 + esbuild)**: Passed in **2.32s** (`compile_applet` also passed):
-  - `dist/assets/index-*.css`: `134.31 kB` (gzip `21.94 kB`)
-  - `dist/assets/index-*.js`: `390.98 kB` (gzip `87.89 kB`)
-  - `dist/assets/vendor-icons-*.js`: `25.31 kB` (gzip `8.50 kB`)
+- **Production Build (`npm run build` — Vite 8.4.6 + esbuild)**: Passed in **2.42s** (`compile_applet` also passed):
+  - `dist/assets/index-*.css`: `134.90 kB` (gzip `22.03 kB`)
+  - `dist/assets/index-*.js`: `397.84 kB` (gzip `89.75 kB`)
+  - `dist/assets/ExperienceCenterPage-*.js`: `34.74 kB` (gzip `8.85 kB`)
+  - `dist/assets/vendor-icons-*.js`: `25.49 kB` (gzip `8.58 kB`)
   - `dist/assets/vendor-react-*.js`: `432.72 kB` (gzip `133.61 kB`)
   - `dist/assets/vendor-charts-*.js`: `460.54 kB` (gzip `131.43 kB`)
   - `dist/assets/vendor-firebase-*.js`: `569.68 kB` (gzip `171.92 kB`)
   - `dist/assets/vendor-three-*.js`: `606.58 kB` (gzip `150.59 kB`)
   - `dist/assets/vendor-maplibre-*.js`: `1,004.36 kB` (gzip `266.20 kB`)
-  - `server-dist/app.mjs`: `420.9 kB` (34ms)
-- **Lighthouse / Core Web Vitals (LCP, INP, CLS)**: **Not measured locally** — run Lighthouse against the deployed Vercel Preview URL (`https://bakera-beta.vercel.app/` or PR Preview) after pushing changes.
+  - `server-dist/app.mjs`: `431.4 kB` (43ms)
+- **SMP10 Node 22 Cold-Start Smoke Checks (`server-dist/app.mjs`)**:
+  - Default `EXPERIENCE`: `GET /api/capabilities` → `200`, `Cache-Control: no-store, no-cache, must-revalidate`, `operatingMode=EXPERIENCE`, `transactionMode=EXPERIENCE_DEMO`, `checkoutDisabled=false`, `canCreateDemoOrder=true`, `canAcceptRealPayment=false`.
+  - `GET /api/diagnostics` → `200`, `Cache-Control: no-store, no-cache, must-revalidate`, `version=1.2.1`, `cacheVersion=bakera-v1.2.1-smp10`, `configConflict=false`, `checkoutCapability=enabled`, `secretsExposed=false`.
+  - `GET /api/products?limit=2` (EXPERIENCE with configured DB) → `200`, `operatingMode=EXPERIENCE`, `dataSource=DATABASE`, `transactionMode=EXPERIENCE_DEMO`, `checkoutDisabled=false`.
+  - `GET /api/public/demo-catalog?limit=2` → `200`, `transactionMode=EXPERIENCE_DEMO`, `checkoutDisabled=false`.
+  - `BAKERA_MODE=EXPERIENCE COMMERCIAL_PRODUCTION=true` → `GET /api/diagnostics` → `configConflict=true`, `transactionMode=READ_ONLY_FALLBACK`, `checkoutCapability=disabled`, `canAcceptRealPayment=false`.
+- **Lighthouse / Core Web Vitals & Playwright E2E**: **Not measured locally** — run Lighthouse and E2E checks against the deployed Vercel Preview URL (`https://bakera-beta.vercel.app/` or PR Preview) after pushing changes.
 - **Simulated Vercel Node.js 22 Cold Start (`env -i VERCEL=1 NODE_ENV=production`)**:
   - `GET /api/health` → `200 {"status":"ok","version":"1.1.0","firebaseVerifier":"node-crypto-rs256","serverless":true,"databaseConfigured":false,"taxonomyCount":520,"servicesCount":108,"provincesCount":34}`
   - `GET /api/products?limit=2&audience=consumer` (unconfigured beta) → `200 total=2442 source=demo_fallback checkoutDisabled=true img=/images/mousse-pastry.jpg`

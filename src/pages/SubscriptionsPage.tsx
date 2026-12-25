@@ -200,7 +200,7 @@ export const SubscriptionsPage: React.FC = () => {
               className="mt-0.5 accent-[#35483D]"
             />
             <span>
-              Tôi hiểu đây là lịch nhắc đặt bánh định kỳ (Beta Demo) và không tự động trừ tiền từ thẻ/tài khoản ngân hàng.
+              Tôi hiểu đây là lịch nhắc đặt bánh định kỳ (Chế độ Trải nghiệm) và không tự động trừ tiền từ thẻ/tài khoản ngân hàng.
             </span>
           </label>
 

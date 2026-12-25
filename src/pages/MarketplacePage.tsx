@@ -17,6 +17,7 @@ import {
 import { SafeImage } from '../components/SafeImage.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { useApp } from '../context/AppContext.tsx';
+import { useCapabilities } from '../context/CapabilityContext.tsx';
 import { formatVnd } from '../domain/i18n.ts';
 import { MARKETPLACE_CATEGORIES, VIETNAM_PROVINCES_34 } from '../domain/taxonomy.ts';
 import { trackEvent } from '../lib/analytics.ts';
@@ -62,14 +63,16 @@ const SORT_OPTIONS = [
 
 export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale' }> = ({ mode = 'market' }) => {
   const { t, locale, addToCart } = useApp();
+  const { capabilities } = useCapabilities();
   const { category: routeCategory } = useParams<{ category?: string }>();
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [isDemoFallback, setIsDemoFallback] = useState(false);
-  const [checkoutDisabled, setCheckoutDisabled] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [bannerCollapsed, setBannerCollapsed] = useState(false);
+  const [apiReadOnly, setApiReadOnly] = useState(false);
+  const [apiNotice, setApiNotice] = useState<string | null>(null);
+  const effectiveCheckoutDisabled = apiReadOnly || capabilities.checkoutDisabled;
 
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState(routeCategory || 'all');
@@ -134,9 +137,8 @@ export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale'
           setProducts(Array.isArray(payload?.products) ? payload.products : []);
           setTotal(Number(payload?.total ?? 0));
           setTotalPages(Number(payload?.totalPages ?? 1));
-          setIsDemoFallback(Boolean(payload?.isDemoFallback));
-          setCheckoutDisabled(Boolean(payload?.checkoutDisabled));
-          setNotice(payload?.notice || null);
+          setApiReadOnly(payload?.transactionMode === 'READ_ONLY_FALLBACK');
+          setApiNotice(payload?.readOnlyReason || payload?.notice || null);
           setFetchState('success');
         })
         .catch((err) => {
@@ -204,22 +206,31 @@ export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale'
         </div>
       </div>
 
-      {/* Explicit Read-Only Beta Fallback Banner (State 3) */}
-      {isDemoFallback && fetchState === 'success' && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#FFF6E5] border border-[#D4A657]/55 text-[#543724]">
+      {/* Unified Mode Banner (Experience Mode vs Real Read-Only Fallback) */}
+      {(capabilities.transactionMode !== 'PRODUCTION_LIVE' || apiReadOnly) && fetchState === 'success' && !bannerCollapsed && (
+        <div
+          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-2xl border text-[#543724] ${
+            apiReadOnly || capabilities.transactionMode === 'READ_ONLY_FALLBACK'
+              ? 'bg-[#8B261D]/8 border-[#8B261D]/25'
+              : 'bg-[#F5EDE1] border-[#D4A657]/40'
+          }`}
+        >
           <div className="flex items-start gap-2.5 text-xs leading-relaxed">
             <Info className="w-4 h-4 text-[#B88635] shrink-0 mt-0.5" />
-            <div>
-              <span className="font-semibold">Chế độ xem trước Beta Demo (Chỉ đọc): </span>
-              {notice || 'Đang hiển thị dữ liệu mẫu để kiểm thử giao diện. Thanh toán tạm tắt.'}
-            </div>
+            <span>{apiNotice || capabilities.bannerMessageVi}</span>
           </div>
-          <Link
-            to="/taxonomy"
-            className="text-xs font-semibold text-[#8A5A19] underline whitespace-nowrap shrink-0"
-          >
-            Xem 520+ mã danh mục
-          </Link>
+          <div className="flex items-center gap-3 shrink-0">
+            <Link to="/experience" className="text-xs font-semibold text-[#8A5A19] underline whitespace-nowrap">
+              Chẩn đoán & Demo
+            </Link>
+            <button
+              type="button"
+              onClick={() => setBannerCollapsed(true)}
+              className="text-[11px] text-[#543724]/65 hover:text-[#543724] cursor-pointer whitespace-nowrap"
+            >
+              Thu gọn
+            </button>
+          </div>
         </div>
       )}
 
@@ -476,7 +487,7 @@ export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale'
                       </div>
                       <button
                         type="button"
-                        disabled={p.stockQty <= 0 || checkoutDisabled}
+                        disabled={p.stockQty <= 0 || effectiveCheckoutDisabled}
                         onClick={() =>
                           addToCart(
                             {
@@ -499,18 +510,20 @@ export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale'
                           )
                         }
                         title={
-                          checkoutDisabled
-                            ? 'Chế độ Beta Demo chỉ đọc — cấu hình PostgreSQL để bật đặt hàng thật.'
+                          effectiveCheckoutDisabled
+                            ? capabilities.readOnlyReason || 'Tạm thời không thể đặt hàng trong trạng thái này.'
                             : undefined
                         }
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#543724] text-[#FFFDF8] text-xs font-medium hover:bg-[#3F281A] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#543724] text-[#FFFDF8] text-xs font-medium hover:bg-[#3F281A] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
                       >
                         <ShoppingBag className="w-3.5 h-3.5" />
-                        {checkoutDisabled
-                          ? 'Chỉ xem'
-                          : mode === 'wholesale'
-                            ? `Đặt ${p.moq} ${p.unit}`
-                            : t.addToCart}
+                        {p.stockQty <= 0
+                          ? 'Hết hàng'
+                          : effectiveCheckoutDisabled
+                            ? 'Tạm khóa'
+                            : mode === 'wholesale'
+                              ? `Đặt ${p.moq} ${p.unit}`
+                              : t.addToCart}
                       </button>
                     </div>
                   </div>

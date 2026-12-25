@@ -13,12 +13,14 @@ import {
   Repeat,
   Store,
   Tag,
+  X,
 } from 'lucide-react';
 import { SafeImage } from '../components/SafeImage.tsx';
 import { ProductCardV2, type ProductCardV2Item } from '../components/ProductCardV2.tsx';
 import { LazySection } from '../components/LazySection.tsx';
 import { HomepageHeroFold } from '../components/home/HomepageHeroFold.tsx';
 import { useApp } from '../context/AppContext.tsx';
+import { useCapabilities } from '../context/CapabilityContext.tsx';
 import { formatVnd } from '../domain/i18n.ts';
 import {
   getCakeDesignTemplates,
@@ -52,6 +54,8 @@ const CAKE_TEMPLATE_HIGHLIGHTS = getCakeDesignTemplates().slice(0, 4);
 
 export const HomePage: React.FC = () => {
   const { locale, deliveryCity, recentlyViewed, showToast } = useApp();
+  const { capabilities } = useCapabilities();
+  const checkoutDisabled = capabilities.checkoutDisabled;
 
   const [sectionConfigs, setSectionConfigs] = useState<HomepageSectionConfig[]>(() =>
     loadHomepageSections(),
@@ -63,8 +67,7 @@ export const HomePage: React.FC = () => {
   const [rescueItems, setRescueItems] = useState<ProductCardV2Item[]>([]);
   const [accessories, setAccessories] = useState<ProductCardV2Item[]>([]);
   const [bakeries, setBakeries] = useState<OrgSummary[]>([]);
-  const [isDemoFallback, setIsDemoFallback] = useState(false);
-  const [checkoutDisabled, setCheckoutDisabled] = useState(false);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -102,8 +105,6 @@ export const HomePage: React.FC = () => {
       if (!primary) {
         setLoadError(true);
       } else {
-        setIsDemoFallback(Boolean(primary.isDemoFallback));
-        setCheckoutDisabled(Boolean(primary.checkoutDisabled));
         setSameDayProducts((sameDay?.products?.length ? sameDay.products : best?.products || []).slice(0, 6));
         setBestSellers((best?.products || []).slice(0, 6));
         setBudgetPicks((budget?.products || []).slice(0, 4));
@@ -567,13 +568,32 @@ export const HomePage: React.FC = () => {
     <div className="pb-10">
       <HomepageHeroFold />
 
-      {isDemoFallback && (
-        <div className="max-w-[1320px] mx-auto px-3.5 sm:px-6 pt-4">
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#F5EDE1] text-[11px] sm:text-xs text-[#543724]">
-            <Info className="w-4 h-4 text-[#B88635] shrink-0" />
-            <span>
-              Chế độ <strong>Trải nghiệm đầy đủ (EXPERIENCE MODE)</strong> — Có thể thêm giỏ hàng, chọn phụ kiện và đặt đơn mô phỏng từ A–Z (không thu tiền thật).
-            </span>
+      {capabilities.bannerMessageVi && !bannerDismissed && (
+        <div className="max-w-[1320px] mx-auto px-3.5 sm:px-6 pt-3">
+          <div className={`flex items-start sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl text-[11px] sm:text-xs ${
+            capabilities.checkoutDisabled
+              ? 'bg-[#FFF3F1] text-[#8B261D] border border-[#8B261D]/15'
+              : 'bg-[#F5EDE1] text-[#543724]'
+          }`}>
+            <div className="flex items-start sm:items-center gap-2 min-w-0">
+              <Info className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${capabilities.checkoutDisabled ? 'text-[#8B261D]' : 'text-[#B88635]'}`} />
+              <span className="leading-snug">
+                {capabilities.bannerMessageVi}{' '}
+                <Link to="/experience" className="underline font-semibold whitespace-nowrap">
+                  Chẩn đoán &amp; Demo →
+                </Link>
+              </span>
+            </div>
+            {!capabilities.checkoutDisabled && (
+              <button
+                type="button"
+                onClick={() => setBannerDismissed(true)}
+                aria-label="Thu gọn thông báo chế độ"
+                className="p-1 rounded-full hover:bg-[#543724]/10 shrink-0 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
       )}

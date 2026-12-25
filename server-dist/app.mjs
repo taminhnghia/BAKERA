@@ -4661,12 +4661,177 @@ function getCategoryDiscovery360(categoryId, catalog, bakeries) {
   };
 }
 
+// src/domain/modeEngine.ts
+var CACHE_VERSION = "bakera-v1.2.1-smp10";
+function resolveOperatingMode(env) {
+  const primary = (env.BAKERA_MODE || "").trim().toUpperCase();
+  const legacyMode = (env.EXPERIENCE_MODE || "").trim().toUpperCase();
+  const legacyExpFlag = (env.BAKERA_EXPERIENCE_MODE || "").trim().toLowerCase() === "true";
+  const legacyProdFlag = (env.COMMERCIAL_PRODUCTION || "").trim().toLowerCase() === "true";
+  const wantsDemo = primary === "EXPERIENCE" || legacyMode === "EXPERIENCE" || legacyExpFlag;
+  const wantsProd = primary === "PRODUCTION" || legacyMode === "PRODUCTION" || legacyProdFlag;
+  const configConflict = wantsDemo && wantsProd;
+  if (configConflict) {
+    return {
+      operatingMode: "PRODUCTION",
+      // Fail-safe toward restricting demo mutations on conflict
+      sourceVar: primary ? "BAKERA_MODE" : "COMMERCIAL_PRODUCTION",
+      configConflict: true,
+      conflictReason: "Ph\xE1t hi\u1EC7n m\xE2u thu\u1EABn c\u1EA5u h\xECnh m\xF4i tr\u01B0\u1EDDng (v\u1EEBa b\u1EADt ch\u1EBF \u0111\u1ED9 EXPERIENCE v\u1EEBa b\u1EADt PRODUCTION). H\u1EC7 th\u1ED1ng t\u1EA1m kh\xF3a giao d\u1ECBch th\u1EADt \u0111\u1EC3 b\u1EA3o \u0111\u1EA3m an to\xE0n.",
+      isDemoEnvironment: false
+    };
+  }
+  if (primary === "PRODUCTION") {
+    return {
+      operatingMode: "PRODUCTION",
+      sourceVar: "BAKERA_MODE",
+      configConflict: false,
+      conflictReason: null,
+      isDemoEnvironment: false
+    };
+  }
+  if (primary === "STAGING") {
+    return {
+      operatingMode: "STAGING",
+      sourceVar: "BAKERA_MODE",
+      configConflict: false,
+      conflictReason: null,
+      isDemoEnvironment: false
+    };
+  }
+  if (primary === "EXPERIENCE") {
+    return {
+      operatingMode: "EXPERIENCE",
+      sourceVar: "BAKERA_MODE",
+      configConflict: false,
+      conflictReason: null,
+      isDemoEnvironment: true
+    };
+  }
+  if (legacyProdFlag || legacyMode === "PRODUCTION") {
+    return {
+      operatingMode: "PRODUCTION",
+      sourceVar: legacyProdFlag ? "COMMERCIAL_PRODUCTION" : "EXPERIENCE_MODE",
+      configConflict: false,
+      conflictReason: null,
+      isDemoEnvironment: false
+    };
+  }
+  if (legacyMode === "STAGING") {
+    return {
+      operatingMode: "STAGING",
+      sourceVar: "EXPERIENCE_MODE",
+      configConflict: false,
+      conflictReason: null,
+      isDemoEnvironment: false
+    };
+  }
+  if (legacyExpFlag || legacyMode === "EXPERIENCE") {
+    return {
+      operatingMode: "EXPERIENCE",
+      sourceVar: legacyExpFlag ? "BAKERA_EXPERIENCE_MODE" : "EXPERIENCE_MODE",
+      configConflict: false,
+      conflictReason: null,
+      isDemoEnvironment: true
+    };
+  }
+  return {
+    operatingMode: "EXPERIENCE",
+    sourceVar: "DEFAULT_EXPERIENCE",
+    configConflict: false,
+    conflictReason: null,
+    isDemoEnvironment: true
+  };
+}
+function buildCapabilities(input) {
+  const resolution = resolveOperatingMode(input.env);
+  const dbHealthy = input.databaseHealthy ?? input.databaseConfigured;
+  const demoAdapterAvailable = input.demoAdapterAvailable ?? true;
+  const paymentConfigured = input.paymentConfigured ?? false;
+  const deploymentVersion = input.deploymentVersion || "1.2.1";
+  const deploymentId = input.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 8) || input.env.VERCEL_DEPLOYMENT_ID?.slice(0, 12) || "local-dev";
+  let dataSource = "DEMO_CATALOG";
+  let transactionMode = "EXPERIENCE_DEMO";
+  let readOnlyReason = null;
+  if (resolution.configConflict) {
+    dataSource = input.databaseConfigured && dbHealthy ? "DATABASE" : "DEMO_CATALOG";
+    transactionMode = "READ_ONLY_FALLBACK";
+    readOnlyReason = resolution.conflictReason;
+  } else if (resolution.operatingMode === "EXPERIENCE") {
+    dataSource = input.databaseConfigured && dbHealthy ? "DATABASE" : "DEMO_CATALOG";
+    if (demoAdapterAvailable) {
+      transactionMode = "EXPERIENCE_DEMO";
+    } else {
+      transactionMode = "READ_ONLY_FALLBACK";
+      readOnlyReason = "Demo Transaction Adapter t\u1EA1m th\u1EDDi ch\u01B0a s\u1EB5n s\xE0ng.";
+    }
+  } else if (resolution.operatingMode === "STAGING") {
+    if (input.databaseConfigured && dbHealthy) {
+      dataSource = "DATABASE";
+      transactionMode = "STAGING_SANDBOX";
+    } else if (demoAdapterAvailable) {
+      dataSource = "DEMO_CATALOG";
+      transactionMode = "EXPERIENCE_DEMO";
+    } else {
+      dataSource = "DEMO_CATALOG";
+      transactionMode = "READ_ONLY_FALLBACK";
+      readOnlyReason = "Ch\u01B0a c\xF3 c\u01A1 s\u1EDF d\u1EEF li\u1EC7u staging ho\u1EA1t \u0111\u1ED9ng.";
+    }
+  } else {
+    if (input.databaseConfigured && dbHealthy) {
+      dataSource = "DATABASE";
+      transactionMode = "PRODUCTION_LIVE";
+    } else {
+      dataSource = "DEMO_CATALOG";
+      transactionMode = "READ_ONLY_FALLBACK";
+      readOnlyReason = !input.databaseConfigured ? "C\u01A1 s\u1EDF d\u1EEF li\u1EC7u PostgreSQL production ch\u01B0a \u0111\u01B0\u1EE3c c\u1EA5u h\xECnh. Kh\xF4ng th\u1EC3 t\u1EA1o \u0111\u01A1n th\u1EADt." : "K\u1EBFt n\u1ED1i PostgreSQL production \u0111ang gi\xE1n \u0111o\u1EA1n. H\u1EC7 th\u1ED1ng t\u1EA1m d\u1EEBng nh\u1EADn \u0111\u01A1n \u0111\u1EC3 b\u1EA3o to\xE0n d\u1EEF li\u1EC7u.";
+    }
+  }
+  const isReadOnly = transactionMode === "READ_ONLY_FALLBACK";
+  const canCreateDemoOrder = transactionMode === "EXPERIENCE_DEMO";
+  const canCreateProductionOrder = transactionMode === "PRODUCTION_LIVE";
+  const canAcceptRealPayment = transactionMode === "PRODUCTION_LIVE" && paymentConfigured;
+  const canSimulatePayment = transactionMode === "EXPERIENCE_DEMO" || transactionMode === "STAGING_SANDBOX";
+  const canAddToCart = !isReadOnly;
+  const canCheckout = !isReadOnly;
+  const bannerMessageVi = transactionMode === "EXPERIENCE_DEMO" ? "BAKERA \u2013 Ch\u1EBF \u0111\u1ED9 tr\u1EA3i nghi\u1EC7m \u0111\u1EA7y \u0111\u1EE7. B\u1EA1n c\xF3 th\u1EC3 l\u1EF1a ch\u1ECDn s\u1EA3n ph\u1EA9m, thi\u1EBFt k\u1EBF b\xE1nh, th\xEAm gi\u1ECF h\xE0ng v\xE0 \u0111\u1EB7t \u0111\u01A1n m\xF4 ph\u1ECFng. Kh\xF4ng ph\xE1t sinh thanh to\xE1n th\u1EADt." : transactionMode === "STAGING_SANDBOX" ? "BAKERA \u2013 M\xF4i tr\u01B0\u1EDDng ki\u1EC3m th\u1EED Staging Sandbox. \u0110\u01A1n h\xE0ng v\xE0 thanh to\xE1n ch\u1EA1y tr\xEAn sandbox." : transactionMode === "READ_ONLY_FALLBACK" ? readOnlyReason || "H\u1EC7 th\u1ED1ng t\u1EA1m th\u1EDDi chuy\u1EC3n sang ch\u1EBF \u0111\u1ED9 ch\u1EC9 xem \u0111\u1EC3 b\u1EA3o to\xE0n d\u1EEF li\u1EC7u." : "";
+  return {
+    operatingMode: resolution.operatingMode,
+    dataSource,
+    transactionMode,
+    canBrowse: true,
+    canAddToCart,
+    canCheckout,
+    canSimulatePayment,
+    canAcceptRealPayment,
+    canCreateDemoOrder,
+    canCreateProductionOrder,
+    canCustomizeProduct: !isReadOnly,
+    canBookService: !isReadOnly,
+    canSubscribe: !isReadOnly,
+    canAccessWorkspace: true,
+    checkoutDisabled: !canCheckout,
+    readOnlyReason,
+    configConflict: resolution.configConflict,
+    conflictReason: resolution.conflictReason,
+    bannerMessageVi,
+    deploymentVersion,
+    cacheVersion: CACHE_VERSION,
+    deploymentId
+  };
+}
+var DEFAULT_EXPERIENCE_CAPABILITIES = buildCapabilities({
+  env: { BAKERA_MODE: "EXPERIENCE" },
+  databaseConfigured: false,
+  databaseHealthy: false,
+  paymentConfigured: false,
+  demoAdapterAvailable: true,
+  deploymentVersion: "1.2.1"
+});
+
 // src/domain/experienceConfig.ts
 function resolveExperienceMode(env) {
-  const raw = (env.BAKERA_MODE || env.EXPERIENCE_MODE || "").trim().toUpperCase();
-  if (raw === "PRODUCTION" || env.COMMERCIAL_PRODUCTION === "true") return "PRODUCTION";
-  if (raw === "STAGING") return "STAGING";
-  return "EXPERIENCE";
+  return resolveOperatingMode(env).operatingMode;
 }
 var EXPERIENCE_ROLE_CARDS = [
   {
@@ -4869,7 +5034,7 @@ function buildSystemConfigStatus(env) {
   const deliveryReady = has("DELIVERY_API_KEY");
   const mapsPaid = has("GOOGLE_MAPS_API_KEY") || has("MAPTILER_API_KEY");
   return [
-    { id: "database", category: "Database", nameVi: "PostgreSQL / Cloud SQL", envVars: ["DATABASE_URL", "SQL_HOST", "SQL_USER", "SQL_PASSWORD", "SQL_DATABASE"], status: dbReady ? "configured" : "simulated", freeFirstFallbackVi: "Beta Demo Read-Only Catalog (3.000 SP / 500 ti\u1EC7m)", notesVi: "C\u1EA7n c\u1EA5u h\xECnh \u0111\u1EC3 b\u1EADt thanh to\xE1n & l\u01B0u \u0111\u01A1n h\xE0ng th\u01B0\u01A1ng m\u1EA1i th\u1EADt." },
+    { id: "database", category: "Database", nameVi: "PostgreSQL / Cloud SQL", envVars: ["DATABASE_URL", "SQL_HOST", "SQL_USER", "SQL_PASSWORD", "SQL_DATABASE"], status: dbReady ? "configured" : "simulated", freeFirstFallbackVi: "Demo Catalog (3.000 SP / 500 ti\u1EC7m) + Demo Transaction Adapter c\xF4 l\u1EADp", notesVi: "C\u1EA7n c\u1EA5u h\xECnh \u0111\u1EC3 b\u1EADt thanh to\xE1n & l\u01B0u \u0111\u01A1n h\xE0ng th\u01B0\u01A1ng m\u1EA1i th\u1EADt." },
     { id: "auth", category: "Authentication", nameVi: "Firebase Auth & RS256 Verifier", envVars: ["FIREBASE_PROJECT_ID", "VITE_FIREBASE_API_KEY"], status: has("FIREBASE_PROJECT_ID") || has("VITE_FIREBASE_API_KEY") ? "configured" : "configured", freeFirstFallbackVi: "Pure Node.js RS256 verifier (kh\xF4ng c\u1EA7n firebase-admin)", notesVi: "X\xE1c th\u1EF1c JWT c\xF4ng khai qua JWKS Google chu\u1EA9n." },
     { id: "storage", category: "Storage", nameVi: "L\u01B0u tr\u1EEF \u1EA3nh & h\u1ED3 s\u01A1 b\xE1nh", envVars: ["BLOB_READ_WRITE_TOKEN", "S3_BUCKET"], status: storageReady ? "configured" : "simulated", freeFirstFallbackVi: "\u1EA2nh chu\u1EA9n /images/*.jpg + xem tr\u01B0\u1EDBc \u1EA3nh t\u1EA3i l\xEAn c\u1EE5c b\u1ED9", notesVi: "\u0110\u1EC1 xu\u1EA5t Vercel Blob ho\u1EB7c Cloudflare R2 \u1EDF giai \u0111o\u1EA1n th\u01B0\u01A1ng m\u1EA1i." },
     { id: "payment", category: "Payment", nameVi: "C\u1ED5ng thanh to\xE1n (PayOS / VietQR)", envVars: ["PAYOS_CLIENT_ID", "PAYOS_API_KEY", "PAYOS_CHECKSUM_KEY"], status: payReady ? "configured" : "simulated", freeFirstFallbackVi: "Service Simulation Engine (th\xE0nh c\xF4ng/l\u1ED7i/ho\xE0n ti\u1EC1n)", notesVi: "Kh\xF4ng tr\u1EEB ti\u1EC1n th\u1EADt trong ch\u1EBF \u0111\u1ED9 EXPERIENCE." },
@@ -5020,9 +5185,23 @@ if (isDirectCli) {
 
 // src/server/app.ts
 var activeSeedTask = null;
+function getServerCapabilities(dbHealthyOverride) {
+  const dbSummary = getDatabaseConfigSummary();
+  const dbConfigured = dbSummary.host !== "unconfigured";
+  const payosStatus = getPayosConfigStatus();
+  return buildCapabilities({
+    env: process.env,
+    databaseConfigured: dbConfigured,
+    databaseHealthy: dbHealthyOverride ?? dbConfigured,
+    paymentConfigured: Boolean(payosStatus.configured),
+    demoAdapterAvailable: true,
+    deploymentVersion: "1.2.1"
+  });
+}
 function isBetaFallbackAllowed() {
+  const res = resolveOperatingMode(process.env);
   if (process.env["ALLOW_BETA_DEMO_FALLBACK"] === "true") return true;
-  if (process.env["COMMERCIAL_PRODUCTION"] === "true") return false;
+  if (res.operatingMode === "PRODUCTION") return false;
   return getDatabaseConfigSummary().host === "unconfigured";
 }
 function applyMarketplaceFilters(sourceList, query) {
@@ -5595,6 +5774,7 @@ function createApp() {
     const fallbackAllowed = isBetaFallbackAllowed();
     if (dbSummary.host === "unconfigured") {
       if (fallbackAllowed) {
+        const caps = getServerCapabilities(false);
         const result = applyMarketplaceFilters(getDemoFallbackCatalog(), req.query);
         res.json({
           products: result.paged,
@@ -5603,10 +5783,14 @@ function createApp() {
           limit: result.limit,
           totalPages: result.totalPages,
           source: "demo_fallback",
+          operatingMode: caps.operatingMode,
+          dataSource: "DEMO_CATALOG",
+          transactionMode: caps.transactionMode,
+          readOnly: caps.transactionMode === "READ_ONLY_FALLBACK",
           isDemoFallback: true,
-          checkoutDisabled: false,
-          transactionMode: "experience_demo",
-          notice: "Ch\u1EBF \u0111\u1ED9 Tr\u1EA3i nghi\u1EC7m \u0111\u1EA7y \u0111\u1EE7 (EXPERIENCE MODE) \u2014 Th\xEAm gi\u1ECF h\xE0ng v\xE0 \u0111\u1EB7t mua m\xF4 ph\u1ECFng ho\u1EA1t \u0111\u1ED9ng ho\xE0n ch\u1EC9nh qua Demo Transaction Adapter c\xF4 l\u1EADp (kh\xF4ng thu ti\u1EC1n th\u1EADt).",
+          checkoutDisabled: caps.checkoutDisabled,
+          readOnlyReason: caps.readOnlyReason,
+          notice: caps.bannerMessageVi,
           categories: MARKETPLACE_CATEGORIES
         });
         return;
@@ -5653,13 +5837,25 @@ function createApp() {
         totalPages: result.totalPages,
         source: "postgresql",
         isDemoFallback: false,
-        checkoutDisabled: false,
-        transactionMode: "production_live",
+        ...(() => {
+          const caps = getServerCapabilities(true);
+          return {
+            operatingMode: caps.operatingMode,
+            dataSource: "DATABASE",
+            transactionMode: caps.transactionMode,
+            readOnly: caps.transactionMode === "READ_ONLY_FALLBACK",
+            checkoutDisabled: caps.checkoutDisabled,
+            readOnlyReason: caps.readOnlyReason
+          };
+        })(),
         categories: MARKETPLACE_CATEGORIES
       });
     } catch (error) {
       console.error("GET /api/products failed:", error);
       if (process.env["ALLOW_BETA_DEMO_FALLBACK"] === "true") {
+        const modeRes = resolveOperatingMode(process.env);
+        const isProdOutage = modeRes.operatingMode === "PRODUCTION";
+        const caps = getServerCapabilities(false);
         const result = applyMarketplaceFilters(getDemoFallbackCatalog(), req.query);
         res.json({
           products: result.paged,
@@ -5668,9 +5864,14 @@ function createApp() {
           limit: result.limit,
           totalPages: result.totalPages,
           source: "demo_fallback",
+          operatingMode: caps.operatingMode,
+          dataSource: "DEMO_CATALOG",
+          transactionMode: isProdOutage ? "READ_ONLY_FALLBACK" : caps.transactionMode,
+          readOnly: isProdOutage ? true : caps.transactionMode === "READ_ONLY_FALLBACK",
           isDemoFallback: true,
-          checkoutDisabled: true,
-          notice: "K\u1EBFt n\u1ED1i PostgreSQL t\u1EA1m th\u1EDDi gi\xE1n \u0111o\u1EA1n \u2014 \u0111ang hi\u1EC3n th\u1ECB danh m\u1EE5c Beta Demo ch\u1EC9 \u0111\u1ECDc. Thanh to\xE1n t\u1EA1m kh\xF3a.",
+          checkoutDisabled: isProdOutage ? true : caps.checkoutDisabled,
+          readOnlyReason: isProdOutage ? "K\u1EBFt n\u1ED1i PostgreSQL production t\u1EA1m gi\xE1n \u0111o\u1EA1n \u2014 h\u1EC7 th\u1ED1ng kh\xF3a \u0111\u01A1n th\u1EADt \u0111\u1EC3 b\u1EA3o to\xE0n d\u1EEF li\u1EC7u." : caps.readOnlyReason,
+          notice: isProdOutage ? "K\u1EBFt n\u1ED1i PostgreSQL production t\u1EA1m gi\xE1n \u0111o\u1EA1n \u2014 t\u1EA1m hi\u1EC3n th\u1ECB danh m\u1EE5c d\u1EF1 ph\xF2ng ch\u1EC9 xem." : caps.bannerMessageVi,
           categories: MARKETPLACE_CATEGORIES
         });
         return;
@@ -5693,6 +5894,7 @@ function createApp() {
           res.status(404).json({ error: "Product not found." });
           return;
         }
+        const caps = getServerCapabilities(false);
         res.json({
           product: demoItem,
           organization: {
@@ -5702,11 +5904,15 @@ function createApp() {
             city: demoItem.bakeryCity,
             district: demoItem.bakeryDistrict,
             verified: false,
-            description: "\u0110\u1ED1i t\xE1c m\xF4 ph\u1ECFng trong ch\u1EBF \u0111\u1ED9 Beta Demo ch\u1EC9 \u0111\u1ECDc."
+            description: "\u0110\u1ED1i t\xE1c m\xF4 ph\u1ECFng trong ch\u1EBF \u0111\u1ED9 Tr\u1EA3i nghi\u1EC7m \u0111\u1EA7y \u0111\u1EE7 (EXPERIENCE MODE)."
           },
+          operatingMode: caps.operatingMode,
+          dataSource: "DEMO_CATALOG",
+          transactionMode: caps.transactionMode,
+          readOnly: caps.transactionMode === "READ_ONLY_FALLBACK",
           isDemoFallback: true,
-          checkoutDisabled: false,
-          transactionMode: "experience_demo"
+          checkoutDisabled: caps.checkoutDisabled,
+          readOnlyReason: caps.readOnlyReason
         });
         return;
       }
@@ -5778,6 +5984,7 @@ function createApp() {
     res.json({ provinces: items, total: items.length });
   });
   app.get("/api/public/demo-catalog", (req, res) => {
+    const caps = getServerCapabilities(false);
     const result = applyMarketplaceFilters(getDemoFallbackCatalog(), req.query);
     res.json({
       products: result.paged,
@@ -5786,8 +5993,14 @@ function createApp() {
       limit: result.limit,
       totalPages: result.totalPages,
       source: "demo_fallback",
+      operatingMode: caps.operatingMode,
+      dataSource: "DEMO_CATALOG",
+      transactionMode: caps.transactionMode,
+      readOnly: caps.transactionMode === "READ_ONLY_FALLBACK",
       isDemoFallback: true,
-      checkoutDisabled: true,
+      checkoutDisabled: caps.checkoutDisabled,
+      readOnlyReason: caps.readOnlyReason,
+      notice: caps.bannerMessageVi,
       categories: MARKETPLACE_CATEGORIES
     });
   });
@@ -7409,7 +7622,7 @@ function createApp() {
     requireAuth,
     requirePermission("admin:platform"),
     async (req, res) => {
-      if (process.env["COMMERCIAL_PRODUCTION"] === "true" || process.env["NODE_ENV"] === "production") {
+      if (resolveOperatingMode(process.env).operatingMode === "PRODUCTION") {
         res.status(403).json({
           error: "Kh\xF4ng cho ph\xE9p kh\u1EDFi t\u1EA1o d\u1EEF li\u1EC7u m\u1EABu tr\xEAn m\xF4i tr\u01B0\u1EDDng production th\u01B0\u01A1ng m\u1EA1i.",
           code: "DEMO_SEED_BLOCKED_IN_PROD"
@@ -7442,16 +7655,56 @@ function createApp() {
     }
   );
   const manualGraphEdges = [...DEFAULT_COMMERCE_GRAPH_EDGES];
+  app.get("/api/capabilities", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.json(getServerCapabilities());
+  });
+  app.get("/api/diagnostics", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    const modeRes = resolveOperatingMode(process.env);
+    const caps = getServerCapabilities();
+    const dbSummary = getDatabaseConfigSummary();
+    const payos = getPayosConfigStatus();
+    res.json({
+      version: caps.deploymentVersion,
+      deploymentId: caps.deploymentId,
+      cacheVersion: CACHE_VERSION,
+      operatingMode: caps.operatingMode,
+      modeSourceVar: modeRes.sourceVar,
+      configConflict: modeRes.configConflict,
+      conflictReason: modeRes.conflictReason,
+      dataSource: caps.dataSource,
+      transactionMode: caps.transactionMode,
+      demoAdapterStatus: "ready",
+      databaseStatus: dbSummary.host === "unconfigured" ? "unconfigured" : "configured",
+      paymentStatus: payos.configured ? "configured" : "simulated",
+      checkoutCapability: caps.canCheckout ? "enabled" : "disabled",
+      canAcceptRealPayment: caps.canAcceptRealPayment,
+      readOnlyReason: caps.readOnlyReason,
+      secretsExposed: false,
+      checkedAt: (/* @__PURE__ */ new Date()).toISOString()
+    });
+  });
   app.get("/api/experience/config", (_req, res) => {
-    const mode = resolveExperienceMode(process.env);
+    res.setHeader("Cache-Control", "no-store");
+    const caps = getServerCapabilities();
+    const mode = caps.operatingMode;
     res.json({
       mode,
+      operatingMode: caps.operatingMode,
+      dataSource: caps.dataSource,
+      transactionMode: caps.transactionMode,
+      checkoutDisabled: caps.checkoutDisabled,
+      canAddToCart: caps.canAddToCart,
+      canCheckout: caps.canCheckout,
+      canSimulatePayment: caps.canSimulatePayment,
+      canAcceptRealPayment: caps.canAcceptRealPayment,
       allFeaturesUnlocked: mode !== "PRODUCTION",
       allowDemoRoleSwitch: mode !== "PRODUCTION",
       unlockedModulesCount: UNLOCKED_EXPERIENCE_MODULES.length,
       unlockedModules: UNLOCKED_EXPERIENCE_MODULES,
       roleCards: EXPERIENCE_ROLE_CARDS,
-      noteVi: mode === "PRODUCTION" ? "Ch\u1EBF \u0111\u1ED9 PRODUCTION \u0111ang b\u1EADt \u2014 quy\u1EC1n qu\u1EA3n tr\u1ECB v\xE0 thanh to\xE1n \u0111\u01B0\u1EE3c b\u1EA3o v\u1EC7 ch\u1EB7t ch\u1EBD." : "Ch\u1EBF \u0111\u1ED9 EXPERIENCE \u2014 to\xE0n b\u1ED9 t\xEDnh n\u0103ng \u0111\u01B0\u1EE3c m\u1EDF \u0111\u1EC3 tr\u1EA3i nghi\u1EC7m tr\xEAn d\u1EEF li\u1EC7u demo c\xF4 l\u1EADp. Kh\xF4ng ph\xE1t sinh giao d\u1ECBch th\u1EADt."
+      noteVi: caps.bannerMessageVi || "Ch\u1EBF \u0111\u1ED9 PRODUCTION \u0111ang b\u1EADt \u2014 quy\u1EC1n qu\u1EA3n tr\u1ECB v\xE0 thanh to\xE1n \u0111\u01B0\u1EE3c b\u1EA3o v\u1EC7 ch\u1EB7t ch\u1EBD."
     });
   });
   app.get("/api/admin/system-config", optionalAuth, (req, res) => {
@@ -7701,7 +7954,8 @@ function createApp() {
     res.json(getCmsAdminSnapshot());
   });
   const canMutateCms = (req) => {
-    if (process.env.COMMERCIAL_PRODUCTION === "true" && process.env.BAKERA_EXPERIENCE_MODE !== "true") {
+    const modeRes = resolveOperatingMode(process.env);
+    if (modeRes.operatingMode === "PRODUCTION") {
       return isPlatformAdminRole(req.activeRole);
     }
     return true;

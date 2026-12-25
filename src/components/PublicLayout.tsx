@@ -21,6 +21,7 @@ import {
 import { BakeraLogo } from './BakeraLogo.tsx';
 import { SafeImage } from './SafeImage.tsx';
 import { useApp, type CartItem } from '../context/AppContext.tsx';
+import { useCapabilities } from '../context/CapabilityContext.tsx';
 import { formatVnd, LOCALE_OPTIONS } from '../domain/i18n.ts';
 import { authFetch } from '../lib/firebase.ts';
 import { APP_VERSION, BUILD_DATE } from '../config/version.ts';
@@ -67,6 +68,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
     toast,
     showToast,
   } = useApp();
+  const { capabilities } = useCapabilities();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -226,6 +228,11 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
+    if (capabilities.checkoutDisabled) {
+      showToast(capabilities.readOnlyReason || 'Đặt hàng đang tạm khóa để bảo vệ an toàn hệ thống.', 'error');
+      return;
+    }
+
     setCheckingOut(true);
     trackEvent('checkout_start', { vendorCount: vendorGroups.length, totalItems, totalVnd: grandTotalVnd });
     try {
@@ -257,6 +264,13 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       const data = await res.json();
       if (!res.ok) {
         if (res.status === 503 && data?.code === 'DATABASE_NOT_CONFIGURED') {
+          if (!capabilities.canCreateDemoOrder) {
+            showToast(
+              'Hệ thống đặt hàng Production đang tạm gián đoạn. Không tạo đơn mô phỏng ngoài chế độ Trải nghiệm.',
+              'error',
+            );
+            return;
+          }
           const demoRes = createDemoMultiVendorOrder({
             idempotencyKey,
             customerName: customerName.trim(),
@@ -893,7 +907,11 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                   <p className="text-sm text-[#543724]/80">
                     Tổng cộng: <span className="font-mono font-semibold">{formatVnd(orderConfirmation.grandTotalVnd, locale)}</span>
                   </p>
-                  <p className="text-xs text-[#543724]/65">{t.demoPaymentLabel}</p>
+                  <p className="text-xs text-[#543724]/65">
+                    {orderConfirmation.isSimulated
+                      ? 'Đơn hàng mô phỏng cô lập (Experience Mode) — không phát sinh thu tiền thật.'
+                      : 'Đơn hàng đã được ghi nhận trên hệ thống.'}
+                  </p>
                   <button
                     type="button"
                     onClick={() => {
@@ -1029,19 +1047,21 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                       </button>
                     </div>
 
-                    <label className="block space-y-1 text-[11px] text-[#543724]/75">
-                      <span>Kịch bản thanh toán mô phỏng (Experience Mode)</span>
-                      <select
-                        value={demoPaymentOutcome}
-                        onChange={(e) => setDemoPaymentOutcome(e.target.value as DemoPaymentOutcome)}
-                        className="w-full px-3 py-2 text-xs rounded-xl border border-[#543724]/20 bg-white"
-                      >
-                        <option value="success">Thành công (tạo đơn + tách nhà bán)</option>
-                        <option value="failure">Thất bại (giữ giỏ để thử lại)</option>
-                        <option value="timeout">Timeout cổng thanh toán</option>
-                        <option value="cancel">Khách hủy thanh toán</option>
-                      </select>
-                    </label>
+                    {capabilities.canCreateDemoOrder && (
+                      <label className="block space-y-1 text-[11px] text-[#543724]/75">
+                        <span>Kịch bản thanh toán mô phỏng (Experience Mode)</span>
+                        <select
+                          value={demoPaymentOutcome}
+                          onChange={(e) => setDemoPaymentOutcome(e.target.value as DemoPaymentOutcome)}
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-[#543724]/20 bg-white"
+                        >
+                          <option value="success">Thành công (tạo đơn + tách nhà bán)</option>
+                          <option value="failure">Thất bại (giữ giỏ để thử lại)</option>
+                          <option value="timeout">Timeout cổng thanh toán</option>
+                          <option value="cancel">Khách hủy thanh toán</option>
+                        </select>
+                      </label>
+                    )}
 
                     <input
                       required
@@ -1101,14 +1121,26 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-[#543724]/65">{t.demoPaymentLabel}</p>
+                    <p className="text-[11px] text-[#543724]/65">
+                      {capabilities.checkoutDisabled
+                        ? capabilities.readOnlyReason || 'Đặt hàng đang tạm khóa để bảo vệ an toàn hệ thống.'
+                        : capabilities.canAcceptRealPayment
+                          ? 'Thanh toán trực tuyến bảo mật theo đơn hàng thực tế.'
+                          : t.demoPaymentLabel}
+                    </p>
 
                     <button
                       type="submit"
-                      disabled={checkingOut}
+                      disabled={checkingOut || capabilities.checkoutDisabled}
                       className="w-full py-3 rounded-full bg-[#543724] text-[#FFFDF8] font-semibold text-sm hover:bg-[#3E281A] disabled:opacity-50 cursor-pointer"
                     >
-                      {checkingOut ? 'Đang xử lý...' : t.checkoutNow}
+                      {checkingOut
+                        ? 'Đang xử lý...'
+                        : capabilities.checkoutDisabled
+                          ? 'Đặt hàng tạm khóa'
+                          : capabilities.canCreateDemoOrder
+                            ? 'Đặt đơn mô phỏng ngay'
+                            : t.checkoutNow}
                     </button>
                   </form>
                 </>

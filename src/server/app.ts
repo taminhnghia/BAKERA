@@ -110,13 +110,34 @@ import {
   type SimulatedServiceName,
   type SimulationOutcome,
 } from '../domain/experienceConfig.ts';
+import {
+  buildCapabilities,
+  CACHE_VERSION,
+  resolveOperatingMode,
+  type BakeraCapabilities,
+} from '../domain/modeEngine.ts';
 import { runScaleSeed } from '../db/seedScale.ts';
 
 let activeSeedTask: Promise<Awaited<ReturnType<typeof runScaleSeed>>> | null = null;
 
+function getServerCapabilities(dbHealthyOverride?: boolean): BakeraCapabilities {
+  const dbSummary = getDatabaseConfigSummary();
+  const dbConfigured = dbSummary.host !== 'unconfigured';
+  const payosStatus = getPayosConfigStatus();
+  return buildCapabilities({
+    env: process.env,
+    databaseConfigured: dbConfigured,
+    databaseHealthy: dbHealthyOverride ?? dbConfigured,
+    paymentConfigured: Boolean(payosStatus.configured),
+    demoAdapterAvailable: true,
+    deploymentVersion: '1.2.1',
+  });
+}
+
 function isBetaFallbackAllowed(): boolean {
+  const res = resolveOperatingMode(process.env);
   if (process.env['ALLOW_BETA_DEMO_FALLBACK'] === 'true') return true;
-  if (process.env['COMMERCIAL_PRODUCTION'] === 'true') return false;
+  if (res.operatingMode === 'PRODUCTION') return false;
   return getDatabaseConfigSummary().host === 'unconfigured';
 }
 
@@ -802,6 +823,7 @@ export function createApp(): Express {
     // - In commercial production, NEVER return fake products or HTTP 200 []; return HTTP 503.
     if (dbSummary.host === 'unconfigured') {
       if (fallbackAllowed) {
+        const caps = getServerCapabilities(false);
         const result = applyMarketplaceFilters(getDemoFallbackCatalog(), req.query as Record<string, unknown>);
         res.json({
           products: result.paged,
@@ -810,11 +832,14 @@ export function createApp(): Express {
           limit: result.limit,
           totalPages: result.totalPages,
           source: 'demo_fallback',
+          operatingMode: caps.operatingMode,
+          dataSource: 'DEMO_CATALOG',
+          transactionMode: caps.transactionMode,
+          readOnly: caps.transactionMode === 'READ_ONLY_FALLBACK',
           isDemoFallback: true,
-          checkoutDisabled: false,
-          transactionMode: 'experience_demo',
-          notice:
-            'Chế độ Trải nghiệm đầy đủ (EXPERIENCE MODE) — Thêm giỏ hàng và đặt mua mô phỏng hoạt động hoàn chỉnh qua Demo Transaction Adapter cô lập (không thu tiền thật).',
+          checkoutDisabled: caps.checkoutDisabled,
+          readOnlyReason: caps.readOnlyReason,
+          notice: caps.bannerMessageVi,
           categories: MARKETPLACE_CATEGORIES,
         });
         return;
@@ -868,14 +893,26 @@ export function createApp(): Express {
         totalPages: result.totalPages,
         source: 'postgresql',
         isDemoFallback: false,
-        checkoutDisabled: false,
-        transactionMode: 'production_live',
+        ...(() => {
+          const caps = getServerCapabilities(true);
+          return {
+            operatingMode: caps.operatingMode,
+            dataSource: 'DATABASE' as const,
+            transactionMode: caps.transactionMode,
+            readOnly: caps.transactionMode === 'READ_ONLY_FALLBACK',
+            checkoutDisabled: caps.checkoutDisabled,
+            readOnlyReason: caps.readOnlyReason,
+          };
+        })(),
         categories: MARKETPLACE_CATEGORIES,
       });
     } catch (error) {
       console.error('GET /api/products failed:', error);
       // NEVER conceal commercial database errors behind HTTP 200 []
       if (process.env['ALLOW_BETA_DEMO_FALLBACK'] === 'true') {
+        const modeRes = resolveOperatingMode(process.env);
+        const isProdOutage = modeRes.operatingMode === 'PRODUCTION';
+        const caps = getServerCapabilities(false);
         const result = applyMarketplaceFilters(getDemoFallbackCatalog(), req.query as Record<string, unknown>);
         res.json({
           products: result.paged,
@@ -884,10 +921,18 @@ export function createApp(): Express {
           limit: result.limit,
           totalPages: result.totalPages,
           source: 'demo_fallback',
+          operatingMode: caps.operatingMode,
+          dataSource: 'DEMO_CATALOG',
+          transactionMode: isProdOutage ? 'READ_ONLY_FALLBACK' : caps.transactionMode,
+          readOnly: isProdOutage ? true : caps.transactionMode === 'READ_ONLY_FALLBACK',
           isDemoFallback: true,
-          checkoutDisabled: true,
-          notice:
-            'Kết nối PostgreSQL tạm thời gián đoạn — đang hiển thị danh mục Beta Demo chỉ đọc. Thanh toán tạm khóa.',
+          checkoutDisabled: isProdOutage ? true : caps.checkoutDisabled,
+          readOnlyReason: isProdOutage
+            ? 'Kết nối PostgreSQL production tạm gián đoạn — hệ thống khóa đơn thật để bảo toàn dữ liệu.'
+            : caps.readOnlyReason,
+          notice: isProdOutage
+            ? 'Kết nối PostgreSQL production tạm gián đoạn — tạm hiển thị danh mục dự phòng chỉ xem.'
+            : caps.bannerMessageVi,
           categories: MARKETPLACE_CATEGORIES,
         });
         return;
@@ -912,6 +957,7 @@ export function createApp(): Express {
           res.status(404).json({ error: 'Product not found.' });
           return;
         }
+        const caps = getServerCapabilities(false);
         res.json({
           product: demoItem,
           organization: {
@@ -921,11 +967,15 @@ export function createApp(): Express {
             city: demoItem.bakeryCity,
             district: demoItem.bakeryDistrict,
             verified: false,
-            description: 'Đối tác mô phỏng trong chế độ Beta Demo chỉ đọc.',
+            description: 'Đối tác mô phỏng trong chế độ Trải nghiệm đầy đủ (EXPERIENCE MODE).',
           },
+          operatingMode: caps.operatingMode,
+          dataSource: 'DEMO_CATALOG',
+          transactionMode: caps.transactionMode,
+          readOnly: caps.transactionMode === 'READ_ONLY_FALLBACK',
           isDemoFallback: true,
-          checkoutDisabled: false,
-          transactionMode: 'experience_demo',
+          checkoutDisabled: caps.checkoutDisabled,
+          readOnlyReason: caps.readOnlyReason,
         });
         return;
       }
@@ -1013,6 +1063,7 @@ export function createApp(): Express {
   });
 
   app.get('/api/public/demo-catalog', (req, res) => {
+    const caps = getServerCapabilities(false);
     const result = applyMarketplaceFilters(getDemoFallbackCatalog(), req.query as Record<string, unknown>);
     res.json({
       products: result.paged,
@@ -1021,8 +1072,14 @@ export function createApp(): Express {
       limit: result.limit,
       totalPages: result.totalPages,
       source: 'demo_fallback',
+      operatingMode: caps.operatingMode,
+      dataSource: 'DEMO_CATALOG',
+      transactionMode: caps.transactionMode,
+      readOnly: caps.transactionMode === 'READ_ONLY_FALLBACK',
       isDemoFallback: true,
-      checkoutDisabled: true,
+      checkoutDisabled: caps.checkoutDisabled,
+      readOnlyReason: caps.readOnlyReason,
+      notice: caps.bannerMessageVi,
       categories: MARKETPLACE_CATEGORIES,
     });
   });
@@ -3005,7 +3062,7 @@ export function createApp(): Express {
     requireAuth,
     requirePermission('admin:platform'),
     async (req: AuthRequest, res) => {
-      if (process.env['COMMERCIAL_PRODUCTION'] === 'true' || process.env['NODE_ENV'] === 'production') {
+      if (resolveOperatingMode(process.env).operatingMode === 'PRODUCTION') {
         res.status(403).json({
           error: 'Không cho phép khởi tạo dữ liệu mẫu trên môi trường production thương mại.',
           code: 'DEMO_SEED_BLOCKED_IN_PROD',
@@ -3045,19 +3102,59 @@ export function createApp(): Express {
   // ============================================================
   const manualGraphEdges: CommerceGraphEdge[] = [...DEFAULT_COMMERCE_GRAPH_EDGES];
 
+  // Unified Mode & Capability Endpoints (SMP10 — NEVER cached across envs!)
+  app.get('/api/capabilities', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.json(getServerCapabilities());
+  });
+
+  app.get('/api/diagnostics', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const modeRes = resolveOperatingMode(process.env);
+    const caps = getServerCapabilities();
+    const dbSummary = getDatabaseConfigSummary();
+    const payos = getPayosConfigStatus();
+    res.json({
+      version: caps.deploymentVersion,
+      deploymentId: caps.deploymentId,
+      cacheVersion: CACHE_VERSION,
+      operatingMode: caps.operatingMode,
+      modeSourceVar: modeRes.sourceVar,
+      configConflict: modeRes.configConflict,
+      conflictReason: modeRes.conflictReason,
+      dataSource: caps.dataSource,
+      transactionMode: caps.transactionMode,
+      demoAdapterStatus: 'ready',
+      databaseStatus: dbSummary.host === 'unconfigured' ? 'unconfigured' : 'configured',
+      paymentStatus: payos.configured ? 'configured' : 'simulated',
+      checkoutCapability: caps.canCheckout ? 'enabled' : 'disabled',
+      canAcceptRealPayment: caps.canAcceptRealPayment,
+      readOnlyReason: caps.readOnlyReason,
+      secretsExposed: false,
+      checkedAt: new Date().toISOString(),
+    });
+  });
+
   app.get('/api/experience/config', (_req, res) => {
-    const mode = resolveExperienceMode(process.env);
+    res.setHeader('Cache-Control', 'no-store');
+    const caps = getServerCapabilities();
+    const mode = caps.operatingMode;
     res.json({
       mode,
+      operatingMode: caps.operatingMode,
+      dataSource: caps.dataSource,
+      transactionMode: caps.transactionMode,
+      checkoutDisabled: caps.checkoutDisabled,
+      canAddToCart: caps.canAddToCart,
+      canCheckout: caps.canCheckout,
+      canSimulatePayment: caps.canSimulatePayment,
+      canAcceptRealPayment: caps.canAcceptRealPayment,
       allFeaturesUnlocked: mode !== 'PRODUCTION',
       allowDemoRoleSwitch: mode !== 'PRODUCTION',
       unlockedModulesCount: UNLOCKED_EXPERIENCE_MODULES.length,
       unlockedModules: UNLOCKED_EXPERIENCE_MODULES,
       roleCards: EXPERIENCE_ROLE_CARDS,
-      noteVi:
-        mode === 'PRODUCTION'
-          ? 'Chế độ PRODUCTION đang bật — quyền quản trị và thanh toán được bảo vệ chặt chẽ.'
-          : 'Chế độ EXPERIENCE — toàn bộ tính năng được mở để trải nghiệm trên dữ liệu demo cô lập. Không phát sinh giao dịch thật.',
+      noteVi: caps.bannerMessageVi || 'Chế độ PRODUCTION đang bật — quyền quản trị và thanh toán được bảo vệ chặt chẽ.',
     });
   });
 
@@ -3341,7 +3438,8 @@ export function createApp(): Express {
   });
 
   const canMutateCms = (req: AuthRequest): boolean => {
-    if (process.env.COMMERCIAL_PRODUCTION === 'true' && process.env.BAKERA_EXPERIENCE_MODE !== 'true') {
+    const modeRes = resolveOperatingMode(process.env);
+    if (modeRes.operatingMode === 'PRODUCTION') {
       return isPlatformAdminRole(req.activeRole);
     }
     return true;

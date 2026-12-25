@@ -277,7 +277,7 @@ export const ProductCardV2: React.FC<ProductCardV2Props> = ({
             >
               {needsConfigSheet ? <SlidersHorizontal className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
               <span className="hidden sm:inline">
-                {checkoutDisabled ? 'Xem' : needsConfigSheet ? 'Chọn' : 'Thêm'}
+                {item.stockQty <= 0 ? 'Hết hàng' : checkoutDisabled ? 'Tạm khóa' : needsConfigSheet ? 'Chọn' : 'Thêm'}
               </span>
             </button>
           </div>

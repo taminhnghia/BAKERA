@@ -9,6 +9,7 @@
  * - All simulated service responses carry explicit `isSimulated: true`.
  */
 import type { BakeraRoleId } from './roles.ts';
+import { resolveOperatingMode } from './modeEngine.ts';
 
 export type ExperienceMode = 'EXPERIENCE' | 'STAGING' | 'PRODUCTION';
 
@@ -57,12 +58,9 @@ export interface ServiceConfigStatusItem {
   notesVi: string;
 }
 
-/** Server-side resolver (safe on both Node and bundled environments) */
+/** Server-side resolver delegated to unified single-source-of-truth modeEngine */
 export function resolveExperienceMode(env: Record<string, string | undefined>): ExperienceMode {
-  const raw = (env.BAKERA_MODE || env.EXPERIENCE_MODE || '').trim().toUpperCase();
-  if (raw === 'PRODUCTION' || env.COMMERCIAL_PRODUCTION === 'true') return 'PRODUCTION';
-  if (raw === 'STAGING') return 'STAGING';
-  return 'EXPERIENCE';
+  return resolveOperatingMode(env).operatingMode;
 }
 
 export const EXPERIENCE_ROLE_CARDS: ExperienceRoleCard[] = [
@@ -257,7 +255,7 @@ export function buildSystemConfigStatus(env: Record<string, string | undefined>)
   const mapsPaid = has('GOOGLE_MAPS_API_KEY') || has('MAPTILER_API_KEY');
 
   return [
-    { id: 'database', category: 'Database', nameVi: 'PostgreSQL / Cloud SQL', envVars: ['DATABASE_URL', 'SQL_HOST', 'SQL_USER', 'SQL_PASSWORD', 'SQL_DATABASE'], status: dbReady ? 'configured' : 'simulated', freeFirstFallbackVi: 'Beta Demo Read-Only Catalog (3.000 SP / 500 tiệm)', notesVi: 'Cần cấu hình để bật thanh toán & lưu đơn hàng thương mại thật.' },
+    { id: 'database', category: 'Database', nameVi: 'PostgreSQL / Cloud SQL', envVars: ['DATABASE_URL', 'SQL_HOST', 'SQL_USER', 'SQL_PASSWORD', 'SQL_DATABASE'], status: dbReady ? 'configured' : 'simulated', freeFirstFallbackVi: 'Demo Catalog (3.000 SP / 500 tiệm) + Demo Transaction Adapter cô lập', notesVi: 'Cần cấu hình để bật thanh toán & lưu đơn hàng thương mại thật.' },
     { id: 'auth', category: 'Authentication', nameVi: 'Firebase Auth & RS256 Verifier', envVars: ['FIREBASE_PROJECT_ID', 'VITE_FIREBASE_API_KEY'], status: has('FIREBASE_PROJECT_ID') || has('VITE_FIREBASE_API_KEY') ? 'configured' : 'configured', freeFirstFallbackVi: 'Pure Node.js RS256 verifier (không cần firebase-admin)', notesVi: 'Xác thực JWT công khai qua JWKS Google chuẩn.' },
     { id: 'storage', category: 'Storage', nameVi: 'Lưu trữ ảnh & hồ sơ bánh', envVars: ['BLOB_READ_WRITE_TOKEN', 'S3_BUCKET'], status: storageReady ? 'configured' : 'simulated', freeFirstFallbackVi: 'Ảnh chuẩn /images/*.jpg + xem trước ảnh tải lên cục bộ', notesVi: 'Đề xuất Vercel Blob hoặc Cloudflare R2 ở giai đoạn thương mại.' },
     { id: 'payment', category: 'Payment', nameVi: 'Cổng thanh toán (PayOS / VietQR)', envVars: ['PAYOS_CLIENT_ID', 'PAYOS_API_KEY', 'PAYOS_CHECKSUM_KEY'], status: payReady ? 'configured' : 'simulated', freeFirstFallbackVi: 'Service Simulation Engine (thành công/lỗi/hoàn tiền)', notesVi: 'Không trừ tiền thật trong chế độ EXPERIENCE.' },

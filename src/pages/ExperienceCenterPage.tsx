@@ -13,9 +13,12 @@ import {
   RotateCcw,
   Image as ImageIcon,
   ShoppingBag,
+  Activity,
+  RefreshCw,
 } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { useApp } from '../context/AppContext.tsx';
+import { useCapabilities } from '../context/CapabilityContext.tsx';
 import { formatVnd } from '../domain/i18n.ts';
 import {
   clearDemoOrders,
@@ -47,13 +50,37 @@ const SIM_OUTCOMES: Array<{ value: SimulationOutcome; label: string }> = [
   { value: 'refund', label: 'Hoàn tiền' },
 ];
 
+interface DiagnosticsSnapshot {
+  version: string;
+  deploymentId: string;
+  cacheVersion: string;
+  operatingMode: ExperienceMode;
+  modeSourceVar: string;
+  configConflict: boolean;
+  conflictReason: string | null;
+  dataSource: string;
+  transactionMode: string;
+  demoAdapterStatus: string;
+  databaseStatus: string;
+  paymentStatus: string;
+  checkoutCapability: string;
+  canAcceptRealPayment: boolean;
+  readOnlyReason: string | null;
+  secretsExposed: boolean;
+  checkedAt: string;
+}
+
 export const ExperienceCenterPage: React.FC = () => {
   const { activateDemoRole, activeRole, demoMode, firebaseUser, showToast } = useApp();
+  const { refreshCapabilities } = useCapabilities();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<ExperienceMode>('EXPERIENCE');
   const [noteVi, setNoteVi] = useState('');
   const [allowSwitch, setAllowSwitch] = useState(false);
+
+  const [diagnostics, setDiagnostics] = useState<DiagnosticsSnapshot | null>(null);
+  const [diagLoading, setDiagLoading] = useState(false);
 
   const [simService, setSimService] = useState<SimulatedServiceName>('payment');
   const [simOutcome, setSimOutcome] = useState<SimulationOutcome>('success');
@@ -65,10 +92,31 @@ export const ExperienceCenterPage: React.FC = () => {
   const [demoOrders, setDemoOrders] = useState<DemoOrderRecord[]>(() => loadDemoOrders());
   const [mediaInfo, setMediaInfo] = useState<{ verifiedCount: number; uniqueHashes: number; duplicateCount: number } | null>(null);
 
+  const loadDiagnostics = async (notify = false) => {
+    setDiagLoading(true);
+    try {
+      const res = await fetch('/api/diagnostics', { cache: 'no-store' });
+      if (res.ok) {
+        const d = (await res.json()) as DiagnosticsSnapshot;
+        setDiagnostics(d);
+        setMode(d.operatingMode || 'EXPERIENCE');
+        if (notify) {
+          await refreshCapabilities();
+          showToast('Đã làm mới chẩn đoán chế độ vận hành.', 'success');
+        }
+      }
+    } catch {
+      if (notify) showToast('Không thể tải /api/diagnostics.', 'error');
+    } finally {
+      setDiagLoading(false);
+    }
+  };
+
   useEffect(() => {
     const syncDemoOrders = () => setDemoOrders(loadDemoOrders());
     window.addEventListener('bakera-demo-orders-updated', syncDemoOrders);
-    fetch('/api/experience/config')
+    loadDiagnostics(false);
+    fetch('/api/experience/config', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d) {
@@ -79,7 +127,7 @@ export const ExperienceCenterPage: React.FC = () => {
       })
       .catch(() => {});
 
-    fetch('/api/admin/system-config')
+    fetch('/api/admin/system-config', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.services) {
@@ -207,6 +255,90 @@ export const ExperienceCenterPage: React.FC = () => {
             {allowSwitch ? 'Hộp cát demo cô lập' : 'Bảo vệ quyền production'}
           </span>
         </div>
+      </section>
+
+      {/* Mode Diagnostics Panel (Zero Secrets — Live /api/diagnostics no-store) */}
+      <section className="rounded-2xl border border-[#543724]/15 bg-[#FFFDF8] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B88635] inline-flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5" /> Mode Diagnostics · V{diagnostics?.version || '1.2.1'}
+            </p>
+            <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#2A1C12]">
+              Chẩn đoán chế độ vận hành &amp; năng lực đặt hàng
+            </h2>
+          </div>
+          <button
+            type="button"
+            disabled={diagLoading}
+            onClick={() => loadDiagnostics(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#543724]/20 bg-white text-xs font-semibold text-[#543724] hover:bg-[#F5EDE1] disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${diagLoading ? 'animate-spin' : ''}`} />
+            Làm mới
+          </button>
+        </div>
+
+        {diagnostics?.configConflict && (
+          <div className="flex items-start gap-2 rounded-xl bg-[#FFF3F1] border border-[#8B261D]/20 px-3.5 py-2.5 text-xs text-[#8B261D]">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>
+              <strong>Phát hiện mâu thuẫn cấu hình:</strong> {diagnostics.conflictReason}
+            </span>
+          </div>
+        )}
+
+        {diagnostics?.readOnlyReason && !diagnostics.configConflict && (
+          <div className="flex items-start gap-2 rounded-xl bg-[#FFF6E5] border border-[#D4A657]/40 px-3.5 py-2.5 text-xs text-[#8A5A19]">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>
+              <strong>Lý do tạm khóa giao dịch:</strong> {diagnostics.readOnlyReason}
+            </span>
+          </div>
+        )}
+
+        {diagnostics ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-xs">
+            {[
+              { label: 'Operating Mode', value: diagnostics.operatingMode, tone: 'accent' },
+              { label: 'Transaction Mode', value: diagnostics.transactionMode, tone: diagnostics.checkoutCapability === 'enabled' ? 'ok' : 'warn' },
+              { label: 'Data Source', value: diagnostics.dataSource },
+              { label: 'Checkout', value: diagnostics.checkoutCapability === 'enabled' ? 'ENABLED' : 'DISABLED', tone: diagnostics.checkoutCapability === 'enabled' ? 'ok' : 'warn' },
+              { label: 'Mode Source Var', value: diagnostics.modeSourceVar },
+              { label: 'Config Conflict', value: diagnostics.configConflict ? 'YES (LOCKED)' : 'NO', tone: diagnostics.configConflict ? 'warn' : 'ok' },
+              { label: 'Database', value: diagnostics.databaseStatus.toUpperCase() },
+              { label: 'Payment', value: diagnostics.paymentStatus.toUpperCase() },
+              { label: 'Demo Adapter', value: diagnostics.demoAdapterStatus.toUpperCase(), tone: 'ok' },
+              { label: 'Version / Deploy', value: `v${diagnostics.version} · ${diagnostics.deploymentId}` },
+              { label: 'Cache Version', value: diagnostics.cacheVersion },
+              { label: 'Real Payment', value: diagnostics.canAcceptRealPayment ? 'ALLOWED' : 'BLOCKED' },
+            ].map((cell) => (
+              <div key={cell.label} className="rounded-xl bg-[#F5EDE1]/55 px-3 py-2.5 space-y-0.5">
+                <p className="text-[10px] uppercase tracking-wider text-[#543724]/60">{cell.label}</p>
+                <p className={`font-mono text-[11px] sm:text-xs font-semibold break-all ${
+                  cell.tone === 'ok'
+                    ? 'text-[#35483D]'
+                    : cell.tone === 'warn'
+                      ? 'text-[#8B261D]'
+                      : cell.tone === 'accent'
+                        ? 'text-[#B88635]'
+                        : 'text-[#2A1C12]'
+                }`}>
+                  {cell.value}
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-[#543724]/60">Đang tải thông số chẩn đoán từ /api/diagnostics...</p>
+        )}
+
+        <p className="text-[11px] text-[#543724]/60 flex flex-wrap items-center justify-between gap-2">
+          <span>Cam kết bảo mật: không hiển thị chuỗi kết nối, API key hoặc secret (secretsExposed: false).</span>
+          {diagnostics?.checkedAt && (
+            <span className="font-mono">Cập nhật: {new Date(diagnostics.checkedAt).toLocaleTimeString('vi-VN')}</span>
+          )}
+        </p>
       </section>
 
       {/* 10 Role Experience Cards */}

@@ -140,7 +140,7 @@ export const OfficePage: React.FC = () => {
             <div className="py-8 text-center space-y-3">
               <CheckCircle2 className="w-10 h-10 text-[#35483D] mx-auto" />
               <p className="text-sm font-semibold text-[#2A1C12]">Đã tiếp nhận yêu cầu từ {companyName}</p>
-              <p className="text-xs text-[#543724]/70">Đội ngũ điều phối đối tác sẽ gửi bảng giá chi tiết (chế độ Beta Demo).</p>
+              <p className="text-xs text-[#543724]/70">Đội ngũ điều phối đối tác sẽ gửi bảng giá chi tiết (Chế độ Trải nghiệm).</p>
               <button type="button" onClick={() => setSubmitted(false)} className="text-xs underline text-[#B88635] cursor-pointer">
                 Gửi yêu cầu khác
               </button>

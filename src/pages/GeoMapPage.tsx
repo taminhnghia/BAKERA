@@ -347,7 +347,7 @@ export const GeoMapPage: React.FC = () => {
       {isDemoFallback && !apiError && (
         <div className="flex items-center gap-2 p-3 rounded-xl bg-[#FFF6E5] border border-[#D4A657]/45 text-xs text-[#543724]">
           <Info className="w-4 h-4 text-[#B88635] shrink-0" />
-          <span>Đang hiển thị dữ liệu bản đồ <strong>Beta Demo</strong> (500 đối tác trên 34 tỉnh thành — chưa kết nối DB sản xuất). Địa chỉ Home Baker luôn được che giấu bảo vệ riêng tư.</span>
+          <span>Đang hiển thị bản đồ <strong>Chế độ Trải nghiệm</strong> (500 tiệm bánh & đối tác trên 34 tỉnh thành). Địa chỉ Home Baker luôn được che giấu bảo vệ riêng tư.</span>
         </div>
       )}
 

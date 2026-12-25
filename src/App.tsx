@@ -6,6 +6,7 @@
 import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext.tsx';
+import { CapabilityProvider } from './context/CapabilityContext.tsx';
 import { PublicLayout } from './components/PublicLayout.tsx';
 import { WorkspaceLayout } from './components/WorkspaceLayout.tsx';
 import { HomePage } from './pages/HomePage.tsx';
@@ -87,8 +88,9 @@ const ScrollToTop: React.FC = () => {
 
 export default function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
+    <CapabilityProvider>
+      <AppProvider>
+        <BrowserRouter>
         <ScrollToTop />
         <Suspense fallback={<RouteFallback />}>
           <Routes>
@@ -163,5 +165,6 @@ export default function App() {
         </Suspense>
       </BrowserRouter>
     </AppProvider>
+  </CapabilityProvider>
   );
 }

@@ -848,7 +848,7 @@ export const BakeryProfilePage: React.FC = () => {
 
   const { organization: org, branches, products } = data;
   const trustLabel = org.isDemoFallback
-    ? 'Dữ liệu Demo Beta'
+    ? 'Dữ liệu Trải nghiệm (Demo)'
     : graph?.trustLabelVi || 'Đã xác minh trên hệ thống';
 
   const bakeryJsonLd = {
