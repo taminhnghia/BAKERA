@@ -212,7 +212,7 @@ describe('BAKERA Domain Engines, 6 Languages, 40 Tools & 16 Intelligence Engines
     expect(findTerminologyViolationsInVi()).toEqual([]);
     expect(TRANSLATIONS.vi.navCakeStudio).toBe('Thiết kế bánh 3D');
     expect(TRANSLATIONS.vi.dashboardTitle).toBe('Tổng quan');
-    expect(TRANSLATIONS.vi.navWorkspace).toBe('Không gian làm việc');
+    expect(TRANSLATIONS.vi.navWorkspace).toBe('Kênh người bán');
     expect(TRANSLATIONS.vi.checkoutNow).toContain('Thanh toán');
     expect(TRANSLATIONS.vi.inventoryTitle).toContain('Quản lý kho');
     expect(TRANSLATIONS.vi.productionTitle).toContain('Sản xuất');

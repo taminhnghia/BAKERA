@@ -87,8 +87,8 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
     { to: '/market', label: t.navMarket },
     { to: '/map', label: t.navMap },
     { to: '/cake-studio', label: t.navCakeStudio },
-    { to: '/tools', label: t.navTools },
-    { to: '/workspace/dashboard', label: t.navWorkspace },
+    { to: '/corporate-gifts', label: 'Quà tặng & Tiệc' },
+    { to: '/services', label: 'Dịch vụ' },
   ];
 
   const handleAnchorScrollTop = (e: React.MouseEvent<HTMLElement>) => {
@@ -201,45 +201,46 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
           </div>
 
           <div className="space-y-2.5 text-sm">
-            <h3 className="font-semibold text-[#FFFDF8] mb-3">{t.navMarket}</h3>
+            <h3 className="font-semibold text-[#FFFDF8] mb-3">Mua sắm & Khám phá</h3>
             <ul className="space-y-2 text-[#F5EDE1]/75">
               <li><Link to="/market" className="hover:text-[#FFFDF8]">{t.navMarket}</Link></li>
               <li><Link to="/map" className="hover:text-[#FFFDF8]">{t.navMap}</Link></li>
               <li><Link to="/cake-studio" className="hover:text-[#FFFDF8]">{t.navCakeStudio}</Link></li>
-              <li><Link to="/cake-request" className="hover:text-[#FFFDF8]">{t.cakeRequestTitle}</Link></li>
-              <li><Link to="/fresh" className="hover:text-[#FFFDF8]">{t.freshRescueTitle}</Link></li>
-              <li><Link to="/account" className="hover:text-[#FFFDF8]">Tài khoản</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5 text-sm">
-            <h3 className="font-semibold text-[#FFFDF8] mb-3">{t.navWorkspace} & B2B</h3>
-            <ul className="space-y-2 text-[#F5EDE1]/75">
-              <li><Link to="/workspace/dashboard" className="hover:text-[#FFFDF8]">{t.dashboardTitle}</Link></li>
-              <li><Link to="/workspace/pos" className="hover:text-[#FFFDF8]">{t.posTitle}</Link></li>
-              <li><Link to="/suppliers" className="hover:text-[#FFFDF8]">{t.suppliersTitle}</Link></li>
-              <li><Link to="/equipment" className="hover:text-[#FFFDF8]">{t.equipmentTitle}</Link></li>
-              <li><Link to="/factories" className="hover:text-[#FFFDF8]">{t.factoriesTitle}</Link></li>
-              <li><Link to="/franchise" className="hover:text-[#FFFDF8]">{t.franchiseTitle}</Link></li>
-              <li><Link to="/passport/FP-SGL-261225-01" className="hover:text-[#FFFDF8]">Food Passport QR</Link></li>
-              <li><Link to="/admin" className="hover:text-[#FFFDF8]">{t.adminTitle}</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5 text-sm">
-            <h3 className="font-semibold text-[#FFFDF8] mb-3">{t.academyTitle} & {t.navTools}</h3>
-            <ul className="space-y-2 text-[#F5EDE1]/75">
-              <li><Link to="/tools" className="hover:text-[#FFFDF8]">{t.toolsTitle}</Link></li>
-              <li><Link to="/recipes" className="hover:text-[#FFFDF8]">{t.recipeLibraryTitle}</Link></li>
-              <li><Link to="/journal" className="hover:text-[#FFFDF8]">{t.journalTitle}</Link></li>
-              <li><Link to="/academy" className="hover:text-[#FFFDF8]">{t.academyTitle}</Link></li>
-              <li><Link to="/community" className="hover:text-[#FFFDF8]">{t.communityTitle}</Link></li>
+              <li><Link to="/cake-request" className="hover:text-[#FFFDF8]">Đặt bánh theo yêu cầu</Link></li>
+              <li><Link to="/fresh" className="hover:text-[#FFFDF8]">Giải cứu bánh tươi</Link></li>
+              <li><Link to="/corporate-gifts" className="hover:text-[#FFFDF8]">Quà tặng & Tiệc</Link></li>
               <li><Link to="/services" className="hover:text-[#FFFDF8]">Dịch vụ ngành bánh</Link></li>
-              <li><Link to="/corporate-gifts" className="hover:text-[#FFFDF8]">Quà tặng doanh nghiệp</Link></li>
               <li><Link to="/promotions" className="hover:text-[#FFFDF8]">Ưu đãi & Voucher</Link></li>
+              <li><Link to="/account" className="hover:text-[#FFFDF8]">Tài khoản của tôi</Link></li>
+            </ul>
+          </div>
+
+          <div className="space-y-2.5 text-sm">
+            <h3 className="font-semibold text-[#FFFDF8] mb-3">Dành cho Tiệm bánh</h3>
+            <ul className="space-y-2 text-[#F5EDE1]/75">
+              <li><Link to="/workspace/dashboard" className="hover:text-[#FFFDF8]">Kênh người bán (ERP)</Link></li>
+              <li><Link to="/workspace/pos" className="hover:text-[#FFFDF8]">{t.posTitle}</Link></li>
+              <li><Link to="/tools" className="hover:text-[#FFFDF8]">{t.toolsTitle}</Link></li>
+              <li><Link to="/recipes" className="hover:text-[#FFFDF8]">Thư viện công thức</Link></li>
+              <li><Link to="/academy" className="hover:text-[#FFFDF8]">Học viện & Workshop</Link></li>
+              <li><Link to="/community" className="hover:text-[#FFFDF8]">Cộng đồng nghệ nhân</Link></li>
+              <li><Link to="/journal" className="hover:text-[#FFFDF8]">Tạp chí nghề bánh</Link></li>
               <li><Link to="/careers" className="hover:text-[#FFFDF8]">Tuyển dụng</Link></li>
+              <li><Link to="/pricing" className="hover:text-[#FFFDF8]">Bảng giá đối tác</Link></li>
+            </ul>
+          </div>
+
+          <div className="space-y-2.5 text-sm">
+            <h3 className="font-semibold text-[#FFFDF8] mb-3">Hệ sinh thái hỗ trợ</h3>
+            <ul className="space-y-2 text-[#F5EDE1]/75">
+              <li><Link to="/wholesale" className="hover:text-[#FFFDF8]">Mua sỉ B2B</Link></li>
+              <li><Link to="/suppliers" className="hover:text-[#FFFDF8]">Nhà cung cấp nguyên liệu</Link></li>
+              <li><Link to="/equipment" className="hover:text-[#FFFDF8]">Thiết bị & Bảo trì</Link></li>
+              <li><Link to="/factories" className="hover:text-[#FFFDF8]">Gia công OEM / ODM</Link></li>
+              <li><Link to="/franchise" className="hover:text-[#FFFDF8]">Nhượng quyền</Link></li>
+              <li><Link to="/passport/FP-SGL-261225-01" className="hover:text-[#FFFDF8]">Food Passport QR</Link></li>
               <li><Link to="/taxonomy" className="hover:text-[#FFFDF8]">Danh mục chuẩn</Link></li>
-              <li><Link to="/pricing" className="hover:text-[#FFFDF8]">{t.pricingTitle}</Link></li>
+              <li><Link to="/admin" className="hover:text-[#FFFDF8]">Quản trị hệ thống</Link></li>
             </ul>
           </div>
         </div>
@@ -263,9 +264,9 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       >
         <Link to="/market" className="px-2 py-1">{t.navMarket}</Link>
         <Link to="/map" className="px-2 py-1">{t.navMap}</Link>
-        <Link to="/cake-studio" className="px-2 py-1">{t.navCakeStudio}</Link>
-        <Link to="/tools" className="px-2 py-1">{t.navTools}</Link>
-        <Link to="/workspace/dashboard" className="px-2 py-1">{t.navWorkspace}</Link>
+        <Link to="/cake-studio" className="px-2 py-1">Bánh 3D</Link>
+        <Link to="/corporate-gifts" className="px-2 py-1">Quà tặng</Link>
+        <Link to="/account" className="px-2 py-1">Tài khoản</Link>
       </nav>
 
       {/* Slide-Over Cart & Checkout Drawer */}

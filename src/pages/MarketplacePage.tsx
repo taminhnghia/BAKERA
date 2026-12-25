@@ -171,7 +171,7 @@ export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale'
               ? 'An toàn thực phẩm được xác nhận · Chỉ áp dụng cho sản phẩm còn hạn sử dụng hợp lệ'
               : mode === 'wholesale'
                 ? 'Giá sỉ theo bậc MOQ · Hợp đồng cung ứng B2B, OEM/ODM & Nhượng quyền'
-                : 'BAKERA Marketplace · 18 ngành hàng bánh tươi, nguyên liệu, bao bì & thiết bị'}
+                : 'Chợ bánh tươi & Bánh đặt theo yêu cầu · Nướng mỗi sáng từ tiệm bánh & nghệ nhân địa phương'}
           </p>
           <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#543724]">{title}</h1>
         </div>

@@ -278,6 +278,28 @@ export const WorkspaceLayout: React.FC = () => {
             </NavLink>
           );
         })}
+        <div className="mt-4 border-t border-[#FFFDF8]/15 pt-3">
+          <p className="px-3 pb-1.5 text-[10px] font-medium uppercase tracking-widest text-[#F5EDE1]/55">
+            Hệ sinh thái hỗ trợ B2B
+          </p>
+          <div className="space-y-0.5 text-xs text-[#F5EDE1]/75">
+            <Link to="/wholesale" className="block rounded-sm px-3 py-1.5 hover:bg-[#FFFDF8]/10 hover:text-[#FFFDF8]">
+              Bán sỉ & HoReCa
+            </Link>
+            <Link to="/suppliers" className="block rounded-sm px-3 py-1.5 hover:bg-[#FFFDF8]/10 hover:text-[#FFFDF8]">
+              Nguyên liệu & RFQ
+            </Link>
+            <Link to="/equipment" className="block rounded-sm px-3 py-1.5 hover:bg-[#FFFDF8]/10 hover:text-[#FFFDF8]">
+              Thiết bị & Bảo trì
+            </Link>
+            <Link to="/factories" className="block rounded-sm px-3 py-1.5 hover:bg-[#FFFDF8]/10 hover:text-[#FFFDF8]">
+              Gia công OEM / ODM
+            </Link>
+            <Link to="/franchise" className="block rounded-sm px-3 py-1.5 hover:bg-[#FFFDF8]/10 hover:text-[#FFFDF8]">
+              Nhượng quyền
+            </Link>
+          </div>
+        </div>
       </nav>
 
       <div className="border-t border-[#FFFDF8]/15 p-4 space-y-3">
