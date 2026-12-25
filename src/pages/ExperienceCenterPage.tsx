@@ -10,9 +10,21 @@ import {
   Sparkles,
   UserCheck,
   AlertTriangle,
+  RotateCcw,
+  Image as ImageIcon,
+  ShoppingBag,
 } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { useApp } from '../context/AppContext.tsx';
+import { formatVnd } from '../domain/i18n.ts';
+import {
+  clearDemoOrders,
+  DEMO_STATUS_LABELS_VI,
+  loadDemoOrders,
+  transitionDemoOrderStatus,
+  type DemoOrderRecord,
+  type DemoOrderStatus,
+} from '../domain/demoTransactionAdapter.ts';
 import {
   EXPERIENCE_ROLE_CARDS,
   UNLOCKED_EXPERIENCE_MODULES,
@@ -50,8 +62,12 @@ export const ExperienceCenterPage: React.FC = () => {
 
   const [configItems, setConfigItems] = useState<ServiceConfigStatusItem[]>([]);
   const [configSummary, setConfigSummary] = useState<{ configuredCount: number; simulatedCount: number; missingCount: number } | null>(null);
+  const [demoOrders, setDemoOrders] = useState<DemoOrderRecord[]>(() => loadDemoOrders());
+  const [mediaInfo, setMediaInfo] = useState<{ verifiedCount: number; uniqueHashes: number; duplicateCount: number } | null>(null);
 
   useEffect(() => {
+    const syncDemoOrders = () => setDemoOrders(loadDemoOrders());
+    window.addEventListener('bakera-demo-orders-updated', syncDemoOrders);
     fetch('/api/experience/config')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -76,7 +92,48 @@ export const ExperienceCenterPage: React.FC = () => {
         }
       })
       .catch(() => {});
+
+    fetch('/api/public/media-manifest')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) {
+          setMediaInfo({
+            verifiedCount: d.verifiedCount || 0,
+            uniqueHashes: d.uniqueHashes || 0,
+            duplicateCount: Array.isArray(d.exactDuplicateGroups) ? d.exactDuplicateGroups.length : 0,
+          });
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      window.removeEventListener('bakera-demo-orders-updated', syncDemoOrders);
+    };
   }, []);
+
+  const handleTransitionOrder = (code: string, nextStatus: DemoOrderStatus) => {
+    const res = transitionDemoOrderStatus(code, nextStatus);
+    if (!res.ok) {
+      showToast(res.error || 'Không thể cập nhật trạng thái đơn.', 'error');
+      return;
+    }
+    setDemoOrders(loadDemoOrders());
+    showToast(`Đã chuyển đơn ${code} → ${DEMO_STATUS_LABELS_VI[nextStatus]}.`, 'success');
+  };
+
+  const handleResetDemoData = () => {
+    clearDemoOrders();
+    try {
+      window.localStorage.removeItem('bakera_homepage_sections_v2');
+      window.localStorage.removeItem('bakera_mega_menu_v2');
+      window.dispatchEvent(new Event('bakera-homepage-updated'));
+      window.dispatchEvent(new Event('bakera-menu-updated'));
+    } catch {
+      // ignore
+    }
+    setDemoOrders([]);
+    showToast('Đã đặt lại toàn bộ dữ liệu mô phỏng cục bộ (không ảnh hưởng production).', 'info');
+  };
 
   const handleEnterRole = (roleId: typeof EXPERIENCE_ROLE_CARDS[number]['roleId'], entryPath: string, titleVi: string) => {
     if (mode === 'PRODUCTION') {
@@ -325,6 +382,82 @@ export const ExperienceCenterPage: React.FC = () => {
           </table>
         </div>
       </section>
+
+      {/* Experience Center 2.0: Demo Orders Lifecycle & Media Asset Verification */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-editorial text-2xl font-semibold text-[#2A1C12] flex items-center gap-2">
+            <ShoppingBag className="w-5 h-5 text-[#B88635]" /> Đơn hàng mô phỏng cô lập ({demoOrders.length})
+          </h2>
+          <button
+            type="button"
+            onClick={handleResetDemoData}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#543724]/20 bg-white text-xs font-semibold text-[#543724] hover:bg-[#F5EDE1] cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Reset dữ liệu Demo
+          </button>
+        </div>
+
+        {demoOrders.length === 0 ? (
+          <div className="rounded-2xl border border-[#543724]/15 bg-[#FFFDF8] p-6 text-center space-y-2 text-xs text-[#543724]/70">
+            <p>Chưa có đơn hàng mô phỏng nào trong phiên này.</p>
+            <Link to="/market" className="inline-block px-4 py-2 rounded-full bg-[#543724] text-[#FFFDF8] font-semibold">
+              Thử đặt bánh ngay trên Chợ bánh
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {demoOrders.map((ord) => (
+              <div key={ord.parentOrderCode} className="rounded-2xl border border-[#543724]/15 bg-white p-4 space-y-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-mono font-semibold text-[#2A1C12]">{ord.parentOrderCode}</p>
+                    <p className="text-[#543724]/65">
+                      {ord.customerName} · {ord.deliveryCity} · {ord.vendorOrders.length} nhà bán ·{' '}
+                      <strong className="font-mono text-[#543724]">{formatVnd(ord.grandTotalVnd, 'vi')}</strong>
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-[#F5EDE1] text-[#543724] font-semibold">
+                    {DEMO_STATUS_LABELS_VI[ord.status]}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['confirmed', 'preparing', 'shipping', 'completed', 'cancelled', 'refunded'] as DemoOrderStatus[]).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => handleTransitionOrder(ord.parentOrderCode, st)}
+                      className="px-2.5 py-1 rounded-full border border-[#543724]/15 text-[11px] text-[#543724] hover:bg-[#543724] hover:text-[#FFFDF8] cursor-pointer transition-colors"
+                    >
+                      → {DEMO_STATUS_LABELS_VI[st]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {mediaInfo && (
+        <section className="rounded-2xl border border-[#543724]/15 bg-[#FFFDF8] p-5 flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[#F5EDE1] flex items-center justify-center shrink-0">
+              <ImageIcon className="w-5 h-5 text-[#B88635]" />
+            </div>
+            <div>
+              <p className="font-semibold text-[#2A1C12]">Kho hình ảnh xác minh SHA-256 (/public/images/)</p>
+              <p className="text-[#543724]/70">
+                Tổng <strong>{mediaInfo.verifiedCount}</strong> ảnh thật · <strong>{mediaInfo.uniqueHashes}</strong> hash duy nhất ·{' '}
+                <strong>{mediaInfo.duplicateCount}</strong> nhóm trùng lặp.
+              </p>
+            </div>
+          </div>
+          <Link to="/workspace/growth" className="px-3.5 py-2 rounded-full bg-[#543724] text-[#FFFDF8] font-semibold">
+            Mở Central CMS
+          </Link>
+        </section>
+      )}
 
       {/* All Unlocked Modules Matrix */}
       <section className="space-y-3">

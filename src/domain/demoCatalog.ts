@@ -12,6 +12,7 @@
  * - Retail consumer MOQ is ALWAYS 1; wholesaleMoq applies ONLY to B2B wholesale channel.
  */
 import { MARKETPLACE_GROUPS_32, VIETNAM_PROVINCES_34 } from './taxonomy.ts';
+import { getProductImageGallery } from './mediaAssets.ts';
 
 export interface MarketplaceProductDTO {
   id: number;
@@ -32,6 +33,24 @@ export interface MarketplaceProductDTO {
   servings: number;
   stockQty: number;
   imageUrl: string;
+  gallery?: string[];
+  mediaAssetId?: string;
+  brandName?: string;
+  weightGrams?: number;
+  dimensions?: string;
+  shelfLifeHours?: number;
+  storageVi?: string;
+  prepTimeMinutes?: number;
+  returnPolicyVi?: string;
+  ingredientsVi?: string;
+  nutritionVerified?: boolean;
+  requiresConfig?: boolean;
+  customizationOptions?: {
+    allowCakeMessage: boolean;
+    allowColorPick: boolean;
+    allowReferenceUpload: boolean;
+    suggestedFillings: string[];
+  };
   rating: number;
   isFeatured: boolean;
   isActive: boolean;
@@ -296,6 +315,22 @@ export function getDemoFallbackCatalog(): MarketplaceProductDTO[] {
       const tierLabelVi = tierStep === 0 ? 'Tiêu chuẩn' : tierStep === 1 ? 'Signature' : 'Reserve';
       const tierLabelEn = tierStep === 0 ? 'Classic' : tierStep === 1 ? 'Signature' : 'Reserve';
 
+      const media = getProductImageGallery(group.id, group.imageUrl, i, seq);
+      const isCakeConfigurable =
+        !isB2B &&
+        ['birthday-cakes', 'wedding-cakes', 'bento-cakes', 'custom-cakes'].includes(group.id);
+      const prepTimeMinutes = isCakeConfigurable ? 180 : isB2B ? 1440 : 45;
+      const weightGrams = isCakeConfigurable
+        ? 650 + tierStep * 350
+        : group.id === 'office-teabreak'
+          ? 1200 + tierStep * 800
+          : 120 + tierStep * 60;
+      const dimensions = isCakeConfigurable
+        ? `${16 + tierStep * 4} cm × 8 cm`
+        : group.id === 'office-teabreak'
+          ? 'Khay 35 × 25 cm'
+          : 'Tiêu chuẩn tiệm bánh';
+
       items.push({
         id: 10000 + seq,
         organizationId: partner.id,
@@ -306,16 +341,41 @@ export function getDemoFallbackCatalog(): MarketplaceProductDTO[] {
         category: group.marketplaceCategory,
         groupId: group.id,
         subCategory: sub.nameVi,
-        description: `[Dữ liệu Beta Demo] ${group.labelVi} · ${sub.nameVi}. Hương vị ${mod[0]} do ${partner.name} chuẩn bị. Mua lẻ từ 1 sản phẩm.`,
+        brandName: partner.name,
+        description: `[Dữ liệu Trải nghiệm] ${group.labelVi} · ${sub.nameVi}. Hương vị ${mod[0]} do ${partner.name} chuẩn bị. Mua lẻ từ 1 sản phẩm.`,
         priceVnd: unitPrice,
         wholesalePriceVnd: Math.round(unitPrice * 0.78),
         moq: isB2B ? baseCfg.wholesaleMoq : 1, // Retail B2C MOQ is ALWAYS 1!
         retailMoq: 1,
         unit: baseCfg.unit,
         servings: group.marketplaceCategory === 'Celebration Cakes' ? 6 + tierStep * 4 : group.id === 'office-teabreak' ? 10 + tierStep * 10 : 1,
+        weightGrams,
+        dimensions,
+        shelfLifeHours: isCakeConfigurable ? 48 : 24,
+        storageVi: isCakeConfigurable ? 'Bảo quản lạnh 2–6°C, dùng ngon nhất trong 48 giờ.' : 'Bảo quản nơi khô thoáng hoặc ngăn mát theo hướng dẫn tiệm.',
+        prepTimeMinutes,
+        returnPolicyVi: 'Hỗ trợ đổi/hoàn nếu bánh lỗi giao hàng hoặc sai mẫu (báo trong 2 giờ sau nhận).',
+        ingredientsVi: `Bột mì, bơ/dầu thực vật, đường, ${mod[0].toLowerCase()} (thông tin chi tiết cần nhà bán xác nhận lại khi đặt thật).`,
+        nutritionVerified: false,
+        requiresConfig: isCakeConfigurable,
+        customizationOptions: isCakeConfigurable
+          ? {
+              allowCakeMessage: true,
+              allowColorPick: true,
+              allowReferenceUpload: true,
+              suggestedFillings: ['Kem tươi Vani', 'Socola Bỉ', 'Mứt dâu Đà Lạt', 'Matcha Nhật', 'Phô mai mascarpone'],
+            }
+          : {
+              allowCakeMessage: false,
+              allowColorPick: false,
+              allowReferenceUpload: false,
+              suggestedFillings: [],
+            },
         stockQty: 8 + ((seq * 7) % 48),
-        imageUrl: group.imageUrl,
-        rating: Number((4.5 + ((seq + i) % 5) * 0.1).toFixed(1)),
+        imageUrl: media.primary,
+        gallery: media.gallery,
+        mediaAssetId: media.assetId,
+        rating: 0, // Zero fabricated ratings on unverified demo items
         isFeatured: i < 2 && !isB2B,
         isActive: true,
         isRescueEligible: isRescue,
@@ -326,10 +386,16 @@ export function getDemoFallbackCatalog(): MarketplaceProductDTO[] {
         occasionTags: OCCASION_MAP[group.id] || ['weekend-family'],
         variants: isB2B
           ? [{ label: `Thùng tiêu chuẩn (MOQ ${baseCfg.wholesaleMoq})`, priceDeltaVnd: 0 }]
-          : [
-              { label: 'Tiêu chuẩn (Mua lẻ từ 1)', priceDeltaVnd: 0 },
-              { label: 'Hộp quà Vàng Kem kèm thiệp', priceDeltaVnd: 35000 },
-            ],
+          : isCakeConfigurable
+            ? [
+                { label: 'Size 14cm (2–4 người)', priceDeltaVnd: 0 },
+                { label: 'Size 18cm (6–8 người)', priceDeltaVnd: 120000 },
+                { label: 'Size 22cm (10–14 người)', priceDeltaVnd: 240000 },
+              ]
+            : [
+                { label: 'Tiêu chuẩn (Mua lẻ từ 1)', priceDeltaVnd: 0 },
+                { label: 'Hộp quà Vàng Kem kèm thiệp', priceDeltaVnd: 35000 },
+              ],
         bakeryName: partner.name,
         bakerySlug: partner.slug,
         bakeryCity: partner.city,

@@ -34,6 +34,164 @@ export const GrowthWorkspacePage: React.FC = () => {
 
   const [homepageSections, setHomepageSections] = useState<HomepageSectionConfig[]>(() => loadHomepageSections());
   const [megaMenuGroups, setMegaMenuGroups] = useState<MegaMenuGroup[]>(() => loadMegaMenuGroups());
+  const [cmsMeta, setCmsMeta] = useState<{
+    publishedVersion: number;
+    isPublished: boolean;
+    scheduledAt: string | null;
+    versions: Array<{ version: number; status: string; note: string; actor: string; createdAt: string }>;
+    auditLog: Array<{ id: string; action: string; summary: string; actor: string; version: number; at: string }>;
+  } | null>(null);
+  const [cmsScheduleInput, setCmsScheduleInput] = useState('');
+  const [cmsBusy, setCmsBusy] = useState(false);
+
+  const loadCmsSnapshot = () => {
+    fetch('/api/cms/admin')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) {
+          setCmsMeta({
+            publishedVersion: d.publishedVersion || 1,
+            isPublished: Boolean(d.isPublished),
+            scheduledAt: d.scheduledAt || null,
+            versions: d.versions || [],
+            auditLog: d.auditLog || [],
+          });
+        }
+      })
+      .catch(() => {});
+  };
+
+  const handleSaveCmsDraft = async () => {
+    setCmsBusy(true);
+    try {
+      const res = await fetch('/api/cms/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          homepageSections,
+          megaMenuOverrides: megaMenuGroups.map((g) => ({ id: g.id, enabled: g.enabled, order: g.order })),
+          note: 'Lưu bản nháp bố cục Homepage & Mega Menu',
+        }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        showToast(d.error || 'Không thể lưu bản nháp CMS.', 'error');
+        return;
+      }
+      setCmsMeta({
+        publishedVersion: d.publishedVersion,
+        isPublished: d.isPublished,
+        scheduledAt: d.scheduledAt,
+        versions: d.versions || [],
+        auditLog: d.auditLog || [],
+      });
+      showToast('Đã lưu bản nháp lên Central CMS API.', 'success');
+    } catch {
+      showToast('Lỗi kết nối CMS API.', 'error');
+    } finally {
+      setCmsBusy(false);
+    }
+  };
+
+  const handlePublishCms = async () => {
+    setCmsBusy(true);
+    try {
+      await fetch('/api/cms/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          homepageSections,
+          megaMenuOverrides: megaMenuGroups.map((g) => ({ id: g.id, enabled: g.enabled, order: g.order })),
+        }),
+      });
+      const res = await fetch('/api/cms/publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note: 'Xuất bản từ Growth Workspace' }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        showToast(d.error || 'Không thể xuất bản CMS.', 'error');
+        return;
+      }
+      setCmsMeta({
+        publishedVersion: d.publishedVersion,
+        isPublished: d.isPublished,
+        scheduledAt: d.scheduledAt,
+        versions: d.versions || [],
+        auditLog: d.auditLog || [],
+      });
+      showToast(`Đã xuất bản CMS phiên bản v${d.publishedVersion}!`, 'success');
+    } catch {
+      showToast('Lỗi kết nối CMS API.', 'error');
+    } finally {
+      setCmsBusy(false);
+    }
+  };
+
+  const handleScheduleCms = async () => {
+    if (!cmsScheduleInput) {
+      showToast('Vui lòng chọn ngày giờ đặt lịch xuất bản.', 'info');
+      return;
+    }
+    setCmsBusy(true);
+    try {
+      const res = await fetch('/api/cms/schedule', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scheduledAt: cmsScheduleInput }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        showToast(d.error || 'Không thể đặt lịch CMS.', 'error');
+        return;
+      }
+      setCmsMeta({
+        publishedVersion: d.publishedVersion,
+        isPublished: d.isPublished,
+        scheduledAt: d.scheduledAt,
+        versions: d.versions || [],
+        auditLog: d.auditLog || [],
+      });
+      showToast('Đã đặt lịch xuất bản CMS.', 'success');
+    } catch {
+      showToast('Lỗi kết nối CMS API.', 'error');
+    } finally {
+      setCmsBusy(false);
+    }
+  };
+
+  const handleRollbackCms = async (version: number) => {
+    setCmsBusy(true);
+    try {
+      const res = await fetch('/api/cms/rollback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        showToast(d.error || 'Không thể khôi phục phiên bản.', 'error');
+        return;
+      }
+      if (d.published?.homepageSections) {
+        setHomepageSections(d.published.homepageSections);
+        saveHomepageSections(d.published.homepageSections);
+      }
+      setCmsMeta({
+        publishedVersion: d.publishedVersion,
+        isPublished: d.isPublished,
+        scheduledAt: d.scheduledAt,
+        versions: d.versions || [],
+        auditLog: d.auditLog || [],
+      });
+      showToast(`Đã khôi phục CMS về phiên bản v${version}!`, 'success');
+    } catch {
+      showToast('Lỗi kết nối CMS API.', 'error');
+    } finally {
+      setCmsBusy(false);
+    }
+  };
 
   const persistSections = (next: HomepageSectionConfig[], message?: string) => {
     const normalized = next.map((sec, idx) => ({ ...sec, order: idx + 1 }));
@@ -104,6 +262,7 @@ export const GrowthWorkspacePage: React.FC = () => {
         }
       })
       .catch(() => {});
+    loadCmsSnapshot();
     setKpis(computeSessionBiKpis());
   };
 
@@ -291,13 +450,31 @@ export const GrowthWorkspacePage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-[#543724] inline-flex items-center gap-1.5">
-              <LayoutPanelTop className="w-4 h-4 text-[#B88635]" /> Quản lý Homepage Sections động
+              <LayoutPanelTop className="w-4 h-4 text-[#B88635]" /> Central CMS — Homepage & Menu
             </h2>
             <p className="text-xs text-[#543724]/65 mt-0.5">
-              Bật/tắt, sắp xếp thứ tự, lọc khu vực & lịch hiển thị trực tiếp (lưu cục bộ, áp dụng ngay không cần deploy lại).
+              Phiên bản xuất bản: <strong className="font-mono">v{cmsMeta?.publishedVersion ?? 1}</strong> ·{' '}
+              {cmsMeta?.isPublished === false ? 'Đang tạm ẩn' : 'Đang xuất bản công khai'}
+              {cmsMeta?.scheduledAt ? ` · Lịch kế tiếp: ${cmsMeta.scheduledAt}` : ''}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={cmsBusy}
+              onClick={handleSaveCmsDraft}
+              className="px-3 py-1.5 rounded-full border border-[#543724]/25 bg-white text-xs font-medium text-[#543724] hover:bg-[#F5EDE1] cursor-pointer disabled:opacity-50"
+            >
+              Lưu nháp CMS
+            </button>
+            <button
+              type="button"
+              disabled={cmsBusy}
+              onClick={handlePublishCms}
+              className="px-3.5 py-1.5 rounded-full bg-[#543724] text-[#FFFDF8] text-xs font-semibold hover:bg-[#3E281A] cursor-pointer disabled:opacity-50"
+            >
+              Xuất bản ngay
+            </button>
             <Link
               to="/"
               className="px-3 py-1.5 rounded-full border border-[#543724]/20 text-xs font-medium text-[#543724] hover:bg-[#F5EDE1]"
@@ -312,6 +489,24 @@ export const GrowthWorkspacePage: React.FC = () => {
               <RotateCcw className="w-3.5 h-3.5" /> Khôi phục mặc định
             </button>
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <input
+            type="datetime-local"
+            value={cmsScheduleInput}
+            onChange={(e) => setCmsScheduleInput(e.target.value)}
+            aria-label="Lịch xuất bản CMS"
+            className="px-3 py-1.5 rounded-full border border-[#543724]/20 bg-white text-xs font-mono"
+          />
+          <button
+            type="button"
+            disabled={cmsBusy}
+            onClick={handleScheduleCms}
+            className="px-3 py-1.5 rounded-full bg-[#F5EDE1] text-[#543724] text-xs font-semibold hover:bg-[#D4A657]/30 cursor-pointer disabled:opacity-50"
+          >
+            Đặt lịch xuất bản
+          </button>
         </div>
 
         <div className="divide-y divide-[#543724]/10 border border-[#543724]/10 rounded-xl bg-white overflow-hidden">
@@ -470,6 +665,54 @@ export const GrowthWorkspacePage: React.FC = () => {
           ))}
         </div>
       </section>
+
+      {/* CMS Version History & Audit Log */}
+      {cmsMeta && (
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="rounded-2xl border border-[#543724]/15 bg-white p-5 space-y-3">
+            <h3 className="text-sm font-semibold text-[#543724]">Lịch sử phiên bản & Rollback</h3>
+            <div className="space-y-2 max-h-60 overflow-y-auto">
+              {cmsMeta.versions.map((ver) => (
+                <div
+                  key={ver.version}
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FFFDF8] border border-[#543724]/10 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#2A1C12]">
+                      <span className="font-mono">v{ver.version}</span> · {ver.status}
+                    </p>
+                    <p className="text-[11px] text-[#543724]/65 truncate">{ver.note}</p>
+                  </div>
+                  {ver.version !== cmsMeta.publishedVersion && (
+                    <button
+                      type="button"
+                      disabled={cmsBusy}
+                      onClick={() => handleRollbackCms(ver.version)}
+                      className="shrink-0 px-2.5 py-1 rounded-full bg-[#F5EDE1] text-[#543724] text-[11px] font-semibold hover:bg-[#543724] hover:text-[#FFFDF8] cursor-pointer"
+                    >
+                      Rollback
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#543724]/15 bg-white p-5 space-y-3">
+            <h3 className="text-sm font-semibold text-[#543724]">Nhật ký thay đổi CMS (Audit Log)</h3>
+            <div className="space-y-2 max-h-60 overflow-y-auto">
+              {cmsMeta.auditLog.map((log) => (
+                <div key={log.id} className="p-2.5 rounded-xl bg-[#FFFDF8] border border-[#543724]/10 text-xs">
+                  <p className="font-medium text-[#2A1C12]">{log.summary}</p>
+                  <p className="text-[10px] font-mono text-[#543724]/55 mt-0.5">
+                    {log.action.toUpperCase()} · {log.actor} · v{log.version}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 };

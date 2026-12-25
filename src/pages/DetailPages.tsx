@@ -16,6 +16,10 @@ import {
   ArrowRight,
   ShoppingBag,
   Store,
+  Maximize2,
+  Share2,
+  Upload,
+  X,
 } from 'lucide-react';
 import { SafeImage } from '../components/SafeImage.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
@@ -58,11 +62,22 @@ export const ProductDetailPage: React.FC = () => {
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [qty, setQty] = useState(1);
   const [selectedCrossSellSlugs, setSelectedCrossSellSlugs] = useState<string[]>([]);
+  const [activeImgIdx, setActiveImgIdx] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [selectedFilling, setSelectedFilling] = useState('');
+  const [cakeMessage, setCakeMessage] = useState('');
+  const [deliverySlot, setDeliverySlot] = useState('Trong ngày (14:00 – 17:00)');
+  const [refFileName, setRefFileName] = useState('');
 
   useEffect(() => {
     setSelectedCrossSellSlugs([]);
     setSelectedVariantIdx(0);
     setQty(1);
+    setActiveImgIdx(0);
+    setLightboxOpen(false);
+    setCakeMessage('');
+    setRefFileName('');
+    setSelectedFilling('');
     fetch(`/api/products/${slug}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -200,11 +215,70 @@ export const ProductDetailPage: React.FC = () => {
       </nav>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Left: Product Imagery */}
+        {/* Left: Product 360 Gallery + Zoom */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-[#F5EDE1]">
-            <SafeImage src={product.imageUrl} alt={product.name} />
-          </div>
+          {(() => {
+            const galleryList: string[] = Array.isArray(product.gallery) && product.gallery.length > 0
+              ? Array.from(new Set(product.gallery))
+              : [product.imageUrl];
+            const activeSrc = galleryList[activeImgIdx] || product.imageUrl;
+            return (
+              <div className="space-y-2.5">
+                <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#F5EDE1] group">
+                  <SafeImage src={activeSrc} alt={product.name} priority className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    aria-label="Phóng to ảnh sản phẩm"
+                    className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFDF8]/95 text-[#2A1C12] text-[11px] font-semibold border border-[#543724]/15 cursor-pointer hover:bg-[#FFFDF8]"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" /> Phóng to
+                  </button>
+                </div>
+                {galleryList.length > 1 && (
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    {galleryList.map((imgUrl, idx) => (
+                      <button
+                        key={imgUrl + idx}
+                        type="button"
+                        onClick={() => setActiveImgIdx(idx)}
+                        className={`shrink-0 w-20 aspect-[4/3] rounded-xl overflow-hidden border-2 cursor-pointer transition-all ${
+                          idx === activeImgIdx
+                            ? 'border-[#543724]'
+                            : 'border-transparent opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        <SafeImage src={imgUrl} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {lightboxOpen && (
+                  <div
+                    className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
+                    role="dialog"
+                    aria-modal="true"
+                    onClick={() => setLightboxOpen(false)}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOpen(false)}
+                      aria-label="Đóng xem ảnh"
+                      className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white text-[#2A1C12] flex items-center justify-center cursor-pointer"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                    <img
+                      src={activeSrc}
+                      alt={product.name}
+                      className="max-w-full max-h-[85vh] rounded-2xl object-contain"
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          })()}
           <div className="p-4 rounded-xl bg-[#F5EDE1]/70 text-xs text-[#543724]/80 flex items-center justify-between gap-4">
             <span className="flex items-center gap-2">
               <QrCode className="w-4 h-4 text-[#35483D] shrink-0" />
@@ -257,8 +331,8 @@ export const ProductDetailPage: React.FC = () => {
               {formatVnd(unitPrice, locale)}
             </p>
             {product.isDemoFallback && (
-              <p className="inline-block text-[11px] font-medium px-2.5 py-1 rounded bg-[#FFF6E5] text-[#8A5A19] border border-[#D4A657]/40">
-                Dữ liệu Beta Demo · Thanh toán thật cần cấu hình PostgreSQL
+              <p className="inline-block text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#F5EDE1] text-[#543724] border border-[#D4A657]/40">
+                Chế độ Trải nghiệm · Cho phép thêm giỏ & đặt đơn mô phỏng đầy đủ
               </p>
             )}
           </div>
@@ -286,34 +360,112 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          {/* Cake Customization & Delivery Slot (Product 360) */}
+          <div className="rounded-2xl border border-[#543724]/12 bg-[#FFFDF8] p-4 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <label className="space-y-1">
+                <span className="font-semibold text-[#543724]">Khung giờ nhận dự kiến</span>
+                <select
+                  value={deliverySlot}
+                  onChange={(e) => setDeliverySlot(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-[#543724]/20 bg-white text-xs"
+                >
+                  <option>Sáng nay (08:30 – 11:30)</option>
+                  <option>Trong ngày (14:00 – 17:00)</option>
+                  <option>Chiều tối (17:30 – 20:30)</option>
+                  <option>Đặt trước ngày mai</option>
+                </select>
+              </label>
+              {product.customizationOptions?.suggestedFillings?.length > 0 && (
+                <label className="space-y-1">
+                  <span className="font-semibold text-[#543724]">Lớp nhân bánh</span>
+                  <select
+                    value={selectedFilling}
+                    onChange={(e) => setSelectedFilling(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-[#543724]/20 bg-white text-xs"
+                  >
+                    <option value="">Mặc định của tiệm</option>
+                    {product.customizationOptions.suggestedFillings.map((f: string) => (
+                      <option key={f} value={f}>{f}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+            {product.customizationOptions?.allowCakeMessage && (
+              <label className="block space-y-1 text-xs">
+                <span className="font-semibold text-[#543724]">Lời chúc viết trên bánh / thiệp (tùy chọn)</span>
+                <input
+                  value={cakeMessage}
+                  onChange={(e) => setCakeMessage(e.target.value)}
+                  maxLength={70}
+                  placeholder="Ví dụ: Chúc mừng sinh nhật..."
+                  className="w-full px-3 py-2 rounded-xl border border-[#543724]/20 bg-white text-xs"
+                />
+              </label>
+            )}
+            {product.customizationOptions?.allowReferenceUpload && (
+              <label className="inline-flex items-center gap-2 text-xs text-[#543724] cursor-pointer hover:text-[#B88635]">
+                <Upload className="w-3.5 h-3.5" />
+                <span>{refFileName ? `Ảnh mẫu đã chọn: ${refFileName}` : 'Đính kèm ảnh tham khảo (xem trước cục bộ)'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) setRefFileName(f.name);
+                  }}
+                />
+              </label>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2.5">
             <input
               type="number"
               min={1}
               max={Math.max(1, product.stockQty)}
               value={qty}
               onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
-              className="w-20 px-3 py-2.5 text-sm font-mono rounded-lg border border-[#543724]/25 bg-white"
+              className="w-20 px-3 py-2.5 text-sm font-mono rounded-full border border-[#543724]/25 bg-white text-center"
             />
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                const extras = [
+                  activeVariant.label,
+                  selectedFilling ? `Nhân: ${selectedFilling}` : '',
+                  cakeMessage.trim() ? `Chúc: ${cakeMessage.trim()}` : '',
+                  deliverySlot,
+                ].filter(Boolean);
                 addToCart(
                   {
                     productId: product.id,
                     organizationId: product.organizationId,
                     name: locale === 'en' ? product.nameEn : product.name,
                     bakeryName: organization?.name || 'BAKERA Partner',
-                    variantSummary: activeVariant.label,
+                    variantSummary: extras.join(' · '),
                     unitPriceVnd: unitPrice,
                     imageUrl: product.imageUrl,
                   },
                   qty,
-                )
-              }
-              className="flex-1 py-3 rounded-lg bg-[#543724] text-[#FFFDF8] text-sm font-semibold hover:bg-[#3F281A] cursor-pointer"
+                );
+              }}
+              className="flex-1 py-3 rounded-full bg-[#543724] text-[#FFFDF8] text-sm font-semibold hover:bg-[#3F281A] cursor-pointer"
             >
               {t.addToCart} — {formatVnd(unitPrice * qty, locale)}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(window.location.href).catch(() => {});
+                showToast('Đã sao chép liên kết sản phẩm.', 'info');
+              }}
+              aria-label="Chia sẻ sản phẩm"
+              className="p-3 rounded-full border border-[#543724]/20 bg-white text-[#543724] hover:border-[#B88635] cursor-pointer"
+            >
+              <Share2 className="w-4 h-4" />
             </button>
             <button
               type="button"
@@ -332,13 +484,13 @@ export const ProductDetailPage: React.FC = () => {
                 })
               }
               aria-label="Lưu vào yêu thích"
-              className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+              className={`p-3 rounded-full border cursor-pointer transition-colors ${
                 isFavorite(product.slug)
                   ? 'border-[#B88635] bg-[#FFF6E5] text-[#B88635]'
                   : 'border-[#543724]/20 bg-white text-[#543724] hover:border-[#B88635]'
               }`}
             >
-              <Heart className={`w-5 h-5 ${isFavorite(product.slug) ? 'fill-[#B88635]' : ''}`} />
+              <Heart className={`w-4 h-4 ${isFavorite(product.slug) ? 'fill-[#B88635]' : ''}`} />
             </button>
           </div>
 

@@ -116,15 +116,15 @@ describe('Public API Client (apiClient)', () => {
     globalThis.fetch = mockFetch;
 
     const [a, b] = await Promise.all([
-      fetchPublicJson<{ items: number[] }>('/api/marketplace/products?limit=8'),
-      fetchPublicJson<{ items: number[] }>('/api/marketplace/products?limit=8'),
+      fetchPublicJson<{ items: number[] }>('/api/products?limit=8'),
+      fetchPublicJson<{ items: number[] }>('/api/products?limit=8'),
     ]);
     expect(a.items).toEqual([1, 2, 3]);
     expect(b.items).toEqual([1, 2, 3]);
     expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(getPublicApiCacheSize()).toBe(1);
 
-    const c = await fetchPublicJson<{ items: number[] }>('/api/marketplace/products?limit=8');
+    const c = await fetchPublicJson<{ items: number[] }>('/api/products?limit=8');
     expect(c.items).toEqual([1, 2, 3]);
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });

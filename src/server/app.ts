@@ -57,6 +57,16 @@ import { SUPPORTED_LOCALES, type SupportedLocale } from '../domain/i18n.ts';
 import { generateCakeConceptWithGemini, runBakeraCopilot } from './gemini.ts';
 import { createPayosPaymentLink, getPayosConfigStatus, verifyPayosWebhookSignature } from './payos.ts';
 import { getEmailProviderStatus, getNotificationHistory, sendTransactionalEmail } from './email.ts';
+import { MEDIA_ASSET_REGISTRY, detectExactDuplicates } from '../domain/mediaAssets.ts';
+import {
+  getCmsAdminSnapshot,
+  getPublicCmsConfig,
+  publishCmsDraft,
+  rollbackCmsVersion,
+  saveCmsDraft,
+  scheduleCmsDraft,
+  unpublishCms,
+} from './cmsStore.ts';
 import {
   ALL_SUBCATEGORIES_160,
   MARKETPLACE_CATEGORIES,
@@ -801,9 +811,10 @@ export function createApp(): Express {
           totalPages: result.totalPages,
           source: 'demo_fallback',
           isDemoFallback: true,
-          checkoutDisabled: true,
+          checkoutDisabled: false,
+          transactionMode: 'experience_demo',
           notice:
-            'Đang hiển thị danh mục Beta Demo chỉ đọc (chưa cấu hình DATABASE_URL trên môi trường này). Thanh toán tạm tắt để bảo toàn dữ liệu thương mại.',
+            'Chế độ Trải nghiệm đầy đủ (EXPERIENCE MODE) — Thêm giỏ hàng và đặt mua mô phỏng hoạt động hoàn chỉnh qua Demo Transaction Adapter cô lập (không thu tiền thật).',
           categories: MARKETPLACE_CATEGORIES,
         });
         return;
@@ -858,6 +869,7 @@ export function createApp(): Express {
         source: 'postgresql',
         isDemoFallback: false,
         checkoutDisabled: false,
+        transactionMode: 'production_live',
         categories: MARKETPLACE_CATEGORIES,
       });
     } catch (error) {
@@ -912,7 +924,8 @@ export function createApp(): Express {
             description: 'Đối tác mô phỏng trong chế độ Beta Demo chỉ đọc.',
           },
           isDemoFallback: true,
-          checkoutDisabled: true,
+          checkoutDisabled: false,
+          transactionMode: 'experience_demo',
         });
         return;
       }
@@ -3299,6 +3312,105 @@ export function createApp(): Express {
     };
     manualGraphEdges.unshift(created);
     res.status(201).json({ edge: created });
+  });
+
+  // ============================================================
+  // MEDIA ASSET MANIFEST & DUPLICATE AUDIT (SMP09 ULTRA)
+  // ============================================================
+  app.get('/api/public/media-manifest', (_req, res) => {
+    const audit = detectExactDuplicates(MEDIA_ASSET_REGISTRY);
+    res.json({
+      verifiedCount: MEDIA_ASSET_REGISTRY.length,
+      exactDuplicateGroups: audit.duplicateGroups,
+      uniqueHashes: audit.uniqueHashes,
+      assets: MEDIA_ASSET_REGISTRY,
+      noteVi: 'Danh mục hình ảnh thật đã xác minh SHA-256 trên ổ đĩa (/public/images/). Không báo cáo khống số lượng chưa có tài nguyên thực tế.',
+    });
+  });
+
+  // ============================================================
+  // CENTRAL CMS API (Draft / Preview / Publish / Schedule / Rollback)
+  // ============================================================
+  app.get('/api/public/cms/config', (req, res) => {
+    const preview = req.query.preview === 'true';
+    res.json(getPublicCmsConfig(preview));
+  });
+
+  app.get('/api/cms/admin', (_req, res) => {
+    res.json(getCmsAdminSnapshot());
+  });
+
+  const canMutateCms = (req: AuthRequest): boolean => {
+    if (process.env.COMMERCIAL_PRODUCTION === 'true' && process.env.BAKERA_EXPERIENCE_MODE !== 'true') {
+      return isPlatformAdminRole(req.activeRole);
+    }
+    return true;
+  };
+
+  app.post('/api/cms/draft', optionalAuth, (req: AuthRequest, res) => {
+    if (!canMutateCms(req)) {
+      res.status(403).json({ error: 'Cần quyền Quản trị viên trong chế độ Production.' });
+      return;
+    }
+    const body = req.body || {};
+    const snapshot = saveCmsDraft(
+      {
+        homepageSections: Array.isArray(body.homepageSections) ? body.homepageSections : undefined,
+        megaMenuOverrides: Array.isArray(body.megaMenuOverrides) ? body.megaMenuOverrides : undefined,
+        heroBanner: body.heroBanner && typeof body.heroBanner === 'object' ? body.heroBanner : undefined,
+      },
+      req.activeRole || 'admin-demo',
+      typeof body.note === 'string' && body.note.trim() ? body.note.trim() : 'Lưu bản nháp từ CMS Manager',
+    );
+    res.json(snapshot);
+  });
+
+  app.post('/api/cms/publish', optionalAuth, (req: AuthRequest, res) => {
+    if (!canMutateCms(req)) {
+      res.status(403).json({ error: 'Cần quyền Quản trị viên trong chế độ Production.' });
+      return;
+    }
+    const note = typeof req.body?.note === 'string' && req.body.note.trim() ? req.body.note.trim() : 'Xuất bản nội dung CMS';
+    res.json(publishCmsDraft(req.activeRole || 'admin-demo', note));
+  });
+
+  app.post('/api/cms/unpublish', optionalAuth, (req: AuthRequest, res) => {
+    if (!canMutateCms(req)) {
+      res.status(403).json({ error: 'Cần quyền Quản trị viên trong chế độ Production.' });
+      return;
+    }
+    res.json(unpublishCms(req.activeRole || 'admin-demo'));
+  });
+
+  app.post('/api/cms/schedule', optionalAuth, (req: AuthRequest, res) => {
+    if (!canMutateCms(req)) {
+      res.status(403).json({ error: 'Cần quyền Quản trị viên trong chế độ Production.' });
+      return;
+    }
+    const scheduledAt = typeof req.body?.scheduledAt === 'string' ? req.body.scheduledAt.trim() : '';
+    if (!scheduledAt) {
+      res.status(400).json({ error: 'Vui lòng chọn thời điểm xuất bản hợp lệ.' });
+      return;
+    }
+    res.json(scheduleCmsDraft(scheduledAt, req.activeRole || 'admin-demo'));
+  });
+
+  app.post('/api/cms/rollback', optionalAuth, (req: AuthRequest, res) => {
+    if (!canMutateCms(req)) {
+      res.status(403).json({ error: 'Cần quyền Quản trị viên trong chế độ Production.' });
+      return;
+    }
+    const targetVersion = Number(req.body?.version);
+    if (!Number.isFinite(targetVersion) || targetVersion <= 0) {
+      res.status(400).json({ error: 'Số phiên bản không hợp lệ.' });
+      return;
+    }
+    const result = rollbackCmsVersion(targetVersion, req.activeRole || 'admin-demo');
+    if (!result.ok) {
+      res.status(404).json({ error: result.error });
+      return;
+    }
+    res.json(result.snapshot);
   });
 
   // ============================================================

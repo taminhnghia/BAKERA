@@ -72,6 +72,11 @@ export const HomePage: React.FC = () => {
     const sync = () => setSectionConfigs(loadHomepageSections());
     window.addEventListener('bakera-homepage-updated', sync);
     window.addEventListener('storage', sync);
+    fetchPublicJson<{ homepageSections?: HomepageSectionConfig[] }>('/api/public/cms/config', { ttlMs: 30_000 })
+      .then((cms) => {
+        if (cms?.homepageSections?.length) setSectionConfigs(cms.homepageSections);
+      })
+      .catch(() => {});
     return () => {
       window.removeEventListener('bakera-homepage-updated', sync);
       window.removeEventListener('storage', sync);
@@ -567,7 +572,7 @@ export const HomePage: React.FC = () => {
           <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#F5EDE1] text-[11px] sm:text-xs text-[#543724]">
             <Info className="w-4 h-4 text-[#B88635] shrink-0" />
             <span>
-              Đang hiển thị dữ liệu <strong>Beta Demo</strong> (một số tính năng thanh toán thương mại đang ở chế độ mô phỏng an toàn).
+              Chế độ <strong>Trải nghiệm đầy đủ (EXPERIENCE MODE)</strong> — Có thể thêm giỏ hàng, chọn phụ kiện và đặt đơn mô phỏng từ A–Z (không thu tiền thật).
             </span>
           </div>
         </div>

@@ -2684,6 +2684,504 @@ BAKERA \u2014 A New Era of Baking`
   return failedRec;
 }
 
+// src/domain/mediaAssets.ts
+var MEDIA_ASSET_REGISTRY = [
+  {
+    assetId: "BK-IMG-001",
+    url: "/images/banhmi-crusty.jpg",
+    fileName: "banhmi-crusty.jpg",
+    role: "product_primary",
+    categoryTags: ["bread", "vietnamese", "baguette", "brioche", "savory", "sourdough"],
+    altVi: "B\xE1nh m\xEC Vi\u1EC7t Nam gi\xF2n r\u1EE5m v\xE0 brioche b\u1EC7n m\u1EDBi ra l\xF2",
+    altEn: "Fresh crusty Vietnamese banh mi baguettes and braided brioche",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 897133,
+    sha256: "e831b25f2b442515492a1b5cc731e4d8413cb0a319fe1b8a2a424c0b9b4dcd7b",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-002",
+    url: "/images/bento-cake.jpg",
+    fileName: "bento-cake.jpg",
+    role: "product_primary",
+    categoryTags: ["bento", "birthday", "minimal", "cake", "korean", "gift"],
+    altVi: "B\xE1nh kem Bento H\xE0n Qu\u1ED1c trang tr\xED ruy b\u0103ng kem v\xE0ng nh\u1EA1t trong h\u1ED9p kraft",
+    altEn: "Minimalist Korean buttercream bento cake in eco kraft box",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 773843,
+    sha256: "bf618df7c447617f98a93bd5f9748090666238d3c67a5534b62a112cd91a357c",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-003",
+    url: "/images/cake-celebration.jpg",
+    fileName: "cake-celebration.jpg",
+    role: "product_primary",
+    categoryTags: ["birthday", "celebration", "cake", "cream", "event", "anniversary"],
+    altVi: "B\xE1nh kem sinh nh\u1EADt th\u1EE7 c\xF4ng sang tr\u1ECDng t\xF4ng kem v\xE0ng",
+    altEn: "Artisan celebration birthday cake in warm cream tone",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 770080,
+    sha256: "8e12e88499f1eea3ef158543e0e69ed909c6f9cbb0fb67473743fb6a482f58a9",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-004",
+    url: "/images/cheesecake-basque.jpg",
+    fileName: "cheesecake-basque.jpg",
+    role: "product_primary",
+    categoryTags: ["cheesecake", "basque", "pastry", "dessert", "mousse", "european"],
+    altVi: "B\xE1nh Burnt Basque Cheesecake m\u1EB7t ch\xE1y caramen nh\xE2n kem m\u1ECBn",
+    altEn: "Caramelized Burnt Basque cheesecake slice with creamy center",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 729117,
+    sha256: "54d8976b881421260ef25a6af3c151bea737252b826109f1959a17ae46adf09d",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-005",
+    url: "/images/chocolate-entremet.jpg",
+    fileName: "chocolate-entremet.jpg",
+    role: "product_primary",
+    categoryTags: ["entremet", "chocolate", "mousse", "french", "dessert", "celebration"],
+    altVi: "B\xE1nh Entremet socola \u0111en ph\u1EE7 g\u01B0\u01A1ng b\xF3ng k\xE8m l\xE1 v\xE0ng v\xE0 h\u1EA1t ph\u1EC9",
+    altEn: "Dark chocolate mirror-glaze French entremet dome cake",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 742426,
+    sha256: "3f57c72b88bd6790af2d67216992f625a136e181d1514479a569e756d119d202",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-006",
+    url: "/images/cookies-chunky.jpg",
+    fileName: "cookies-chunky.jpg",
+    role: "product_primary",
+    categoryTags: ["cookies", "biscuit", "snack", "gift", "office", "kids"],
+    altVi: "B\xE1nh quy chunky socola mu\u1ED1i bi\u1EC3n, h\u1EA1t d\u1EBB c\u01B0\u1EDDi v\xE0 y\u1EBFn m\u1EA1ch n\u01B0\u1EDBng b\u01A1",
+    altEn: "Fresh chunky dark chocolate, pistachio, and oatmeal cookies",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 850327,
+    sha256: "f25fcae727b6a615dcbb7e2e29423c409d201d1e76dfdda4cb7cbc97ca70d98a",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-007",
+    url: "/images/croissant-butter.jpg",
+    fileName: "croissant-butter.jpg",
+    role: "product_primary",
+    categoryTags: ["croissant", "viennoiserie", "pastry", "breakfast", "butter", "french"],
+    altVi: "B\xE1nh croissant b\u01A1 Ph\xE1p ng\xE0n l\u1EDBp v\xE0ng gi\xF2n n\u01B0\u1EDBng m\u1EDBi m\u1ED7i s\xE1ng",
+    altEn: "Flaky French butter croissants baked fresh daily",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 827352,
+    sha256: "5fc8c3419b6df7f0cb78267c56264372380b85ad426d6f9cf325c7dac13b6b48",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-008",
+    url: "/images/cupcakes-cream.jpg",
+    fileName: "cupcakes-cream.jpg",
+    role: "product_primary",
+    categoryTags: ["cupcake", "party", "kids", "birthday", "buttercream", "office"],
+    altVi: "B\xE1nh cupcake b\u1EAFt kem b\u01A1 Th\u1EE5y S\u0129 vani, matcha, socola v\xE0 qu\u1EA3 m\u1ECDng",
+    altEn: "Gourmet buttercream cupcakes topped with berries and gold leaf",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 805520,
+    sha256: "bc37a59ca62813f3a37afd8c6925ca669e670264e1d0c894cb2c7941790c602e",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-009",
+    url: "/images/danish-berry.jpg",
+    fileName: "danish-berry.jpg",
+    role: "product_primary",
+    categoryTags: ["danish", "viennoiserie", "pastry", "breakfast", "fruit", "office"],
+    altVi: "B\xE1nh Danish ng\xE0n l\u1EDBp nh\xE2n kem vani ph\u1EE7 vi\u1EC7t qu\u1EA5t v\xE0 sung t\u01B0\u01A1i",
+    altEn: "Flaky berry and fig vanilla custard Danish pastries",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 796607,
+    sha256: "21da3de8161a2a7b0d96c4234c02377a6ea9f3f48a4b393c5c91a63e14491b91",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-010",
+    url: "/images/donuts-artisan.jpg",
+    fileName: "donuts-artisan.jpg",
+    role: "product_primary",
+    categoryTags: ["donut", "brioche", "snack", "kids", "party", "office"],
+    altVi: "B\xE1nh donut brioche th\u1EE7 c\xF4ng ph\u1EE7 vani, socola, h\u1EA1nh nh\xE2n v\xE0 d\xE2u t\xE2y",
+    altEn: "Artisan brioche donuts with gourmet glazes",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 856166,
+    sha256: "1c5369dd5ca74b0723ff315c471b319be82de65069d6c9c0368010c81fd6a957",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-011",
+    url: "/images/fruit-tart.jpg",
+    fileName: "fruit-tart.jpg",
+    role: "product_primary",
+    categoryTags: ["tart", "fruit", "pastry", "dessert", "french", "seasonal"],
+    altVi: "B\xE1nh tart tr\xE1i c\xE2y t\u01B0\u01A1i \u0111\u1EBF b\u01A1 gi\xF2n nh\xE2n kem tr\u1EE9ng m\u1ECBn",
+    altEn: "Fresh seasonal fruit tart with crisp butter shell",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 765972,
+    sha256: "ed5c0fdc6c306b197a0e381916f31bdaaffd964891575b71af96d40ac8de0c37",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-012",
+    url: "/images/gift-box.jpg",
+    fileName: "gift-box.jpg",
+    role: "product_primary",
+    categoryTags: ["gift", "corporate", "box", "combo", "tet", "seasonal"],
+    altVi: "H\u1ED9p qu\xE0 t\u1EB7ng b\xE1nh th\u1EE7 c\xF4ng sang tr\u1ECDng n\u01A1 ruy b\u0103ng v\xE0ng kem",
+    altEn: "Luxury artisan bakery gift box with gold ribbon",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 798696,
+    sha256: "e4effafca54aa99e8b7eeb027944794fe9125fb42fb0e3359683a1cc10aa7dab",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-013",
+    url: "/images/hero-bakery.jpg",
+    fileName: "hero-bakery.jpg",
+    role: "hero",
+    categoryTags: ["hero", "bakery", "editorial", "storefront", "fresh"],
+    altVi: "Qu\u1EA7y b\xE1nh th\u1EE7 c\xF4ng BAKERA \u1EA5m \xE1p ng\u1EADp \xE1nh n\u1EAFng s\u1EDBm",
+    altEn: "Warm artisan bakery counter filled with freshly baked pastries",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 956018,
+    sha256: "35e1bc76e22c413bd6be1737bfe3fb7058d21c3a06250313edfd2451a340e7e4",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-014",
+    url: "/images/macarons-box.jpg",
+    fileName: "macarons-box.jpg",
+    role: "product_primary",
+    categoryTags: ["macaron", "gift", "french", "party", "dessert", "corporate"],
+    altVi: "B\xE1nh macaron Ph\xE1p v\u1ECB h\u1EA1t d\u1EBB c\u01B0\u1EDDi, caramen mu\u1ED1i, ph\xFAc b\u1ED3n t\u1EED v\xE0 espresso",
+    altEn: "Assorted French macarons in pastel artisan flavors",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 780095,
+    sha256: "c1184f6cdfa8249d4d194de6404f8b2d3d3a5a676b100369294214920e703290",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-015",
+    url: "/images/matcha-millecrepe.jpg",
+    fileName: "matcha-millecrepe.jpg",
+    role: "product_primary",
+    categoryTags: ["matcha", "millecrepe", "japanese", "cake", "mousse", "celebration"],
+    altVi: "B\xE1nh mille-crepe matcha Uji nhi\u1EC1u l\u1EDBp kem t\u01B0\u01A1i m\u1ECBn m\u01B0\u1EE3t",
+    altEn: "Layered Uji matcha mille-crepe cake slice",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 830158,
+    sha256: "ae3fc3d3752ef114058157205c09bf6eecaa4a529b6cf1961512f9cfc10892ef",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-016",
+    url: "/images/mooncake-artisan.jpg",
+    fileName: "mooncake-artisan.jpg",
+    role: "product_primary",
+    categoryTags: ["mooncake", "traditional", "vietnamese", "seasonal", "gift", "tet"],
+    altVi: "B\xE1nh Trung thu n\u01B0\u1EDBng th\u1EE7 c\xF4ng nh\xE2n h\u1EA1t sen tr\u1EE9ng mu\u1ED1i truy\u1EC1n th\u1ED1ng Vi\u1EC7t Nam",
+    altEn: "Traditional Vietnamese baked mooncakes with lotus seed and salted egg yolk",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 865466,
+    sha256: "f7f5a37f936d5c77eaeb6326f957267247a49983ffa4e11ff465e7b5ec57d8d4",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-017",
+    url: "/images/mousse-pastry.jpg",
+    fileName: "mousse-pastry.jpg",
+    role: "product_primary",
+    categoryTags: ["mousse", "pastry", "french", "dessert", "cake", "european"],
+    altVi: "B\xE1nh mousse kem l\u1EA1nh tinh t\u1EBF phong c\xE1ch Ph\xE1p",
+    altEn: "Delicate French chilled mousse pastry",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 728391,
+    sha256: "763575b86fb535fc198cf677c76bb7554fa4a56a89c27485aaa6fab9a75903f5",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-018",
+    url: "/images/office-teabreak.jpg",
+    fileName: "office-teabreak.jpg",
+    role: "product_primary",
+    categoryTags: ["office", "teabreak", "combo", "catering", "corporate", "party"],
+    altVi: "Khay b\xE1nh Tea Break v\xE0 b\xE1nh ng\u1ECDt v\u0103n ph\xF2ng giao chu\u1EA9n gi\u1EDD",
+    altEn: "Office tea break and corporate pastry catering platter",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 804261,
+    sha256: "e66aaa49ab1c6de7581e2e95d244c757ef2520481919de7009f4e14a411534fc",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-019",
+    url: "/images/party-accessories.jpg",
+    fileName: "party-accessories.jpg",
+    role: "product_primary",
+    categoryTags: ["accessories", "candles", "topper", "party", "decoration", "birthday"],
+    altVi: "B\u1ED9 ph\u1EE5 ki\u1EC7n ti\u1EC7c sinh nh\u1EADt g\u1ED3m n\u1EBFn, topper v\xE0 \u0111\u1ED3 trang tr\xED b\xE0n ti\u1EC7c",
+    altEn: "Birthday party accessories including candles and cake toppers",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 702359,
+    sha256: "e3b380536d500e8503b18ddef84096593925e900b20e7482092e666721713c75",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-020",
+    url: "/images/salted-egg-sponge.jpg",
+    fileName: "salted-egg-sponge.jpg",
+    role: "product_primary",
+    categoryTags: ["vietnamese", "savory", "sponge", "salted-egg", "office", "traditional"],
+    altVi: "B\xE1nh b\xF4ng lan tr\u1EE9ng mu\u1ED1i ch\xE0 b\xF4ng s\u1ED1t ph\xF4 mai b\xE9o ng\u1EADy",
+    altEn: "Vietnamese salted egg yolk sponge cake with cheese sauce and pork floss",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 764736,
+    sha256: "29294642a3bf5ec1994f4a7f0f94358295ad1283477d1ebb43d995e641d78003",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-021",
+    url: "/images/sourdough-loaf.jpg",
+    fileName: "sourdough-loaf.jpg",
+    role: "product_primary",
+    categoryTags: ["sourdough", "bread", "artisan", "healthy", "wholegrain", "breakfast"],
+    altVi: "\u1ED4 b\xE1nh m\xEC men t\u1EF1 nhi\xEAn sourdough v\u1ECF gi\xF2n ru\u1ED9t x\u1ED1p",
+    altEn: "Artisan crusty sourdough bread loaf",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 927663,
+    sha256: "f9d204df614f5f8f962f574cc3877c2a8aeceab1d3c668d700dc30a04458c8af",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-022",
+    url: "/images/strawberry-shortcake.jpg",
+    fileName: "strawberry-shortcake.jpg",
+    role: "product_primary",
+    categoryTags: ["shortcake", "strawberry", "birthday", "cake", "cream", "japanese"],
+    altVi: "B\xE1nh kem d\xE2u t\xE2y \u0110\xE0 L\u1EA1t phong c\xE1ch Nh\u1EADt l\u1EDBp kem t\u01B0\u01A1i nh\u1EB9 t\xEAnh",
+    altEn: "Japanese strawberry shortcake with whipped Chantilly cream",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 712873,
+    sha256: "e6237f27c301c486ff27654df6c37b013bc7d3ac678427d6a8d8cc9eab1f94d9",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-023",
+    url: "/images/tiramisu-slice.jpg",
+    fileName: "tiramisu-slice.jpg",
+    role: "product_primary",
+    categoryTags: ["tiramisu", "coffee", "italian", "dessert", "mousse", "european"],
+    altVi: "L\xE1t b\xE1nh Tiramisu \xDD c\u1ED5 \u0111i\u1EC3n ph\u1EE7 cacao \u0111\u1EADm \u0111\xE0 kem mascarpone",
+    altEn: "Classic Italian tiramisu layered with mascarpone and espresso",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 784955,
+    sha256: "c7320cf32fa95e522735355f3476333fdbc8d7561f7bd7ee3b372c45b50ad4dd",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-024",
+    url: "/images/vegan-oat-cake.jpg",
+    fileName: "vegan-oat-cake.jpg",
+    role: "product_primary",
+    categoryTags: ["vegan", "healthy", "oat", "low-sugar", "loaf", "breakfast"],
+    altVi: "B\xE1nh chu\u1ED1i y\u1EBFn m\u1EA1ch h\u1EA1t \xF3c ch\xF3 \xEDt \u0111\u01B0\u1EDDng ph\u1EE7 sung t\u01B0\u01A1i",
+    altEn: "Healthy low-sugar oat walnut banana loaf topped with fresh figs",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 835635,
+    sha256: "481a5d2577f58cb82fd26734aa97c19d3d9a5c9586cfca184041f8ae74f5c681",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-025",
+    url: "/images/wedding-cake.jpg",
+    fileName: "wedding-cake.jpg",
+    role: "product_primary",
+    categoryTags: ["wedding", "tiered", "celebration", "event", "luxury", "cake"],
+    altVi: "B\xE1nh c\u01B0\u1EDBi ba t\u1EA7ng t\u1ED1i gi\u1EA3n ph\u1EE7 kem tr\u1EAFng \u0111i\u1EC3m hoa kh\xF4 v\xE0 l\xE1 v\xE0ng",
+    altEn: "Minimalist three-tier wedding cake with dried florals and gold leaf",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 645312,
+    sha256: "787fef1c8e4fe06e27408a2d22bdc51e228ce0e45cb04698924e511a449d614b",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  },
+  {
+    assetId: "BK-IMG-026",
+    url: "/images/workshop-kitchen.jpg",
+    fileName: "workshop-kitchen.jpg",
+    role: "editorial",
+    categoryTags: ["workshop", "academy", "b2b", "equipment", "ingredients", "kitchen"],
+    altVi: "Kh\xF4ng gian b\u1EBFp b\xE1nh th\u1EE7 c\xF4ng v\xE0 l\u1EDBp h\u1ECDc l\xE0m b\xE1nh BAKERA",
+    altEn: "Artisan baking kitchen and hands-on workshop studio",
+    format: "jpeg",
+    aspectRatio: "4:3",
+    fileSizeBytes: 939747,
+    sha256: "46749c0f7ab826c92a3203f8b91118775a5829cdf89d797852fc8ca8dff0bfe2",
+    source: "bakera_studio_asset",
+    license: "BAKERA Internal Commercial Demo",
+    verificationStatus: "verified"
+  }
+];
+var PRODUCT_POOL_URLS = MEDIA_ASSET_REGISTRY.filter((a) => a.role === "product_primary").map((a) => a.url);
+var GROUP_MEDIA_MAP = {
+  "birthday-cakes": ["/images/cake-celebration.jpg", "/images/strawberry-shortcake.jpg", "/images/bento-cake.jpg", "/images/chocolate-entremet.jpg", "/images/matcha-millecrepe.jpg"],
+  "wedding-cakes": ["/images/wedding-cake.jpg", "/images/cake-celebration.jpg", "/images/strawberry-shortcake.jpg", "/images/macarons-box.jpg"],
+  "bento-cakes": ["/images/bento-cake.jpg", "/images/strawberry-shortcake.jpg", "/images/cupcakes-cream.jpg", "/images/cake-celebration.jpg"],
+  "custom-cakes": ["/images/cake-celebration.jpg", "/images/wedding-cake.jpg", "/images/chocolate-entremet.jpg", "/images/bento-cake.jpg"],
+  "mousse-entremet": ["/images/chocolate-entremet.jpg", "/images/mousse-pastry.jpg", "/images/matcha-millecrepe.jpg", "/images/cheesecake-basque.jpg"],
+  "cheesecake-tiramisu": ["/images/cheesecake-basque.jpg", "/images/tiramisu-slice.jpg", "/images/mousse-pastry.jpg", "/images/matcha-millecrepe.jpg"],
+  "artisan-bread": ["/images/sourdough-loaf.jpg", "/images/banhmi-crusty.jpg", "/images/vegan-oat-cake.jpg", "/images/croissant-butter.jpg"],
+  "vietnamese-bread": ["/images/banhmi-crusty.jpg", "/images/salted-egg-sponge.jpg", "/images/sourdough-loaf.jpg"],
+  "croissant-viennoiserie": ["/images/croissant-butter.jpg", "/images/danish-berry.jpg", "/images/donuts-artisan.jpg"],
+  "french-pastries": ["/images/fruit-tart.jpg", "/images/macarons-box.jpg", "/images/chocolate-entremet.jpg", "/images/danish-berry.jpg"],
+  "cupcakes-muffins": ["/images/cupcakes-cream.jpg", "/images/donuts-artisan.jpg", "/images/bento-cake.jpg"],
+  "donuts-churros": ["/images/donuts-artisan.jpg", "/images/cupcakes-cream.jpg", "/images/cookies-chunky.jpg"],
+  "cookies-biscuits": ["/images/cookies-chunky.jpg", "/images/macarons-box.jpg", "/images/gift-box.jpg"],
+  "macarons-confectionery": ["/images/macarons-box.jpg", "/images/gift-box.jpg", "/images/cookies-chunky.jpg", "/images/cupcakes-cream.jpg"],
+  "tarts-pies": ["/images/fruit-tart.jpg", "/images/cheesecake-basque.jpg", "/images/danish-berry.jpg"],
+  "traditional-vietnamese": ["/images/mooncake-artisan.jpg", "/images/salted-egg-sponge.jpg", "/images/banhmi-crusty.jpg"],
+  "mooncakes-seasonal": ["/images/mooncake-artisan.jpg", "/images/gift-box.jpg", "/images/salted-egg-sponge.jpg"],
+  "healthy-vegan": ["/images/vegan-oat-cake.jpg", "/images/sourdough-loaf.jpg", "/images/fruit-tart.jpg"],
+  "savory-bakes": ["/images/salted-egg-sponge.jpg", "/images/banhmi-crusty.jpg", "/images/croissant-butter.jpg"],
+  "office-teabreak": ["/images/office-teabreak.jpg", "/images/danish-berry.jpg", "/images/cupcakes-cream.jpg", "/images/croissant-butter.jpg", "/images/donuts-artisan.jpg"],
+  "gift-boxes": ["/images/gift-box.jpg", "/images/macarons-box.jpg", "/images/mooncake-artisan.jpg", "/images/cookies-chunky.jpg"],
+  "party-accessories": ["/images/party-accessories.jpg", "/images/cupcakes-cream.jpg", "/images/bento-cake.jpg"],
+  "fresh-rescue": ["/images/croissant-butter.jpg", "/images/banhmi-crusty.jpg", "/images/danish-berry.jpg", "/images/cheesecake-basque.jpg", "/images/tiramisu-slice.jpg", "/images/donuts-artisan.jpg", "/images/salted-egg-sponge.jpg", "/images/sourdough-loaf.jpg"]
+};
+function getProductImageGallery(groupId, fallbackUrl, itemIndex, globalSeq) {
+  const candidates = GROUP_MEDIA_MAP[groupId]?.length ? GROUP_MEDIA_MAP[groupId] : [fallbackUrl || PRODUCT_POOL_URLS[0], ...PRODUCT_POOL_URLS.slice(0, 5)];
+  const primary = candidates[(itemIndex + globalSeq) % candidates.length];
+  const gallerySet = /* @__PURE__ */ new Set([primary]);
+  for (let offset = 1; offset < candidates.length && gallerySet.size < 4; offset++) {
+    gallerySet.add(candidates[(itemIndex + globalSeq + offset) % candidates.length]);
+  }
+  let pIdx = globalSeq * 3 % PRODUCT_POOL_URLS.length;
+  while (gallerySet.size < 3) {
+    gallerySet.add(PRODUCT_POOL_URLS[pIdx % PRODUCT_POOL_URLS.length]);
+    pIdx++;
+  }
+  const found = MEDIA_ASSET_REGISTRY.find((a) => a.url === primary);
+  return {
+    primary,
+    gallery: Array.from(gallerySet),
+    assetId: found?.assetId || "BK-IMG-003"
+  };
+}
+function detectExactDuplicates(assets = MEDIA_ASSET_REGISTRY) {
+  const byHash = /* @__PURE__ */ new Map();
+  for (const asset of assets) {
+    const list = byHash.get(asset.sha256) || [];
+    list.push(asset.fileName);
+    byHash.set(asset.sha256, list);
+  }
+  const duplicateGroups = Array.from(byHash.entries()).filter(([, files]) => files.length > 1).map(([sha256, files]) => ({ sha256, files }));
+  return {
+    totalAssets: assets.length,
+    uniqueHashes: byHash.size,
+    duplicateGroups
+  };
+}
+
+// src/domain/homepageConfig.ts
+var DEFAULT_HOMEPAGE_SECTIONS = [
+  { id: "promotions", titleVi: "\u01AFu \u0111\xE3i n\u1ED5i b\u1EADt h\xF4m nay", descriptionVi: "M\xE3 gi\u1EA3m gi\xE1 & combo h\u1EDDi d\u1EC5 sao ch\xE9p", enabled: true, order: 1, audience: "consumer" },
+  { id: "same_day", titleVi: "Giao nhanh trong ng\xE0y", descriptionVi: "B\xE1nh n\u01B0\u1EDBng m\u1EDBi s\xE1ng nay g\u1EA7n b\u1EA1n", enabled: true, order: 2, audience: "consumer" },
+  { id: "occasions_compact", titleVi: "D\u1ECBp l\u1EC5 & s\u1EF1 ki\u1EC7n (g\u1ECDn)", descriptionVi: "Thanh cu\u1ED9n ngang 6 d\u1ECBp ph\u1ED5 bi\u1EBFn nh\u1EA5t", enabled: true, order: 3, audience: "consumer" },
+  { id: "best_sellers", titleVi: "\u0110\u01B0\u1EE3c y\xEAu th\xEDch nh\u1EA5t", descriptionVi: "B\xE1nh b\xE1n ch\u1EA1y, \u0111i\u1EC3m cao t\u1EEB c\u1ED9ng \u0111\u1ED3ng", enabled: true, order: 4, audience: "consumer" },
+  { id: "bakeries_near", titleVi: "Ti\u1EC7m b\xE1nh g\u1EA7n b\u1EA1n", descriptionVi: "Ti\u1EC7m th\u1EE7 c\xF4ng, chu\u1ED7i v\xE0 b\u1EBFp t\u1EA1i gia", enabled: true, order: 5, audience: "consumer" },
+  { id: "budget_and_new", titleVi: "D\u01B0\u1EDBi 100.000\u0111 & M\u1EDBi ra l\xF2", descriptionVi: "Hai c\u1EE5m b\xE1nh d\u1EC5 ch\u1ECDn m\u1ED7i ng\xE0y", enabled: true, order: 6, audience: "consumer" },
+  { id: "office_combos", titleVi: "B\xE1nh v\u0103n ph\xF2ng & Tea Break", descriptionVi: "Combo giao chu\u1EA9n gi\u1EDD 5\u2013100+ kh\xE1ch", enabled: true, order: 7, audience: "office" },
+  { id: "rescue", titleVi: "Gi\u1EA3i c\u1EE9u b\xE1nh t\u01B0\u01A1i cu\u1ED1i ng\xE0y", descriptionVi: "\u01AFu \u0111\xE3i ti\u1EBFt ki\u1EC7m khung 18:00\u201320:30", enabled: true, order: 8, audience: "consumer" },
+  { id: "collections", titleVi: "B\u1ED9 s\u01B0u t\u1EADp theo m\xF9a", descriptionVi: "C\xE1c ch\u1EE7 \u0111\u1EC1 \u0111\u01B0\u1EE3c tuy\u1EC3n ch\u1ECDn", enabled: true, order: 9, audience: "consumer" },
+  { id: "services_duo", titleVi: "\u0110\u1EB7t \u0111\u1ECBnh k\u1EF3 & L\u1EADp ti\u1EC7c", descriptionVi: "Subscription v\xE0 Party Planner", enabled: true, order: 10, audience: "consumer" },
+  { id: "cake_studio_secondary", titleVi: "Thi\u1EBFt k\u1EBF b\xE1nh 3D (Ph\u1EE5 tr\u1EE3)", descriptionVi: "C\xF4ng c\u1EE5 ph\u1EE5 tr\u1EE3 khi c\u1EA7n \u0111\u1EB7t b\xE1nh ri\xEAng", enabled: true, order: 11, audience: "consumer" },
+  { id: "editorial", titleVi: "T\u1EA1p ch\xED, c\xF4ng th\u1EE9c & H\u1ECDc vi\u1EC7n", descriptionVi: "N\u1ED9i dung c\u1EA3m h\u1EE9ng ngh\u1EC1 b\xE1nh", enabled: true, order: 12, audience: "all" },
+  { id: "accessories", titleVi: "Ph\u1EE5 ki\u1EC7n ti\u1EC7c, n\u1EBFn & topper", descriptionVi: "Ho\xE0n thi\u1EC7n b\xE0n ti\u1EC7c ch\u1EC9 v\u1EDBi 1 l\u1EA7n \u0111\u1EB7t", enabled: true, order: 13, audience: "consumer" },
+  { id: "recently_viewed", titleVi: "S\u1EA3n ph\u1EA9m b\u1EA1n v\u1EEBa xem", descriptionVi: "L\u01B0u c\u1EE5c b\u1ED9 theo quy\u1EC1n ri\xEAng t\u01B0", enabled: true, order: 14, audience: "consumer" },
+  { id: "partner_cta", titleVi: "H\u1EC7 sinh th\xE1i ng\u01B0\u1EDDi b\xE1n & B2B", descriptionVi: "K\xEAnh ng\u01B0\u1EDDi b\xE1n, ERP v\xE0 ngu\u1ED3n nguy\xEAn li\u1EC7u", enabled: true, order: 15, audience: "partner" }
+];
+
 // src/domain/taxonomy.ts
 var MARKETPLACE_GROUPS_32 = [
   { id: "birthday-cakes", code: "GRP-01", labelVi: "B\xE1nh sinh nh\u1EADt", labelEn: "Birthday Cakes", audience: "consumer", marketplaceCategory: "Celebration Cakes", imageUrl: "/images/cake-celebration.jpg", subCategories: [{ code: "SC-001", nameVi: "B\xE1nh kem t\u01B0\u01A1i hoa qu\u1EA3", nameEn: "Fresh Fruit Cream" }, { code: "SC-002", nameVi: "B\xE1nh H\xE0n Qu\u1ED1c t\u1ED1i gi\u1EA3n", nameEn: "Korean Minimalist" }, { code: "SC-003", nameVi: "B\xE1nh in \u1EA3nh \u0103n \u0111\u01B0\u1EE3c", nameEn: "Edible Photo Cake" }, { code: "SC-004", nameVi: "B\xE1nh sinh nh\u1EADt tr\u1EBB em", nameEn: "Kids Theme Cake" }, { code: "SC-005", nameVi: "B\xE1nh sinh nh\u1EADt \xEDt ng\u1ECDt", nameEn: "Low-Sugar Birthday" }] },
@@ -3315,6 +3813,11 @@ function getDemoFallbackCatalog() {
       const isRescue = group.id === "fresh-rescue" || !isB2B && group.id !== "party-accessories" && i % 9 === 0;
       const tierLabelVi = tierStep === 0 ? "Ti\xEAu chu\u1EA9n" : tierStep === 1 ? "Signature" : "Reserve";
       const tierLabelEn = tierStep === 0 ? "Classic" : tierStep === 1 ? "Signature" : "Reserve";
+      const media = getProductImageGallery(group.id, group.imageUrl, i, seq);
+      const isCakeConfigurable = !isB2B && ["birthday-cakes", "wedding-cakes", "bento-cakes", "custom-cakes"].includes(group.id);
+      const prepTimeMinutes = isCakeConfigurable ? 180 : isB2B ? 1440 : 45;
+      const weightGrams = isCakeConfigurable ? 650 + tierStep * 350 : group.id === "office-teabreak" ? 1200 + tierStep * 800 : 120 + tierStep * 60;
+      const dimensions = isCakeConfigurable ? `${16 + tierStep * 4} cm \xD7 8 cm` : group.id === "office-teabreak" ? "Khay 35 \xD7 25 cm" : "Ti\xEAu chu\u1EA9n ti\u1EC7m b\xE1nh";
       items.push({
         id: 1e4 + seq,
         organizationId: partner.id,
@@ -3325,7 +3828,8 @@ function getDemoFallbackCatalog() {
         category: group.marketplaceCategory,
         groupId: group.id,
         subCategory: sub.nameVi,
-        description: `[D\u1EEF li\u1EC7u Beta Demo] ${group.labelVi} \xB7 ${sub.nameVi}. H\u01B0\u01A1ng v\u1ECB ${mod[0]} do ${partner.name} chu\u1EA9n b\u1ECB. Mua l\u1EBB t\u1EEB 1 s\u1EA3n ph\u1EA9m.`,
+        brandName: partner.name,
+        description: `[D\u1EEF li\u1EC7u Tr\u1EA3i nghi\u1EC7m] ${group.labelVi} \xB7 ${sub.nameVi}. H\u01B0\u01A1ng v\u1ECB ${mod[0]} do ${partner.name} chu\u1EA9n b\u1ECB. Mua l\u1EBB t\u1EEB 1 s\u1EA3n ph\u1EA9m.`,
         priceVnd: unitPrice,
         wholesalePriceVnd: Math.round(unitPrice * 0.78),
         moq: isB2B ? baseCfg.wholesaleMoq : 1,
@@ -3333,9 +3837,32 @@ function getDemoFallbackCatalog() {
         retailMoq: 1,
         unit: baseCfg.unit,
         servings: group.marketplaceCategory === "Celebration Cakes" ? 6 + tierStep * 4 : group.id === "office-teabreak" ? 10 + tierStep * 10 : 1,
+        weightGrams,
+        dimensions,
+        shelfLifeHours: isCakeConfigurable ? 48 : 24,
+        storageVi: isCakeConfigurable ? "B\u1EA3o qu\u1EA3n l\u1EA1nh 2\u20136\xB0C, d\xF9ng ngon nh\u1EA5t trong 48 gi\u1EDD." : "B\u1EA3o qu\u1EA3n n\u01A1i kh\xF4 tho\xE1ng ho\u1EB7c ng\u0103n m\xE1t theo h\u01B0\u1EDBng d\u1EABn ti\u1EC7m.",
+        prepTimeMinutes,
+        returnPolicyVi: "H\u1ED7 tr\u1EE3 \u0111\u1ED5i/ho\xE0n n\u1EBFu b\xE1nh l\u1ED7i giao h\xE0ng ho\u1EB7c sai m\u1EABu (b\xE1o trong 2 gi\u1EDD sau nh\u1EADn).",
+        ingredientsVi: `B\u1ED9t m\xEC, b\u01A1/d\u1EA7u th\u1EF1c v\u1EADt, \u0111\u01B0\u1EDDng, ${mod[0].toLowerCase()} (th\xF4ng tin chi ti\u1EBFt c\u1EA7n nh\xE0 b\xE1n x\xE1c nh\u1EADn l\u1EA1i khi \u0111\u1EB7t th\u1EADt).`,
+        nutritionVerified: false,
+        requiresConfig: isCakeConfigurable,
+        customizationOptions: isCakeConfigurable ? {
+          allowCakeMessage: true,
+          allowColorPick: true,
+          allowReferenceUpload: true,
+          suggestedFillings: ["Kem t\u01B0\u01A1i Vani", "Socola B\u1EC9", "M\u1EE9t d\xE2u \u0110\xE0 L\u1EA1t", "Matcha Nh\u1EADt", "Ph\xF4 mai mascarpone"]
+        } : {
+          allowCakeMessage: false,
+          allowColorPick: false,
+          allowReferenceUpload: false,
+          suggestedFillings: []
+        },
         stockQty: 8 + seq * 7 % 48,
-        imageUrl: group.imageUrl,
-        rating: Number((4.5 + (seq + i) % 5 * 0.1).toFixed(1)),
+        imageUrl: media.primary,
+        gallery: media.gallery,
+        mediaAssetId: media.assetId,
+        rating: 0,
+        // Zero fabricated ratings on unverified demo items
         isFeatured: i < 2 && !isB2B,
         isActive: true,
         isRescueEligible: isRescue,
@@ -3344,7 +3871,11 @@ function getDemoFallbackCatalog() {
         allergens: baseCfg.allergens,
         dietary: group.id === "healthy-vegan" ? ["\xCDt \u0111\u01B0\u1EDDng", "Healthy", "Vegan"] : ["N\u01B0\u1EDBng t\u01B0\u01A1i trong ng\xE0y"],
         occasionTags: OCCASION_MAP[group.id] || ["weekend-family"],
-        variants: isB2B ? [{ label: `Th\xF9ng ti\xEAu chu\u1EA9n (MOQ ${baseCfg.wholesaleMoq})`, priceDeltaVnd: 0 }] : [
+        variants: isB2B ? [{ label: `Th\xF9ng ti\xEAu chu\u1EA9n (MOQ ${baseCfg.wholesaleMoq})`, priceDeltaVnd: 0 }] : isCakeConfigurable ? [
+          { label: "Size 14cm (2\u20134 ng\u01B0\u1EDDi)", priceDeltaVnd: 0 },
+          { label: "Size 18cm (6\u20138 ng\u01B0\u1EDDi)", priceDeltaVnd: 12e4 },
+          { label: "Size 22cm (10\u201314 ng\u01B0\u1EDDi)", priceDeltaVnd: 24e4 }
+        ] : [
           { label: "Ti\xEAu chu\u1EA9n (Mua l\u1EBB t\u1EEB 1)", priceDeltaVnd: 0 },
           { label: "H\u1ED9p qu\xE0 V\xE0ng Kem k\xE8m thi\u1EC7p", priceDeltaVnd: 35e3 }
         ],
@@ -3577,6 +4108,283 @@ function expandDiscoveryQuery(raw) {
     }
   }
   return Array.from(terms);
+}
+
+// src/domain/navigationConfig.ts
+function getDefaultMegaMenuGroups() {
+  const consumerCategories = MARKETPLACE_CATEGORIES.filter((c) => c.id !== "all" && !c.isB2B).slice(0, 8).map((c, idx) => ({
+    id: `cat-${c.id}`,
+    labelVi: c.labelVi,
+    labelEn: c.labelEn,
+    to: `/market/${encodeURIComponent(c.id)}`,
+    enabled: true,
+    order: idx + 1
+  }));
+  const topOccasions = MOMENT_OCCASIONS.slice(0, 8).map((o, idx) => ({
+    id: `occ-${o.slug}`,
+    labelVi: o.labelVi,
+    labelEn: o.labelEn,
+    to: `/moments/${o.slug}`,
+    subtitleVi: o.recommendedCategory,
+    enabled: true,
+    order: idx + 1
+  }));
+  return [
+    {
+      id: "market",
+      labelVi: "Ch\u1EE3 b\xE1nh",
+      labelEn: "Market",
+      to: "/market",
+      enabled: true,
+      order: 1,
+      featuredImage: "/images/croissant-butter.jpg",
+      featuredTitleVi: "B\xE1nh t\u01B0\u01A1i n\u01B0\u1EDBng trong ng\xE0y",
+      featuredSubtitleVi: "\u0110\u1EB7t l\u1EBB t\u1EEB 1 chi\u1EBFc, giao l\u1EA1nh t\u1EADn n\u01A1i.",
+      featuredTo: "/market?sameDay=true",
+      children: [
+        ...consumerCategories,
+        { id: "cat-fresh", labelVi: "Gi\u1EA3i c\u1EE9u b\xE1nh t\u01B0\u01A1i (-45%)", labelEn: "Fresh Rescue", to: "/fresh", badge: "Ti\u1EBFt ki\u1EC7m", enabled: true, order: 20 }
+      ]
+    },
+    {
+      id: "promotions",
+      labelVi: "\u01AFu \u0111\xE3i",
+      labelEn: "Deals",
+      to: "/promotions",
+      badge: "Hot",
+      enabled: true,
+      order: 2,
+      featuredImage: "/images/gift-box.jpg",
+      featuredTitleVi: "50 m\xE3 \u01B0u \u0111\xE3i & combo h\u1EDDi",
+      featuredSubtitleVi: "\u0110i\u1EC1u ki\u1EC7n r\xF5 r\xE0ng theo t\u1EEBng gi\xE1 tr\u1ECB \u0111\u01A1n h\xE0ng.",
+      featuredTo: "/promotions",
+      children: [
+        { id: "pr-all", labelVi: "T\u1EA5t c\u1EA3 m\xE3 gi\u1EA3m gi\xE1 (50 m\xE3)", labelEn: "All Vouchers", to: "/promotions", badge: "M\u1EDBi", enabled: true, order: 1 },
+        { id: "pr-fresh", labelVi: "Gi\u1EDD v\xE0ng b\xE1nh t\u01B0\u01A1i cu\u1ED1i ng\xE0y", labelEn: "Fresh Rescue Deals", to: "/fresh", enabled: true, order: 2 },
+        { id: "pr-gift", labelVi: "H\u1ED9p qu\xE0 & combo ti\u1EBFt ki\u1EC7m", labelEn: "Gift Combos", to: "/corporate-gifts", enabled: true, order: 3 },
+        { id: "pr-sub", labelVi: "G\xF3i giao b\xE1nh \u0111\u1ECBnh k\u1EF3", labelEn: "Subscriptions", to: "/subscriptions", enabled: true, order: 4 }
+      ]
+    },
+    {
+      id: "occasions",
+      labelVi: "D\u1ECBp \u0111\u1EB7c bi\u1EC7t",
+      labelEn: "Occasions",
+      to: "/moments",
+      enabled: true,
+      order: 3,
+      featuredImage: "/images/cake-celebration.jpg",
+      featuredTitleVi: "B\u1ED9 s\u01B0u t\u1EADp 20 d\u1ECBp l\u1EC5 & k\u1EF7 ni\u1EC7m",
+      featuredSubtitleVi: "T\u1EEB sinh nh\u1EADt gia \u0111\xECnh \u0111\u1EBFn ti\u1EC7c c\u01B0\u1EDBi & T\u1EBFt.",
+      featuredTo: "/moments",
+      children: topOccasions
+    },
+    {
+      id: "office",
+      labelVi: "V\u0103n ph\xF2ng",
+      labelEn: "Office",
+      to: "/office",
+      enabled: true,
+      order: 4,
+      featuredImage: "/images/office-teabreak.jpg",
+      featuredTitleVi: "Tea Break & b\xE1nh h\u1ECDp giao chu\u1EA9n gi\u1EDD",
+      featuredSubtitleVi: "G\xF3i linh ho\u1EA1t t\u1EEB 5 \u0111\u1EBFn 100+ kh\xE1ch.",
+      featuredTo: "/office",
+      children: [
+        { id: "off-teabreak", labelVi: "Combo Tea Break 10\u2013100+ kh\xE1ch", labelEn: "Tea Break Combos", to: "/office", enabled: true, order: 1 },
+        { id: "off-gifts", labelVi: "Qu\xE0 t\u1EB7ng doanh nghi\u1EC7p", labelEn: "Corporate Gifts", to: "/corporate-gifts", enabled: true, order: 2 },
+        { id: "off-sub", labelVi: "L\u1ECBch giao v\u0103n ph\xF2ng \u0111\u1ECBnh k\u1EF3", labelEn: "Recurring Delivery", to: "/subscriptions", enabled: true, order: 3 },
+        { id: "off-party", labelVi: "C\xF4ng c\u1EE5 t\xEDnh ti\u1EC7c c\xF4ng ty", labelEn: "Party Planner", to: "/party-planner", enabled: true, order: 4 }
+      ]
+    },
+    {
+      id: "services",
+      labelVi: "D\u1ECBch v\u1EE5",
+      labelEn: "Services",
+      to: "/services",
+      enabled: true,
+      order: 5,
+      children: [
+        { id: "sv-party", labelVi: "L\u1EADp k\u1EBF ho\u1EA1ch ti\u1EC7c", labelEn: "Party Planner", to: "/party-planner", enabled: true, order: 1 },
+        { id: "sv-req", labelVi: "\u0110\u1EB7t b\xE1nh theo y\xEAu c\u1EA7u", labelEn: "Custom Cake Request", to: "/cake-request", enabled: true, order: 2 },
+        { id: "sv-studio", labelVi: "Thi\u1EBFt k\u1EBF b\xE1nh 3D (Ph\u1EE5 tr\u1EE3)", labelEn: "Cake Studio 3D", to: "/cake-studio", enabled: true, order: 3 },
+        { id: "sv-all", labelVi: "D\u1ECBch v\u1EE5 ng\xE0nh b\xE1nh", labelEn: "Bakery Services", to: "/services", enabled: true, order: 4 },
+        { id: "sv-pass", labelVi: "Tra c\u1EE9u Food Passport QR", labelEn: "Food Passport QR", to: "/passport/FP-SGL-261225-01", enabled: true, order: 5 }
+      ]
+    },
+    {
+      id: "discover",
+      labelVi: "Kh\xE1m ph\xE1",
+      labelEn: "Discover",
+      to: "/map",
+      enabled: true,
+      order: 6,
+      children: [
+        { id: "ds-map", labelVi: "B\u1EA3n \u0111\u1ED3 ti\u1EC7m b\xE1nh g\u1EA7n t\xF4i", labelEn: "Nearby Bakeries Map", to: "/map", enabled: true, order: 1 },
+        { id: "ds-journal", labelVi: "T\u1EA1p ch\xED ngh\u1EC1 b\xE1nh", labelEn: "Journal", to: "/journal", enabled: true, order: 2 },
+        { id: "ds-recipes", labelVi: "Th\u01B0 vi\u1EC7n c\xF4ng th\u1EE9c", labelEn: "Recipes", to: "/recipes", enabled: true, order: 3 },
+        { id: "ds-academy", labelVi: "H\u1ECDc vi\u1EC7n & Workshop", labelEn: "Academy", to: "/academy", enabled: true, order: 4 },
+        { id: "ds-tools", labelVi: "40 c\xF4ng c\u1EE5 l\xE0m b\xE1nh", labelEn: "Bakery Tools", to: "/tools", enabled: true, order: 5 },
+        { id: "ds-community", labelVi: "C\u1ED9ng \u0111\u1ED3ng ng\u01B0\u1EDDi m\xEA b\xE1nh", labelEn: "Community", to: "/community", enabled: true, order: 6 }
+      ]
+    },
+    {
+      id: "partners",
+      labelVi: "\u0110\u1ED1i t\xE1c",
+      labelEn: "Partners",
+      to: "/workspace/dashboard",
+      enabled: true,
+      order: 7,
+      children: [
+        { id: "pt-seller", labelVi: "K\xEAnh ng\u01B0\u1EDDi b\xE1n & ERP", labelEn: "Seller Center & ERP", to: "/workspace/dashboard", enabled: true, order: 1 },
+        { id: "pt-wholesale", labelVi: "Mua s\u1EC9 B2B", labelEn: "Wholesale B2B", to: "/wholesale", enabled: true, order: 2 },
+        { id: "pt-sup", labelVi: "Nh\xE0 cung c\u1EA5p nguy\xEAn li\u1EC7u", labelEn: "Suppliers", to: "/suppliers", enabled: true, order: 3 },
+        { id: "pt-eq", labelVi: "Thi\u1EBFt b\u1ECB & b\u1EA3o tr\xEC", labelEn: "Equipment", to: "/equipment", enabled: true, order: 4 },
+        { id: "pt-fac", labelVi: "Nh\xE0 m\xE1y OEM / ODM", labelEn: "Factories", to: "/factories", enabled: true, order: 5 },
+        { id: "pt-fran", labelVi: "Nh\u01B0\u1EE3ng quy\u1EC1n", labelEn: "Franchise", to: "/franchise", enabled: true, order: 6 },
+        { id: "pt-exp", labelVi: "Trung t\xE2m Tr\u1EA3i nghi\u1EC7m", labelEn: "Experience Center", to: "/experience", badge: "Demo", enabled: true, order: 7 }
+      ]
+    }
+  ];
+}
+
+// src/server/cmsStore.ts
+function getDefaultPayload() {
+  return {
+    homepageSections: DEFAULT_HOMEPAGE_SECTIONS.map((s) => ({ ...s })),
+    megaMenuOverrides: getDefaultMegaMenuGroups().map((g) => ({
+      id: g.id,
+      enabled: g.enabled,
+      order: g.order
+    })),
+    heroBanner: {
+      titleVi: "B\xE1nh t\u01B0\u01A1i m\u1ED7i ng\xE0y, giao nhanh g\u1EA7n b\u1EA1n",
+      subtitleVi: "H\u01A1n 3.000 m\u1EABu b\xE1nh & qu\xE0 t\u1EB7ng t\u1EEB ti\u1EC7m b\xE1nh th\u1EE7 c\xF4ng kh\u1EAFp 34 t\u1EC9nh th\xE0nh.",
+      ctaLabelVi: "Kh\xE1m ph\xE1 Ch\u1EE3 b\xE1nh",
+      ctaTo: "/market",
+      imageUrl: "/images/hero-bakery.jpg"
+    }
+  };
+}
+var initialPayload = getDefaultPayload();
+var state = {
+  publishedVersion: 1,
+  isPublished: true,
+  published: structuredClone(initialPayload),
+  draft: structuredClone(initialPayload),
+  scheduledAt: null,
+  versions: [
+    {
+      version: 1,
+      status: "published",
+      payload: structuredClone(initialPayload),
+      note: "B\u1EA3n xu\u1EA5t b\u1EA3n m\u1EB7c \u0111\u1ECBnh BAKERA V1.2.0",
+      actor: "system",
+      createdAt: (/* @__PURE__ */ new Date("2026-12-25T00:00:00.000Z")).toISOString(),
+      scheduledAt: null
+    }
+  ],
+  auditLog: [
+    {
+      id: "audit-init-1",
+      action: "publish",
+      actor: "system",
+      summary: "Kh\u1EDFi t\u1EA1o CMS v1 v\u1EDBi 15 section trang ch\u1EE7 & 7 nh\xF3m Mega Menu.",
+      version: 1,
+      at: (/* @__PURE__ */ new Date("2026-12-25T00:00:00.000Z")).toISOString()
+    }
+  ]
+};
+function appendAudit(action, actor, summary, version) {
+  state.auditLog.unshift({
+    id: `audit-${Date.now()}-${Math.floor(Math.random() * 1e3)}`,
+    action,
+    actor,
+    summary,
+    version,
+    at: (/* @__PURE__ */ new Date()).toISOString()
+  });
+  if (state.auditLog.length > 60) state.auditLog.length = 60;
+}
+function getPublicCmsConfig(preview = false) {
+  const activePayload = preview ? state.draft : state.isPublished ? state.published : getDefaultPayload();
+  const baseGroups = getDefaultMegaMenuGroups();
+  const overrideMap = new Map(activePayload.megaMenuOverrides.map((o) => [o.id, o]));
+  const megaMenuGroups = baseGroups.map((g) => {
+    const ov = overrideMap.get(g.id);
+    return ov ? { ...g, enabled: Boolean(ov.enabled), order: Number(ov.order) || g.order } : g;
+  }).sort((a, b) => a.order - b.order);
+  return {
+    version: preview ? state.publishedVersion + 1 : state.publishedVersion,
+    mode: preview ? "draft_preview" : state.isPublished ? "published" : "fallback_default",
+    isPublished: state.isPublished,
+    scheduledAt: state.scheduledAt,
+    homepageSections: [...activePayload.homepageSections].sort((a, b) => a.order - b.order),
+    megaMenuGroups,
+    heroBanner: activePayload.heroBanner
+  };
+}
+function getCmsAdminSnapshot() {
+  return {
+    publishedVersion: state.publishedVersion,
+    isPublished: state.isPublished,
+    scheduledAt: state.scheduledAt,
+    published: state.published,
+    draft: state.draft,
+    versions: state.versions.slice(0, 20),
+    auditLog: state.auditLog.slice(0, 30)
+  };
+}
+function saveCmsDraft(patch, actor = "admin-demo", note = "C\u1EADp nh\u1EADt b\u1EA3n nh\xE1p CMS") {
+  state.draft = {
+    homepageSections: Array.isArray(patch.homepageSections) ? patch.homepageSections.map((s, i) => ({ ...s, order: Number(s.order) || i + 1 })) : state.draft.homepageSections,
+    megaMenuOverrides: Array.isArray(patch.megaMenuOverrides) ? patch.megaMenuOverrides.map((m, i) => ({
+      id: String(m.id),
+      enabled: Boolean(m.enabled),
+      order: Number(m.order) || i + 1
+    })) : state.draft.megaMenuOverrides,
+    heroBanner: patch.heroBanner ? { ...state.draft.heroBanner, ...patch.heroBanner } : state.draft.heroBanner
+  };
+  appendAudit("save_draft", actor, note, state.publishedVersion);
+  return getCmsAdminSnapshot();
+}
+function publishCmsDraft(actor = "admin-demo", note = "Xu\u1EA5t b\u1EA3n n\u1ED9i dung m\u1EDBi") {
+  const nextVer = state.publishedVersion + 1;
+  state.publishedVersion = nextVer;
+  state.isPublished = true;
+  state.scheduledAt = null;
+  state.published = structuredClone(state.draft);
+  state.versions = state.versions.map((v) => v.status === "published" ? { ...v, status: "archived" } : v);
+  state.versions.unshift({
+    version: nextVer,
+    status: "published",
+    payload: structuredClone(state.published),
+    note,
+    actor,
+    createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+    scheduledAt: null
+  });
+  if (state.versions.length > 25) state.versions.length = 25;
+  appendAudit("publish", actor, `${note} (v${nextVer})`, nextVer);
+  return getCmsAdminSnapshot();
+}
+function unpublishCms(actor = "admin-demo") {
+  state.isPublished = false;
+  appendAudit("unpublish", actor, "T\u1EA1m \u1EA9n b\u1EA3n xu\u1EA5t b\u1EA3n CMS, quay v\u1EC1 c\u1EA5u h\xECnh m\u1EB7c \u0111\u1ECBnh.", state.publishedVersion);
+  return getCmsAdminSnapshot();
+}
+function scheduleCmsDraft(scheduledAtIso, actor = "admin-demo") {
+  state.scheduledAt = scheduledAtIso;
+  appendAudit("schedule", actor, `\u0110\u1EB7t l\u1ECBch xu\u1EA5t b\u1EA3n CMS l\xFAc ${scheduledAtIso}.`, state.publishedVersion);
+  return getCmsAdminSnapshot();
+}
+function rollbackCmsVersion(targetVersion, actor = "admin-demo") {
+  const found = state.versions.find((v) => v.version === targetVersion);
+  if (!found) {
+    return { ok: false, error: `Kh\xF4ng t\xECm th\u1EA5y phi\xEAn b\u1EA3n CMS v${targetVersion}.` };
+  }
+  state.draft = structuredClone(found.payload);
+  const snapshot = publishCmsDraft(actor, `Kh\xF4i ph\u1EE5c t\u1EEB phi\xEAn b\u1EA3n v${targetVersion}`);
+  return { ok: true, snapshot };
 }
 
 // src/domain/commerceGraph.ts
@@ -4796,8 +5604,9 @@ function createApp() {
           totalPages: result.totalPages,
           source: "demo_fallback",
           isDemoFallback: true,
-          checkoutDisabled: true,
-          notice: "\u0110ang hi\u1EC3n th\u1ECB danh m\u1EE5c Beta Demo ch\u1EC9 \u0111\u1ECDc (ch\u01B0a c\u1EA5u h\xECnh DATABASE_URL tr\xEAn m\xF4i tr\u01B0\u1EDDng n\xE0y). Thanh to\xE1n t\u1EA1m t\u1EAFt \u0111\u1EC3 b\u1EA3o to\xE0n d\u1EEF li\u1EC7u th\u01B0\u01A1ng m\u1EA1i.",
+          checkoutDisabled: false,
+          transactionMode: "experience_demo",
+          notice: "Ch\u1EBF \u0111\u1ED9 Tr\u1EA3i nghi\u1EC7m \u0111\u1EA7y \u0111\u1EE7 (EXPERIENCE MODE) \u2014 Th\xEAm gi\u1ECF h\xE0ng v\xE0 \u0111\u1EB7t mua m\xF4 ph\u1ECFng ho\u1EA1t \u0111\u1ED9ng ho\xE0n ch\u1EC9nh qua Demo Transaction Adapter c\xF4 l\u1EADp (kh\xF4ng thu ti\u1EC1n th\u1EADt).",
           categories: MARKETPLACE_CATEGORIES
         });
         return;
@@ -4845,6 +5654,7 @@ function createApp() {
         source: "postgresql",
         isDemoFallback: false,
         checkoutDisabled: false,
+        transactionMode: "production_live",
         categories: MARKETPLACE_CATEGORIES
       });
     } catch (error) {
@@ -4895,7 +5705,8 @@ function createApp() {
             description: "\u0110\u1ED1i t\xE1c m\xF4 ph\u1ECFng trong ch\u1EBF \u0111\u1ED9 Beta Demo ch\u1EC9 \u0111\u1ECDc."
           },
           isDemoFallback: true,
-          checkoutDisabled: true
+          checkoutDisabled: false,
+          transactionMode: "experience_demo"
         });
         return;
       }
@@ -6871,6 +7682,90 @@ function createApp() {
     };
     manualGraphEdges.unshift(created);
     res.status(201).json({ edge: created });
+  });
+  app.get("/api/public/media-manifest", (_req, res) => {
+    const audit = detectExactDuplicates(MEDIA_ASSET_REGISTRY);
+    res.json({
+      verifiedCount: MEDIA_ASSET_REGISTRY.length,
+      exactDuplicateGroups: audit.duplicateGroups,
+      uniqueHashes: audit.uniqueHashes,
+      assets: MEDIA_ASSET_REGISTRY,
+      noteVi: "Danh m\u1EE5c h\xECnh \u1EA3nh th\u1EADt \u0111\xE3 x\xE1c minh SHA-256 tr\xEAn \u1ED5 \u0111\u0129a (/public/images/). Kh\xF4ng b\xE1o c\xE1o kh\u1ED1ng s\u1ED1 l\u01B0\u1EE3ng ch\u01B0a c\xF3 t\xE0i nguy\xEAn th\u1EF1c t\u1EBF."
+    });
+  });
+  app.get("/api/public/cms/config", (req, res) => {
+    const preview = req.query.preview === "true";
+    res.json(getPublicCmsConfig(preview));
+  });
+  app.get("/api/cms/admin", (_req, res) => {
+    res.json(getCmsAdminSnapshot());
+  });
+  const canMutateCms = (req) => {
+    if (process.env.COMMERCIAL_PRODUCTION === "true" && process.env.BAKERA_EXPERIENCE_MODE !== "true") {
+      return isPlatformAdminRole(req.activeRole);
+    }
+    return true;
+  };
+  app.post("/api/cms/draft", optionalAuth, (req, res) => {
+    if (!canMutateCms(req)) {
+      res.status(403).json({ error: "C\u1EA7n quy\u1EC1n Qu\u1EA3n tr\u1ECB vi\xEAn trong ch\u1EBF \u0111\u1ED9 Production." });
+      return;
+    }
+    const body = req.body || {};
+    const snapshot = saveCmsDraft(
+      {
+        homepageSections: Array.isArray(body.homepageSections) ? body.homepageSections : void 0,
+        megaMenuOverrides: Array.isArray(body.megaMenuOverrides) ? body.megaMenuOverrides : void 0,
+        heroBanner: body.heroBanner && typeof body.heroBanner === "object" ? body.heroBanner : void 0
+      },
+      req.activeRole || "admin-demo",
+      typeof body.note === "string" && body.note.trim() ? body.note.trim() : "L\u01B0u b\u1EA3n nh\xE1p t\u1EEB CMS Manager"
+    );
+    res.json(snapshot);
+  });
+  app.post("/api/cms/publish", optionalAuth, (req, res) => {
+    if (!canMutateCms(req)) {
+      res.status(403).json({ error: "C\u1EA7n quy\u1EC1n Qu\u1EA3n tr\u1ECB vi\xEAn trong ch\u1EBF \u0111\u1ED9 Production." });
+      return;
+    }
+    const note = typeof req.body?.note === "string" && req.body.note.trim() ? req.body.note.trim() : "Xu\u1EA5t b\u1EA3n n\u1ED9i dung CMS";
+    res.json(publishCmsDraft(req.activeRole || "admin-demo", note));
+  });
+  app.post("/api/cms/unpublish", optionalAuth, (req, res) => {
+    if (!canMutateCms(req)) {
+      res.status(403).json({ error: "C\u1EA7n quy\u1EC1n Qu\u1EA3n tr\u1ECB vi\xEAn trong ch\u1EBF \u0111\u1ED9 Production." });
+      return;
+    }
+    res.json(unpublishCms(req.activeRole || "admin-demo"));
+  });
+  app.post("/api/cms/schedule", optionalAuth, (req, res) => {
+    if (!canMutateCms(req)) {
+      res.status(403).json({ error: "C\u1EA7n quy\u1EC1n Qu\u1EA3n tr\u1ECB vi\xEAn trong ch\u1EBF \u0111\u1ED9 Production." });
+      return;
+    }
+    const scheduledAt = typeof req.body?.scheduledAt === "string" ? req.body.scheduledAt.trim() : "";
+    if (!scheduledAt) {
+      res.status(400).json({ error: "Vui l\xF2ng ch\u1ECDn th\u1EDDi \u0111i\u1EC3m xu\u1EA5t b\u1EA3n h\u1EE3p l\u1EC7." });
+      return;
+    }
+    res.json(scheduleCmsDraft(scheduledAt, req.activeRole || "admin-demo"));
+  });
+  app.post("/api/cms/rollback", optionalAuth, (req, res) => {
+    if (!canMutateCms(req)) {
+      res.status(403).json({ error: "C\u1EA7n quy\u1EC1n Qu\u1EA3n tr\u1ECB vi\xEAn trong ch\u1EBF \u0111\u1ED9 Production." });
+      return;
+    }
+    const targetVersion = Number(req.body?.version);
+    if (!Number.isFinite(targetVersion) || targetVersion <= 0) {
+      res.status(400).json({ error: "S\u1ED1 phi\xEAn b\u1EA3n kh\xF4ng h\u1EE3p l\u1EC7." });
+      return;
+    }
+    const result = rollbackCmsVersion(targetVersion, req.activeRole || "admin-demo");
+    if (!result.ok) {
+      res.status(404).json({ error: result.error });
+      return;
+    }
+    res.json(result.snapshot);
   });
   app.get("/robots.txt", (_req, res) => {
     const base = (process.env.APP_URL || "https://bakera-beta.vercel.app").replace(/\/$/, "");

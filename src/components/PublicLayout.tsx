@@ -31,6 +31,11 @@ import {
   type MegaMenuGroup,
 } from '../domain/navigationConfig.ts';
 import { VIETNAM_PROVINCES_34 } from '../domain/taxonomy.ts';
+import {
+  createDemoMultiVendorOrder,
+  type DemoPaymentOutcome,
+} from '../domain/demoTransactionAdapter.ts';
+import { fetchPublicJson } from '../lib/apiClient.ts';
 
 interface VendorGroup {
   organizationId: number;
@@ -80,6 +85,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [fulfillmentType, setFulfillmentType] = useState<'delivery' | 'pickup'>('delivery');
   const [paymentMethod, setPaymentMethod] = useState<'qr_payos_demo' | 'cash'>('qr_payos_demo');
+  const [demoPaymentOutcome, setDemoPaymentOutcome] = useState<DemoPaymentOutcome>('success');
   const [voucherCode, setVoucherCode] = useState('');
   const [voucherState, setVoucherState] = useState<{ valid: boolean; discountVnd: number; message: string } | null>(null);
   const [checkingOut, setCheckingOut] = useState(false);
@@ -87,12 +93,19 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
     batchCode: string;
     orders: Array<{ orderNumber: string; bakeryName: string; totalVnd: number }>;
     grandTotalVnd: number;
+    isSimulated?: boolean;
+    paymentOutcome?: DemoPaymentOutcome;
   } | null>(null);
 
   useEffect(() => {
     const syncMenu = () => setMenuGroups(loadMegaMenuGroups());
     window.addEventListener('bakera-menu-updated', syncMenu);
     window.addEventListener('storage', syncMenu);
+    fetchPublicJson<{ megaMenuGroups?: MegaMenuGroup[] }>('/api/public/cms/config', { ttlMs: 30_000 })
+      .then((cms) => {
+        if (cms?.megaMenuGroups?.length) setMenuGroups(cms.megaMenuGroups);
+      })
+      .catch(() => {});
     return () => {
       window.removeEventListener('bakera-menu-updated', syncMenu);
       window.removeEventListener('storage', syncMenu);
@@ -243,6 +256,60 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       });
       const data = await res.json();
       if (!res.ok) {
+        if (res.status === 503 && data?.code === 'DATABASE_NOT_CONFIGURED') {
+          const demoRes = createDemoMultiVendorOrder({
+            idempotencyKey,
+            customerName: customerName.trim(),
+            customerPhone: customerPhone.trim(),
+            deliveryAddress: fulfillmentType === 'delivery' ? deliveryAddress.trim() : 'Nhận tại cửa hàng',
+            deliveryCity,
+            deliverySlot: fulfillmentType === 'delivery' ? 'Trong ngày (14:00 – 17:00)' : 'Nhận tại quầy',
+            voucherCode: voucherState?.valid ? voucherCode.trim().toUpperCase() : undefined,
+            discountVnd: voucherState?.valid ? voucherState.discountVnd : 0,
+            paymentOutcome: demoPaymentOutcome,
+            items: cart.map((c) => ({
+              productId: c.productId,
+              organizationId: c.organizationId,
+              name: c.name,
+              bakeryName: c.bakeryName,
+              variantSummary: c.variantSummary,
+              unitPriceVnd: c.unitPriceVnd,
+              quantity: c.quantity,
+              imageUrl: c.imageUrl,
+            })),
+          });
+          if (!demoRes.ok || !demoRes.order) {
+            showToast(demoRes.error || 'Không thể tạo đơn hàng mô phỏng.', 'error');
+            return;
+          }
+          const ord = demoRes.order;
+          trackEvent('purchase', {
+            batchCode: ord.parentOrderCode,
+            orderCount: ord.vendorOrders.length,
+            grandTotalVnd: ord.grandTotalVnd,
+            simulated: true,
+          });
+          setOrderConfirmation({
+            batchCode: ord.parentOrderCode,
+            orders: ord.vendorOrders.map((v) => ({
+              orderNumber: v.subOrderCode,
+              bakeryName: v.bakeryName,
+              totalVnd: v.subtotalVnd + v.deliveryFeeVnd,
+            })),
+            grandTotalVnd: ord.grandTotalVnd,
+            isSimulated: true,
+            paymentOutcome: ord.paymentOutcome,
+          });
+          if (ord.paymentOutcome === 'success') {
+            setVoucherState(null);
+            setVoucherCode('');
+            clearCart();
+            showToast(`Đã tạo đơn mô phỏng ${ord.parentOrderCode} (không thu tiền thật).`, 'success');
+          } else {
+            showToast(`Đã mô phỏng kịch bản ${ord.paymentOutcome.toUpperCase()} — giỏ hàng vẫn được giữ nguyên.`, 'info');
+          }
+          return;
+        }
         showToast(data.error || 'Không thể tạo đơn hàng.', 'error');
       } else {
         trackEvent('purchase', { batchCode: data.batchCode, orderCount: data.orderCount, grandTotalVnd: data.grandTotalVnd });
@@ -961,6 +1028,20 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                         Nhận tại tiệm
                       </button>
                     </div>
+
+                    <label className="block space-y-1 text-[11px] text-[#543724]/75">
+                      <span>Kịch bản thanh toán mô phỏng (Experience Mode)</span>
+                      <select
+                        value={demoPaymentOutcome}
+                        onChange={(e) => setDemoPaymentOutcome(e.target.value as DemoPaymentOutcome)}
+                        className="w-full px-3 py-2 text-xs rounded-xl border border-[#543724]/20 bg-white"
+                      >
+                        <option value="success">Thành công (tạo đơn + tách nhà bán)</option>
+                        <option value="failure">Thất bại (giữ giỏ để thử lại)</option>
+                        <option value="timeout">Timeout cổng thanh toán</option>
+                        <option value="cancel">Khách hủy thanh toán</option>
+                      </select>
+                    </label>
 
                     <input
                       required
