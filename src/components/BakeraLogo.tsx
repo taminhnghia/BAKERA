@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export interface BakeraLogoProps {
   variant?: 'horizontal' | 'vertical' | 'icon' | 'monochrome';
@@ -8,8 +8,8 @@ export interface BakeraLogoProps {
 }
 
 /**
- * Reusable BAKERA brand mark components (Horizontal, Vertical, Icon-Only, Monochrome).
- * Strictly zero gradients per BAKERA Brand Master Data.
+ * Reusable BAKERA luxury brand mark using the generated champagne-gold emblem avatar
+ * with crisp SVG fallback for monochrome/offline rendering.
  */
 export const BakeraLogo: React.FC<BakeraLogoProps> = ({
   variant = 'horizontal',
@@ -17,47 +17,52 @@ export const BakeraLogo: React.FC<BakeraLogoProps> = ({
   size = 'md',
   className = '',
 }) => {
+  const [imgFailed, setImgFailed] = useState(false);
   const isMono = variant === 'monochrome';
-  const primaryFill = isMono ? 'currentColor' : theme === 'light' ? '#FFFDF8' : '#543724';
-  const accentFill = isMono ? 'currentColor' : theme === 'light' ? '#B98246' : '#B98246';
-  const textColor = isMono ? 'currentColor' : theme === 'light' ? '#FFFDF8' : '#543724';
+  const textColor = isMono ? 'currentColor' : theme === 'light' ? '#FFF6E5' : '#2A1C12';
 
-  const iconPx = size === 'sm' ? 24 : size === 'lg' ? 40 : 30;
+  const iconPx = size === 'sm' ? 28 : size === 'lg' ? 48 : 34;
   const wordmarkClass =
     size === 'sm'
-      ? 'text-lg tracking-[0.14em]'
+      ? 'text-lg tracking-[0.16em]'
       : size === 'lg'
         ? 'text-3xl tracking-[0.18em]'
-        : 'text-xl tracking-[0.16em]';
+        : 'text-xl tracking-[0.17em]';
 
-  // Solid geometric artisan oven-arch & grain monogram (zero gradients)
-  const mark = (
+  const imgSrc = theme === 'light' ? '/brand/bakera-avatar.jpg' : '/brand/bakera-avatar.jpg';
+
+  const svgFallback = (
     <svg
       width={iconPx}
       height={iconPx}
-      viewBox="0 0 40 40"
+      viewBox="0 0 64 64"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect x="3" y="3" width="34" height="34" rx="8" stroke={primaryFill} strokeWidth="2.5" />
-      <path
-        d="M12 29V18C12 13.5817 15.5817 10 20 10C24.4183 10 28 13.5817 28 18V29"
-        stroke={primaryFill}
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-      <path d="M10 29H30" stroke={primaryFill} strokeWidth="2.5" strokeLinecap="round" />
-      <path
-        d="M20 15V25M16.5 18.5L20 21.5L23.5 18.5"
-        stroke={accentFill}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <rect width="64" height="64" rx="16" fill={isMono ? 'none' : '#2A1C12'} stroke={isMono ? 'currentColor' : '#D4A657'} strokeWidth="2.5" />
+      <path d="M18 46V28C18 20.268 24.268 14 32 14C39.732 14 46 20.268 46 28V46" stroke={isMono ? 'currentColor' : '#EBD29B'} strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M14 46H50" stroke={isMono ? 'currentColor' : '#D4A657'} strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M32 21V39M25.5 27L32 32.5L38.5 27" stroke={isMono ? 'currentColor' : '#FFF6E5'} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
+
+  const mark =
+    isMono || imgFailed ? (
+      svgFallback
+    ) : (
+      <img
+        src={imgSrc}
+        alt="BAKERA"
+        width={iconPx}
+        height={iconPx}
+        referrerPolicy="no-referrer"
+        onError={() => setImgFailed(true)}
+        style={{ width: iconPx, height: iconPx }}
+        className="rounded-lg object-cover shrink-0 gold-avatar-ring bg-[#2A1C12]"
+      />
+    );
 
   if (variant === 'icon') {
     return <span className={`inline-flex items-center ${className}`}>{mark}</span>;
@@ -65,7 +70,7 @@ export const BakeraLogo: React.FC<BakeraLogoProps> = ({
 
   if (variant === 'vertical') {
     return (
-      <span className={`inline-flex flex-col items-center gap-2 ${className}`} style={{ color: textColor }}>
+      <span className={`inline-flex flex-col items-center gap-2.5 ${className}`} style={{ color: textColor }}>
         {mark}
         <span className={`font-editorial font-semibold leading-none whitespace-nowrap ${wordmarkClass}`}>
           BAKERA

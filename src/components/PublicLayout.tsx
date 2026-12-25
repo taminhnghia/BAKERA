@@ -102,7 +102,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       {/* Strict 3-Zone Top Bar Contract */}
       <header
         onClick={handleAnchorScrollTop}
-        className="sticky top-0 z-40 bg-[#FFFDF8]/95 backdrop-blur-sm border-b border-[#543724]/10"
+        className="sticky top-0 z-40 bg-[#FFFCF4]/95 backdrop-blur-md border-b border-[#D4A657]/30 shadow-[0_2px_16px_-10px_rgba(169,121,45,0.25)]"
       >
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single-element brand wordmark */}
@@ -140,9 +140,9 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 setOrderConfirmation(null);
                 setCartOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#543724] text-[#FFFDF8] text-sm font-medium hover:bg-[#3F281A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg gold-cta text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="w-4 h-4 text-[#EBD29B]" />
               <span className="tabular-nums">
                 {t.cartTitle.split(' ')[0]} ({totalItems})
               </span>
@@ -155,7 +155,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       <main className="flex-1">{children}</main>
 
       {/* Comprehensive Ecosystem Footer */}
-      <footer onClick={handleAnchorScrollTop} className="bg-[#2A1C12] text-[#F5EDE1] mt-20">
+      <footer onClick={handleAnchorScrollTop} className="bg-[#23160E] text-[#F7EFE0] mt-20 border-t border-[#D4A657]/35">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           <div className="lg:col-span-2 space-y-4">
             <BakeraLogo variant="horizontal" theme="light" size="md" />

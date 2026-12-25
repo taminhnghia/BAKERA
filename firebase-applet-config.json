@@ -3,6 +3,7 @@
   "appId": "1:1022263923076:web:caeefda0e452f9eccecdd1",
   "apiKey": "AIzaSyAn24-9sCyKmgVZ29qbK3d0j3oDSION7yo",
   "authDomain": "aqueous-zephyr-v4cnq.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-dff03105-9a81-4d01-bfcc-32420999a8ad",
   "storageBucket": "aqueous-zephyr-v4cnq.firebasestorage.app",
   "messagingSenderId": "1022263923076",
   "measurementId": "",

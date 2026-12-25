@@ -35,7 +35,7 @@ interface OrgSummary {
   description: string;
 }
 
-const HERO_IMG = '/src/assets/images/hero_artisan_bakery_1798177944529.jpg';
+const HERO_IMG = '/brand/bakera-thumbnail.jpg';
 const KITCHEN_IMG = '/src/assets/images/bakery_workshop_kitchen_1798177946578.jpg';
 
 export const HomePage: React.FC = () => {
@@ -66,21 +66,30 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="pb-12">
-      {/* 1. Storefront Editorial Hero */}
-      <section className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-8 lg:pt-12">
+      {/* 1. Storefront Editorial Hero — Premium Champagne Gold & Cream Glow */}
+      <section className="bg-cream-luminous border-b border-[#D4A657]/25">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-8 lg:pt-12 pb-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           <div className="lg:col-span-5 flex flex-col justify-between py-4 lg:py-8">
             <div className="space-y-6">
-              <p className="text-sm font-medium text-[#B98246] tracking-wide">
-                BAKERA · {t.tagline}
-              </p>
+              <div className="flex items-center gap-3">
+                <img
+                  src="/brand/bakera-logo-cream.jpg"
+                  alt="BAKERA emblem"
+                  referrerPolicy="no-referrer"
+                  className="w-10 h-10 rounded-full object-cover gold-avatar-ring shrink-0"
+                />
+                <p className="text-sm font-semibold gold-text-foil tracking-wide">
+                  BAKERA · {t.tagline}
+                </p>
+              </div>
               <h1
-                className="font-editorial font-semibold text-[#543724] leading-[1.12] tracking-tight"
+                className="font-editorial font-semibold text-[#2A1C12] leading-[1.12] tracking-tight"
                 style={{ fontSize: 'clamp(2.2rem, 3.6vw, 3.35rem)' }}
               >
                 {t.heroTitle}
               </h1>
-              <p className="text-base text-[#543724]/80 leading-relaxed max-w-xl">
+              <p className="text-base text-[#4A2F1D]/82 leading-relaxed max-w-xl">
                 {t.heroSubtitle}
               </p>
             </div>
@@ -88,26 +97,26 @@ export const HomePage: React.FC = () => {
             <div className="pt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/market"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#543724] text-[#FFFDF8] text-sm font-medium hover:bg-[#3F281A] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg gold-cta text-sm font-medium whitespace-nowrap"
               >
                 {t.heroCtaPrimary}
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 text-[#EBD29B]" />
               </Link>
               <Link
                 to="/cake-studio"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#543724]/25 text-[#543724] text-sm font-medium hover:bg-[#F5EDE1] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#D4A657]/55 bg-[#FFF9ED]/85 text-[#2A1C12] text-sm font-medium hover:bg-[#F7EFE0] transition-colors whitespace-nowrap"
               >
-                <Sparkles className="w-4 h-4 text-[#B98246]" />
+                <Sparkles className="w-4 h-4 text-[#B88635]" />
                 {t.heroCtaSecondary}
               </Link>
             </div>
           </div>
 
           <div className="lg:col-span-7">
-            <div className="w-full h-[320px] sm:h-[420px] lg:h-full min-h-[420px] rounded-xl overflow-hidden bg-[#F5EDE1]">
+            <div className="w-full h-[320px] sm:h-[420px] lg:h-full min-h-[420px] rounded-xl overflow-hidden bg-[#F7EFE0] border border-[#D4A657]/35 shadow-[0_18px_48px_-22px_rgba(169,121,45,0.38)]">
               <SafeImage
                 src={HERO_IMG}
-                alt="BAKERA artisan bakery display with croissants, sourdough, and entremets"
+                alt="BAKERA signature gold-lit croissants, sourdough, and cream celebration cake"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -115,8 +124,8 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* Full-Width 4-Pillar Ecosystem Strip below hero split */}
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-y border-[#543724]/12 py-6">
-          <Link to="/cake-request" className="group flex items-start gap-3 p-3 rounded-lg hover:bg-[#F5EDE1]/70 transition-colors">
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-t border-[#D4A657]/30 pt-6">
+          <Link to="/cake-request" className="group flex items-start gap-3 p-3 rounded-lg hover:bg-[#FFF6E5] transition-colors">
             <Sparkles className="w-5 h-5 text-[#B98246] shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-semibold text-[#543724] group-hover:text-[#B98246]">Cake Request Hub</p>
@@ -144,6 +153,7 @@ export const HomePage: React.FC = () => {
               <p className="text-xs text-[#543724]/70 mt-0.5">Truy xuất lô nguyên liệu, dị ứng & lịch sử QC</p>
             </div>
           </Link>
+        </div>
         </div>
       </section>
 
@@ -176,7 +186,7 @@ export const HomePage: React.FC = () => {
             {featuredProducts.map((item) => (
               <article
                 key={item.id}
-                className="group flex flex-col bg-[#FFFDF8] border border-[#543724]/10 rounded-xl overflow-hidden transition-transform duration-200 hover:-translate-y-0.5"
+                className="group flex flex-col gold-card rounded-xl overflow-hidden"
               >
                 <Link to={`/products/${item.slug}`} className="aspect-[4/3] w-full overflow-hidden bg-[#F5EDE1]">
                   <SafeImage

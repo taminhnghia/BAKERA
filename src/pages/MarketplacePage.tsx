@@ -213,7 +213,7 @@ export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale'
             return (
               <article
                 key={p.id}
-                className="flex flex-col bg-[#FFFDF8] border border-[#543724]/12 rounded-xl overflow-hidden"
+                className="flex flex-col gold-card rounded-xl overflow-hidden"
               >
                 <Link to={`/products/${p.slug}`} className="aspect-[4/3] bg-[#F5EDE1] overflow-hidden">
                   <SafeImage src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
