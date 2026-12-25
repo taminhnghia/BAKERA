@@ -1,7 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#2A1C12"/>
-  <rect x="4" y="4" width="56" height="56" rx="12.5" stroke="#D4A657" stroke-opacity="0.65" stroke-width="2"/>
-  <path d="M18 46V28C18 20.268 24.268 14 32 14C39.732 14 46 20.268 46 28V46" stroke="#E8C77B" stroke-width="3.2" stroke-linecap="round"/>
-  <path d="M14 46H50" stroke="#D4A657" stroke-width="3.2" stroke-linecap="round"/>
-  <path d="M32 21V39M25.5 27L32 32.5L38.5 27M27 34L32 38.2L37 34" stroke="#FFF4DC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="bkGold" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6E4B4"/>
+      <stop offset="50%" stop-color="#E2BA6B"/>
+      <stop offset="100%" stop-color="#B98838"/>
+    </linearGradient>
+    <radialGradient id="bkGlow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#E2BA6B" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#2A1C12" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#2A1C12"/>
+  <rect width="64" height="64" rx="15" fill="url(#bkGlow)"/>
+  <path d="M15 47V31C15 21.059 22.611 13 32 13C41.389 13 49 21.059 49 31V47" stroke="url(#bkGold)" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M21 37C21 43.2 25.9 47.5 32 47.5C38.1 47.5 43 43.2 43 37" stroke="url(#bkGold)" stroke-width="5.6" stroke-linecap="round"/>
+  <path d="M26 39.2L24.2 44.2M38 39.2L39.8 44.2" stroke="#2A1C12" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M32 22.5C29.7 25 29.7 27.6 32 29.6C34.3 27.6 34.3 25 32 22.5Z" fill="#F6E4B4"/>
+  <path d="M26.5 29.4C26.7 31.8 28.4 33.4 31.2 33.8C30.8 31.1 29 29.6 26.5 29.4Z" fill="url(#bkGold)"/>
+  <path d="M37.5 29.4C37.3 31.8 35.6 33.4 32.8 33.8C33.2 31.1 35 29.6 37.5 29.4Z" fill="url(#bkGold)"/>
 </svg>

@@ -10,19 +10,25 @@
   "categories": ["food", "business", "shopping", "productivity"],
   "icons": [
     {
-      "src": "/brand/bakera-avatar.jpg",
+      "src": "/brand/bakera-avatar.jpg?v=2",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any maskable"
     },
     {
-      "src": "/brand/bakera-logo-cream.jpg",
+      "src": "/brand/bakera-favicon.jpg?v=2",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "/favicon.svg",
+      "src": "/brand/bakera-logo-cream.jpg?v=2",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml"
     }

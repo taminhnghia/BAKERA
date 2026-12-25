@@ -29,7 +29,8 @@ export const BakeraLogo: React.FC<BakeraLogoProps> = ({
         ? 'text-3xl tracking-[0.18em]'
         : 'text-xl tracking-[0.17em]';
 
-  const imgSrc = theme === 'light' ? '/brand/bakera-avatar.jpg' : '/brand/bakera-avatar.jpg';
+  // Light text sits on dark espresso surfaces -> use espresso-gold emblem; dark text sits on cream surfaces -> use cream-gold seal
+  const imgSrc = theme === 'light' ? '/brand/bakera-avatar.jpg?v=2' : '/brand/bakera-logo-cream.jpg?v=2';
 
   const svgFallback = (
     <svg
@@ -60,7 +61,7 @@ export const BakeraLogo: React.FC<BakeraLogoProps> = ({
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
         style={{ width: iconPx, height: iconPx }}
-        className="rounded-lg object-cover shrink-0 gold-avatar-ring bg-[#2A1C12]"
+        className={`rounded-lg object-cover shrink-0 gold-avatar-ring ${theme === 'light' ? 'bg-[#2A1C12]' : 'bg-[#FFFCF4]'}`}
       />
     );
 
