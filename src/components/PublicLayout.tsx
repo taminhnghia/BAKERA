@@ -6,6 +6,7 @@ import { SafeImage } from './SafeImage.tsx';
 import { useApp } from '../context/AppContext.tsx';
 import { formatVnd, LOCALE_OPTIONS } from '../domain/i18n.ts';
 import { authFetch } from '../lib/firebase.ts';
+import { APP_VERSION, BUILD_DATE } from '../config/version.ts';
 
 export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
@@ -241,8 +242,8 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
           <div className="max-w-[1320px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between gap-2">
             <span>
               © 2026 BAKERA — Global Bakery Industry Ecosystem ·{' '}
-              <span className="font-mono text-[#F5EDE1]/80">v{__APP_VERSION__}</span>{' '}
-              <span className="text-[#F5EDE1]/50">({__BUILD_DATE__})</span>
+              <span className="font-mono text-[#F5EDE1]/80">v{APP_VERSION}</span>{' '}
+              <span className="text-[#F5EDE1]/50">({BUILD_DATE})</span>
             </span>
             <span>Asia/Ho_Chi_Minh · VND · 6 Languages (VI / EN / 中文 / 日本語 / 한국어 / ES)</span>
           </div>
