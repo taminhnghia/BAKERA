@@ -6,7 +6,7 @@
   "functions": {
     "api/index.mjs": {
       "maxDuration": 30,
-      "includeFiles": "firebase-applet-config.json"
+      "includeFiles": "{server-dist/**,firebase-applet-config.json}"
     }
   },
   "rewrites": [
@@ -15,7 +15,7 @@
       "destination": "/api/index.mjs"
     },
     {
-      "source": "/((?!api/|assets/|src/assets/|manifest\\.json).*)",
+      "source": "/((?!api/|assets/|brand/|src/assets/|favicon\\.svg|manifest\\.json).*)",
       "destination": "/index.html"
     }
   ]

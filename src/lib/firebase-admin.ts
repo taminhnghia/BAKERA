@@ -1,6 +1,9 @@
 import fs from 'fs';
-import { initializeApp, getApps, getApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
+import path from 'path';
+import { initializeApp, getApps, getApp, type App } from 'firebase-admin/app';
+import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
+
+let cachedAuth: Auth | null = null;
 
 function resolveFirebaseProjectId(): string | undefined {
   const fromEnv =
@@ -11,20 +14,38 @@ function resolveFirebaseProjectId(): string | undefined {
     return fromEnv.trim();
   }
 
-  try {
-    const configUrl = new URL('../../firebase-applet-config.json', import.meta.url);
-    const raw = fs.readFileSync(configUrl, 'utf8');
-    const parsed = JSON.parse(raw) as { projectId?: string };
-    return parsed.projectId;
-  } catch {
-    return undefined;
+  const candidatePaths = [
+    path.resolve(process.cwd(), 'firebase-applet-config.json'),
+    new URL('../../firebase-applet-config.json', import.meta.url),
+    new URL('../firebase-applet-config.json', import.meta.url),
+  ];
+
+  for (const p of candidatePaths) {
+    try {
+      const raw = fs.readFileSync(p, 'utf8');
+      const parsed = JSON.parse(raw) as { projectId?: string };
+      if (parsed.projectId) {
+        return parsed.projectId;
+      }
+    } catch {
+      // Try next candidate
+    }
   }
+  return undefined;
 }
 
-const projectId = resolveFirebaseProjectId();
+function getLazyAdminAuth(): Auth {
+  if (cachedAuth) return cachedAuth;
+  const projectId = resolveFirebaseProjectId();
+  const adminApp: App = getApps().length
+    ? getApp()
+    : initializeApp(projectId ? { projectId } : {});
+  cachedAuth = getAuth(adminApp);
+  return cachedAuth;
+}
 
-const adminApp = getApps().length
-  ? getApp()
-  : initializeApp(projectId ? { projectId } : {});
-
-export const adminAuth = getAuth(adminApp);
+export const adminAuth = {
+  async verifyIdToken(token: string, checkRevoked?: boolean): Promise<DecodedIdToken> {
+    return getLazyAdminAuth().verifyIdToken(token, checkRevoked);
+  },
+};
