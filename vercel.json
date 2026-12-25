@@ -5,7 +5,6 @@
   "outputDirectory": "dist",
   "functions": {
     "api/index.ts": {
-      "runtime": "@vercel/node@5.3.0",
       "maxDuration": 30
     }
   },

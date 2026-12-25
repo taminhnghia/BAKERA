@@ -26,7 +26,7 @@ bun run build
 
 ## 5. Vercel Production Checklist
 1. Connect GitHub repository `taminhnghia/BAKERA` in Vercel.
-2. Confirm Build Command = `npm run build` and Output Directory = `dist`.
+2. Set **Node.js Version** = `22.x` in Project Settings → General (also pinned in `package.json` `engines.node`), Build Command = `npm run build`, and Output Directory = `dist`.
 3. Add all environment variables listed in `.env.example` (`NODE_ENV=production`, `DEMO_MODE=false`, `SQL_SSL=true`, `SQL_POOL_MAX=3`, PostgreSQL credentials, `GEMINI_API_KEY`).
 4. Add the deployed Vercel domain to Firebase Console → Authentication → Authorized Domains.
 5. Verify `/api/health` returns `200`, `/api/orders` unauthenticated returns `401`, `/api/public/recipes` returns `200`, and nested routes (`/tools/bakery-cost-calculator`, `/workspace/dashboard`, `/suppliers`) load without 404.
