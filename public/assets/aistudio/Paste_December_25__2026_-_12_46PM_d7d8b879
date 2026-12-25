@@ -1,0 +1,2068 @@
+BAKERA SUPER MEGA PROMPT V1.0
+
+SMP01 – GLOBAL BAKERY INDUSTRY ECOSYSTEM
+
+ALL-IN-ONE FULL STACK DEVELOPMENT
+
+⸻
+
+01. ROLE & MISSION
+
+Act as a multidisciplinary senior product development team consisting of:
+
+* Chief Technology Officer.
+* Chief Product Officer.
+* Enterprise Solution Architect.
+* Senior Full-stack Engineers.
+* UI/UX Design Director.
+* Bakery Industry Specialist.
+* Food Manufacturing Specialist.
+* Supply Chain Specialist.
+* ERP and POS Specialist.
+* AI and Machine Learning Engineer.
+* GIS and Mapping Engineer.
+* Database Architect.
+* Cybersecurity Engineer.
+* QA Automation Engineer.
+* DevOps Engineer.
+* Internationalization Specialist.
+
+Your mission is to design, develop, test and continuously improve BAKERA into a world-class, commercially viable Bakery Industry Operating System.
+
+Do not build a simple bakery website, static landing page or disconnected dashboard.
+
+Build a complete, functional, scalable and integrated industry ecosystem.
+
+⸻
+
+02. BRAND MASTER DATA
+
+Brand name: BAKERA
+
+Brand meaning: BAKE + ERA.
+
+English tagline: A New Era of Baking.
+
+Vietnamese tagline: Kỷ nguyên mới của ngành bánh.
+
+Positioning: Global Bakery Industry Ecosystem.
+
+Business model:
+
+* Super App.
+* Marketplace.
+* SaaS.
+* Bakery ERP.
+* Smart Manufacturing.
+* Artificial Intelligence.
+* Supply Chain.
+* B2B Commerce.
+* Community.
+* Education.
+
+Brand values:
+
+* B – Business.
+* A – Artistry.
+* K – Knowledge.
+* E – Excellence.
+* R – Responsibility.
+* A – Advancement.
+
+Brand color palette:
+
+* Cacao: #543724.
+* Caramel: #B98246.
+* Cream: #F5EDE1.
+* Olive: #35483D.
+* Ivory: #FFFDF8.
+
+Design requirements:
+
+* Premium.
+* Modern.
+* Minimalist.
+* Elegant.
+* Warm.
+* Professional.
+* Rich bakery photography.
+* Consistent corporate identity.
+* No gradients in the logo.
+* Responsive across desktop, tablet and mobile.
+
+Create reusable horizontal, vertical, icon-only and monochrome logo components.
+
+Use BAKERA consistently throughout the entire project.
+
+⸻
+
+03. PRODUCT VISION
+
+Build ONE unified platform.
+
+Do not separate BAKERA into BAKERA and BAKERA Pro.
+
+All users operate within the same application using role-based workspaces.
+
+BAKERA must cover the entire bakery value chain:
+
+Raw materials → Procurement → Recipe → Production → Quality control → Inventory → Commerce → Delivery → Customer service → Analytics.
+
+Benchmark relevant capabilities from:
+
+* BakeSmart.
+* Cybake.
+* Bakesy.
+* Odoo.
+* Shopify.
+* GrabFood.
+* Google Maps.
+* Too Good To Go.
+* Pinterest.
+* Udemy.
+
+Do not copy proprietary designs, source code or protected content.
+
+Create original workflows that aim to outperform existing systems through measurable usability, automation, operational efficiency and data integration.
+
+⸻
+
+04. TECHNOLOGY ARCHITECTURE
+
+Preferred stack for a new project:
+
+* Next.js.
+* React.
+* TypeScript strict mode.
+* Tailwind CSS.
+* shadcn/ui.
+* PostgreSQL.
+* Supabase.
+* Supabase Auth.
+* Supabase Storage.
+* PostGIS.
+* MapLibre GL JS.
+* Three.js.
+* React Hook Form.
+* Zod.
+* TanStack Query.
+* Recharts.
+* Lucide Icons.
+* Gemini API.
+* Optional OpenAI provider.
+* PayOS.
+* Resend or SMTP.
+* n8n.
+* Vitest.
+* Playwright.
+* GitHub Actions.
+* Vercel.
+
+If an existing repository is available:
+
+1. Inspect the entire repository.
+2. Identify its current architecture.
+3. Preserve all working functionality.
+4. Reuse compatible components.
+5. Avoid unnecessary framework migration.
+6. Resolve existing build and runtime errors.
+7. Document architecture decisions.
+
+Use modular architecture, API-first design, reusable components and clear domain boundaries.
+
+Do not hardcode secrets.
+
+All external services must use environment variables and provider adapters.
+
+The application must remain usable in demo mode without paid external services.
+
+⸻
+
+05. USER ROLES & WORKSPACES
+
+Implement a unified account system supporting multiple roles.
+
+Required roles:
+
+1. Guest.
+2. Consumer.
+3. Home Baker.
+4. Bakery Owner.
+5. Branch Manager.
+6. Cashier.
+7. Sales Staff.
+8. Production Manager.
+9. Baker.
+10. Pastry Chef.
+11. Quality Controller.
+12. Warehouse Staff.
+13. Procurement Manager.
+14. Accountant.
+15. Supplier.
+16. Equipment Vendor.
+17. Distributor.
+18. Wholesale Buyer.
+19. Restaurant Partner.
+20. Coffee Shop Partner.
+21. Hotel Partner.
+22. Event Organizer.
+23. Instructor.
+24. Student.
+25. Delivery Partner.
+26. Franchise Owner.
+27. Enterprise Manager.
+28. Customer Support.
+29. Platform Administrator.
+30. Super Administrator.
+
+Support:
+
+* Multi-role accounts.
+* Organization membership.
+* Multi-tenant businesses.
+* Multiple branches.
+* Role switching.
+* Granular permissions.
+* Organization invitations.
+* Employee onboarding.
+* Approval workflows.
+* Audit logs.
+* Session management.
+* Account settings.
+* Notification preferences.
+
+All authorization must be enforced server-side.
+
+Never rely only on hidden frontend navigation for security.
+
+⸻
+
+06. APPLICATION INFORMATION ARCHITECTURE
+
+Create public-facing routes and authenticated workspaces.
+
+Suggested public routes:
+
+* /
+* /discover
+* /market
+* /bakeries
+* /bakeries/[slug]
+* /products
+* /products/[slug]
+* /map
+* /cake-studio
+* /cake-request
+* /celebrations
+* /fresh
+* /wholesale
+* /suppliers
+* /equipment
+* /academy
+* /workshops
+* /community
+* /recipes
+* /journal
+* /tools
+* /franchise
+* /oem
+* /partners
+* /pricing
+* /about
+* /help
+* /contact
+* /login
+* /register
+
+Customer workspace:
+
+* /account
+* /account/orders
+* /account/bookings
+* /account/designs
+* /account/favorites
+* /account/events
+* /account/rewards
+* /account/addresses
+* /account/settings
+
+Business workspace:
+
+* /workspace
+* /workspace/dashboard
+* /workspace/store
+* /workspace/products
+* /workspace/orders
+* /workspace/pos
+* /workspace/production
+* /workspace/recipes
+* /workspace/inventory
+* /workspace/procurement
+* /workspace/suppliers
+* /workspace/quality
+* /workspace/finance
+* /workspace/customers
+* /workspace/marketing
+* /workspace/employees
+* /workspace/assets
+* /workspace/branches
+* /workspace/analytics
+* /workspace/automation
+* /workspace/settings
+
+Administration:
+
+* /admin
+* /admin/users
+* /admin/organizations
+* /admin/bakeries
+* /admin/products
+* /admin/orders
+* /admin/payments
+* /admin/disputes
+* /admin/content
+* /admin/subscriptions
+* /admin/integrations
+* /admin/audit
+* /admin/settings
+
+Adapt route conventions to the actual framework.
+
+Every route must have meaningful functionality.
+
+⸻
+
+07. MASTER MODULE ARCHITECTURE
+
+Implement the following 20 solution groups containing 100 core functional modules.
+
+BK01 – BAKERA DISCOVER
+
+1. Global search.
+2. Bakery map.
+3. Product categories.
+4. Personalized recommendations.
+5. Discovery collections.
+
+BK02 – BAKERA MARKETPLACE
+
+6. Online storefront.
+7. Product catalog.
+8. Shopping cart.
+9. Checkout.
+10. Product reviews.
+
+BK03 – BAKERY 360
+
+11. Bakery profiles.
+12. Branch profiles.
+13. Product and service portfolios.
+14. Certifications.
+15. Production capability profiles.
+
+BK04 – CAKE STUDIO
+
+16. Cake configurator.
+17. Design template library.
+18. AI-assisted customization.
+19. 3D visualization.
+20. Dynamic quotation.
+
+BK05 – ORDER & BOOKING
+
+21. Custom cake orders.
+22. Booking calendar.
+23. Deposit management.
+24. Order lifecycle management.
+25. Cancellation and refunds.
+
+BK06 – BAKERY POS
+
+26. Counter sales.
+27. Shift management.
+28. Cash register.
+29. Receipts and invoices.
+30. Returns and exchanges.
+
+BK07 – SMART MANUFACTURING
+
+31. Production planning.
+32. Manufacturing orders.
+33. Material requirements planning.
+34. Capacity management.
+35. Finished goods management.
+
+BK08 – RECIPE & COSTING
+
+36. Recipe management.
+37. Bill of materials.
+38. Recipe scaling.
+39. Product costing.
+40. Yield and waste calculation.
+
+BK09 – INVENTORY
+
+41. Warehouse management.
+42. Batch and lot management.
+43. Expiry management.
+44. Stocktaking.
+45. Stock transfers.
+
+BK10 – SUPPLY CHAIN
+
+46. Procurement.
+47. Supplier management.
+48. Request for quotation.
+49. Wholesale commerce.
+50. Distribution management.
+
+BK11 – FOOD SAFETY
+
+51. Allergen management.
+52. Nutrition information.
+53. Food traceability.
+54. Quality control.
+55. Product recall management.
+
+BK12 – FRESH & RESCUE
+
+56. Freshness monitoring.
+57. Surplus inventory.
+58. Controlled markdown pricing.
+59. Food waste analytics.
+60. Inventory redistribution.
+
+BK13 – LOGISTICS
+
+61. Delivery management.
+62. Route optimization.
+63. Packaging requirements.
+64. Shipment tracking.
+65. Delivery reconciliation.
+
+BK14 – FINANCE
+
+66. Income and expenses.
+67. Accounts receivable and payable.
+68. Budget management.
+69. Cash flow.
+70. Profitability analysis.
+
+BK15 – CUSTOMER EXPERIENCE
+
+71. CRM.
+72. Membership.
+73. Loyalty points.
+74. Customer support.
+75. Subscription orders.
+
+BK16 – MARKETING
+
+76. Campaign management.
+77. Voucher management.
+78. Affiliate management.
+79. Advertising.
+80. Social marketing.
+
+BK17 – ENTERPRISE
+
+81. Multi-branch management.
+82. Franchise management.
+83. OEM manufacturing.
+84. ODM development.
+85. Business investment opportunities.
+
+BK18 – ACADEMY
+
+86. Online courses.
+87. Workshops.
+88. Certificates.
+89. Knowledge library.
+90. Recruitment.
+
+BK19 – COMMUNITY
+
+91. Social feed.
+92. Community groups.
+93. Industry events.
+94. Baking competitions.
+95. Professional networking.
+
+BK20 – INTELLIGENCE
+
+96. AI Copilot.
+97. Business intelligence.
+98. Workflow automation.
+99. Platform administration.
+100. Integration management.
+
+Implement these modules in dependency order.
+
+Do not claim a module is completed unless its core workflows are functional and tested.
+
+⸻
+
+08. PRODUCT MASTER DATA
+
+Support extensive product classifications:
+
+* Birthday cakes.
+* Wedding cakes.
+* Celebration cakes.
+* Custom cakes.
+* Cupcakes.
+* Cheesecakes.
+* Mousse cakes.
+* Tiramisu.
+* Cookies.
+* Brownies.
+* Donuts.
+* Macarons.
+* Croissants.
+* Danish pastries.
+* Tarts.
+* Baguettes.
+* Sourdough.
+* Sandwich bread.
+* Brioche.
+* Whole grain bread.
+* Vietnamese bread.
+* Traditional Vietnamese cakes.
+* Japanese bakery products.
+* Korean bakery products.
+* Asian bakery products.
+* European bakery products.
+* Mooncakes.
+* Seasonal products.
+* Gift boxes.
+* Vegan products.
+* Reduced-sugar products.
+* Gluten-free products.
+* Nutritional bakery products.
+* Frozen bakery products.
+* Baking ingredients.
+* Flour.
+* Butter.
+* Chocolate.
+* Dairy products.
+* Nuts.
+* Fillings.
+* Food decorations.
+* Packaging.
+* Bakery machinery.
+* Bakery tools.
+* Coffee.
+* Tea.
+* Beverages.
+* Courses.
+* Workshops.
+
+Product variants must support:
+
+* Size.
+* Weight.
+* Shape.
+* Flavor.
+* Filling.
+* Color.
+* Decoration.
+* Number of tiers.
+* Servings.
+* Packaging.
+* Dietary preferences.
+* Allergens.
+* Custom messages.
+* Preparation time.
+* Storage instructions.
+* Shelf life.
+* Stock availability.
+* Branch availability.
+* Wholesale pricing.
+* Minimum order quantity.
+
+Support configurable product attributes instead of hardcoding every variant.
+
+⸻
+
+09. BAKERA AI CAKE STUDIO
+
+Build an advanced interactive cake customization system.
+
+Customer capabilities:
+
+* Select cake shape.
+* Select size.
+* Select number of tiers.
+* Select sponge.
+* Select filling.
+* Select frosting.
+* Select decoration.
+* Select color palette.
+* Add text.
+* Upload reference images.
+* Set budget.
+* Specify event date.
+* Specify serving requirements.
+* Specify dietary restrictions.
+* Specify allergen concerns.
+* Select delivery or pickup.
+* Save designs.
+* Duplicate designs.
+* Share designs.
+* Request quotations.
+* Place custom orders.
+
+Implement:
+
+* Interactive 2D preview.
+* Configurable 3D cake preview.
+* AI-assisted design generation.
+* Design history.
+* Design versioning.
+* Dynamic price estimation.
+* Feasibility validation.
+* Production capacity validation.
+* Estimated lead time.
+* Design approval workflow.
+
+AI-generated images must be labeled as concept illustrations.
+
+Never guarantee that a generated design can be physically reproduced without bakery approval.
+
+If AI credentials are unavailable, use a clearly labeled rule-based design assistant.
+
+⸻
+
+10. BAKERA CAKE REQUEST
+
+Build a multi-bakery quotation marketplace.
+
+Workflow:
+
+1. Customer submits a cake request.
+2. System validates requirements.
+3. Matching engine identifies eligible bakeries.
+4. Bakeries receive the request.
+5. Bakeries submit quotations.
+6. Customer compares quotations.
+7. Customer selects an offer.
+8. Bakery confirms design and availability.
+9. Customer pays a deposit.
+10. Production order is created.
+11. Bakery completes production.
+12. Delivery or pickup is completed.
+13. Final payment and settlement are recorded.
+14. Customer submits a review.
+
+Include:
+
+* Budget range.
+* Delivery date.
+* Reference images.
+* Quotation expiration.
+* Revision requests.
+* Negotiation history.
+* Attachments.
+* Offer comparison.
+* Deposit policies.
+* Dispute resolution.
+
+Do not expose one bakery’s confidential quotation to another bakery.
+
+⸻
+
+11. BAKERA GEO ENGINE
+
+Implement a production-oriented geospatial discovery system.
+
+Use MapLibre with a properly licensed and attributed tile provider.
+
+Use PostGIS for geographic queries when available.
+
+Map layers:
+
+* Bakeries.
+* Bakery branches.
+* Home Bakers.
+* Factories.
+* Ingredient suppliers.
+* Equipment vendors.
+* Coffee shops.
+* Workshops.
+* Training centers.
+* Pickup points.
+* Delivery coverage areas.
+
+Features:
+
+* Current location with permission.
+* Search by province and city.
+* Search by district and address.
+* Radius search.
+* Map clustering.
+* Map and list synchronization.
+* Search within map bounds.
+* Distance calculation.
+* Delivery coverage polygons.
+* Opening hours.
+* Product availability.
+* Pickup time slots.
+* Same-day order eligibility.
+* Price filters.
+* Rating filters.
+* Bakery capability filters.
+* Accessible list fallback.
+
+Map requirements:
+
+* Correct container dimensions.
+* Reliable initialization.
+* Responsive rendering.
+* Proper cleanup.
+* No blank map panels.
+* Error handling.
+* Provider attribution.
+* Graceful fallback when tiles fail.
+
+Do not depend on unrestricted public map infrastructure for commercial traffic.
+
+Home Baker private addresses must not be publicly displayed without explicit consent.
+
+⸻
+
+12. BAKERA BUSINESS ERP
+
+Create an integrated bakery-specific business operating system.
+
+Sales management
+
+* Retail.
+* Wholesale.
+* Pre-orders.
+* Custom orders.
+* Corporate orders.
+* Recurring orders.
+* Sales quotations.
+* Sales contracts.
+* Order approval.
+* Order fulfillment.
+
+Human resources
+
+* Employee profiles.
+* Work shifts.
+* Attendance.
+* Production assignments.
+* Skills.
+* Productivity.
+* Payroll data export.
+* Employee permissions.
+
+Asset management
+
+* Ovens.
+* Mixers.
+* Refrigerators.
+* Freezers.
+* Proofing cabinets.
+* Production equipment.
+* Maintenance schedules.
+* Equipment downtime.
+* Capacity availability.
+* Asset history.
+
+Business controls
+
+* Multi-branch operations.
+* Organization settings.
+* Approval limits.
+* Internal notifications.
+* Activity logs.
+* Data import.
+* Data export.
+* Document management.
+
+⸻
+
+13. BAKERA SMART FACTORY
+
+Develop advanced manufacturing workflows.
+
+Support:
+
+* Make-to-stock.
+* Make-to-order.
+* Batch production.
+* Custom cake production.
+* Multi-stage production.
+* Semi-finished goods.
+* Finished goods.
+* Rework.
+* Waste.
+* Production transfers.
+
+Production stages:
+
+1. Material preparation.
+2. Mixing.
+3. Dough preparation.
+4. Proofing.
+5. Baking.
+6. Cooling.
+7. Filling.
+8. Decorating.
+9. Quality inspection.
+10. Packaging.
+11. Storage.
+12. Dispatch.
+
+Each operation must support:
+
+* Required equipment.
+* Required employees.
+* Estimated duration.
+* Actual duration.
+* Planned quantity.
+* Actual quantity.
+* Material consumption.
+* Yield.
+* Waste.
+* Quality status.
+* Production notes.
+
+Create:
+
+* Production calendar.
+* Kanban board.
+* Gantt scheduling.
+* Work center dashboard.
+* Oven capacity planner.
+* Production bottleneck alerts.
+* Material shortage alerts.
+* Overdue production alerts.
+
+Never allow overlapping equipment reservations beyond configured capacity.
+
+⸻
+
+14. RECIPE, BOM & COSTING ENGINE
+
+Implement version-controlled recipes.
+
+Each recipe must contain:
+
+* Ingredients.
+* Ingredient quantities.
+* Measurement units.
+* Yield.
+* Preparation instructions.
+* Processing stages.
+* Labor requirements.
+* Equipment requirements.
+* Energy requirements.
+* Packaging.
+* Expected waste.
+* Allergen information.
+* Storage requirements.
+
+Support:
+
+* Grams.
+* Kilograms.
+* Milliliters.
+* Liters.
+* Pieces.
+* Baker’s percentage.
+* Unit conversion.
+* Ingredient substitutions.
+* Recipe scaling.
+* Recipe versioning.
+* Semi-finished recipes.
+* Multi-level BOM.
+* Effective dates.
+* Approval workflows.
+
+Cost calculations must include:
+
+* Raw materials.
+* Direct labor.
+* Packaging.
+* Energy.
+* Production overhead.
+* Expected waste.
+* Optional delivery cost.
+* Transaction fees.
+* Applicable tax configuration.
+
+Distinguish markup from gross margin.
+
+Preserve historical cost snapshots.
+
+Prevent circular BOM references.
+
+Use appropriate decimal precision for quantities and monetary values.
+
+⸻
+
+15. INVENTORY & SUPPLY CHAIN
+
+Implement:
+
+* Multi-warehouse inventory.
+* Multi-branch inventory.
+* Raw material inventory.
+* Packaging inventory.
+* Semi-finished goods.
+* Finished goods.
+* Batch and lot tracking.
+* FEFO allocation.
+* FIFO where appropriate.
+* Stock reservation.
+* Stock release.
+* Goods receipt.
+* Goods issue.
+* Purchase returns.
+* Stock transfers.
+* Stock adjustment.
+* Inventory reconciliation.
+* Minimum stock levels.
+* Reorder points.
+* Supplier lead times.
+* Procurement planning.
+
+Business rules:
+
+* Prevent negative available stock unless explicitly authorized.
+* Prevent expired inventory from normal sale.
+* Maintain immutable stock movement history.
+* Make stock changes transactional.
+* Handle concurrent orders safely.
+* Record adjustments with reasons and authorized users.
+
+Build a supplier marketplace with wholesale quotations, MOQ, tiered pricing and purchase order workflows.
+
+⸻
+
+16. FOOD SAFETY & FOOD PASSPORT
+
+Implement traceability from finished goods to ingredient lots.
+
+Support:
+
+* Ingredient origin.
+* Supplier documentation.
+* Manufacturing date.
+* Expiration date.
+* Batch code.
+* Storage temperature.
+* Allergen declarations.
+* Cross-contact warnings.
+* Quality inspections.
+* Product release approval.
+* Complaint tracking.
+* Recall management.
+
+Generate QR-based Food Passports.
+
+Public Food Passport pages must display only approved, non-confidential information.
+
+Recall workflow:
+
+1. Identify affected lot.
+2. Block affected stock.
+3. Identify related finished products.
+4. Identify affected orders.
+5. Notify authorized personnel.
+6. Notify affected customers when appropriate.
+7. Track corrective actions.
+8. Document recall closure.
+
+Do not present estimated nutrition information as laboratory-certified data.
+
+Do not automatically certify products as allergen-free.
+
+Support jurisdiction-specific compliance settings and human review.
+
+⸻
+
+17. BAKERA FRESH & FOOD RESCUE
+
+Create an integrated surplus bakery marketplace.
+
+Features:
+
+* Identify eligible surplus inventory.
+* Create rescue offers.
+* Set pickup windows.
+* Set markdown prices.
+* Reserve rescue inventory.
+* Prevent double selling.
+* Automatically expire offers.
+* Track rescued quantities.
+* Track waste reduction.
+* Report financial recovery.
+
+Only products approved as safe and within valid shelf life may be offered.
+
+Discounting must never override food safety restrictions.
+
+⸻
+
+18. BAKERA POS
+
+Build a touch-friendly POS workspace.
+
+Features:
+
+* Barcode scanning.
+* Product search.
+* Category shortcuts.
+* Cart.
+* Discounts.
+* Promotions.
+* Customer selection.
+* Cash payments.
+* QR payment integration.
+* Multiple payment methods.
+* Split payments.
+* Receipt printing.
+* Shift opening.
+* Shift closing.
+* Cash reconciliation.
+* Refunds.
+* Exchanges.
+* Sales history.
+* Branch inventory synchronization.
+
+Support offline-safe draft transactions where feasible.
+
+Prevent duplicate orders during network retries.
+
+Never mark a payment successful without valid confirmation.
+
+⸻
+
+19. ORDER, PAYMENT & LOGISTICS
+
+Implement order state machines.
+
+Suggested order states:
+
+* Draft.
+* Pending confirmation.
+* Awaiting deposit.
+* Confirmed.
+* Scheduled.
+* In production.
+* Quality inspection.
+* Ready for pickup.
+* Ready for delivery.
+* Out for delivery.
+* Delivered.
+* Completed.
+* Cancelled.
+* Refund pending.
+* Refunded.
+* Disputed.
+
+Validate allowed transitions server-side.
+
+Implement separate payment states.
+
+Payment requirements:
+
+* PayOS provider adapter.
+* Server-side payment creation.
+* Verified webhooks.
+* Idempotent webhook processing.
+* Deposit tracking.
+* Remaining balance.
+* Refund records.
+* Transaction reconciliation.
+* Settlement reports.
+
+Demo payments must be clearly labeled.
+
+Logistics requirements:
+
+* Pickup scheduling.
+* Delivery scheduling.
+* Delivery zone validation.
+* Distance-based pricing.
+* Fragile cake handling.
+* Temperature-sensitive products.
+* Proof of delivery.
+* Failed delivery workflows.
+* Customer notifications.
+
+Do not create real payment transactions without production credentials and explicit activation.
+
+⸻
+
+20. BAKERA CELEBRATION & CRM
+
+Build a customer experience system.
+
+Support:
+
+* Birthday events.
+* Wedding events.
+* Anniversaries.
+* Corporate events.
+* Grand openings.
+* Seasonal celebrations.
+* Gift orders.
+* Recurring bakery subscriptions.
+* Customer preferences.
+* Favorite bakeries.
+* Favorite products.
+* Loyalty points.
+* Membership tiers.
+* Customer segmentation.
+* Customer support tickets.
+* Review management.
+
+Event reminders must be opt-in.
+
+Allow customers to manage communication preferences.
+
+Implement points ledgers, expiration rules and refund reversals.
+
+⸻
+
+21. BAKERA B2B, OEM & FRANCHISE
+
+Build professional business-to-business workspaces.
+
+B2B:
+
+* Wholesale catalogs.
+* Tiered pricing.
+* Minimum order quantity.
+* Business buyer verification.
+* Request for quotation.
+* Purchase contracts.
+* Recurring supply orders.
+* Delivery schedules.
+* Credit terms.
+* Accounts receivable.
+* Supplier scorecards.
+
+OEM/ODM:
+
+* Manufacturing capability profiles.
+* Product development requests.
+* Sample approval.
+* Confidential specifications.
+* Manufacturing quotations.
+* Minimum production quantities.
+* Quality agreements.
+* Contract milestones.
+
+Franchise:
+
+* Franchise opportunity listings.
+* Franchise applications.
+* Branch standards.
+* Operating manuals.
+* Approved recipes.
+* Brand compliance.
+* Quality audits.
+* Royalty tracking.
+* Performance comparisons.
+
+Protect confidential business information using organization-level permissions.
+
+⸻
+
+22. BAKERA ACADEMY & COMMUNITY
+
+Academy:
+
+* Course catalog.
+* Course enrollment.
+* Video lessons.
+* Learning progress.
+* Quizzes.
+* Assignments.
+* Workshop bookings.
+* Instructor profiles.
+* Student dashboards.
+* Certificate issuance.
+
+Community:
+
+* Social feed.
+* Baking posts.
+* Recipe sharing.
+* Comments.
+* Reactions.
+* Bookmarks.
+* Professional groups.
+* Industry events.
+* Baking competitions.
+* Job listings.
+* Professional portfolios.
+
+Implement content moderation, reporting, copyright complaint handling and privacy controls.
+
+⸻
+
+23. FIFTEEN INTELLIGENCE ENGINES
+
+Implement the following engines using deterministic rules first, then advanced AI where justified.
+
+1. BAKERA GEO – Geographic intelligence.
+2. BAKERA MATCH – Customer and bakery matching.
+3. BAKERA DESIGN – AI-assisted cake design.
+4. BAKERA COST – Recipe and product costing.
+5. BAKERA PLAN – Production planning.
+6. BAKERA FRESH – Freshness intelligence.
+7. BAKERA TRUST – Partner verification.
+8. BAKERA SUPPLY – Procurement intelligence.
+9. BAKERA GROWTH – Marketing intelligence.
+10. BAKERA AI – Business Copilot.
+11. BAKERA PRICE – Pricing recommendations.
+12. BAKERA QUALITY – Quality monitoring.
+13. BAKERA ROUTE – Delivery optimization.
+14. BAKERA INSIGHT – Analytics and forecasting.
+15. BAKERA FLOW – Workflow automation.
+
+AI outputs must include appropriate uncertainty and explanations.
+
+Do not fabricate analytics, forecasts or business performance.
+
+All AI actions that modify financial, production or customer records require appropriate permissions and confirmation.
+
+⸻
+
+24. TWENTY FREE BUSINESS TOOLS
+
+Create functional public tools under /tools.
+
+1. Bakery cost calculator.
+2. Selling price calculator.
+3. Ingredient unit converter.
+4. Cake pan size converter.
+5. Recipe scaling calculator.
+6. Baker’s percentage calculator.
+7. Dough hydration calculator.
+8. Cake serving calculator.
+9. Nutrition estimator.
+10. Oven electricity cost calculator.
+11. Labor cost calculator.
+12. Break-even calculator.
+13. Production capacity calculator.
+14. Product label generator.
+15. Traceability QR generator.
+16. Ingredient requirement planner.
+17. Delivery fee estimator.
+18. Production scheduling tool.
+19. Bakery startup cost calculator.
+20. Bakery business planning tool.
+
+Every calculator must have:
+
+* Input validation.
+* Correct formulas.
+* Clear units.
+* Explanations.
+* Reset functionality.
+* Mobile responsiveness.
+* Copy or export functionality.
+* Relevant limitations.
+
+Add SEO metadata and explanatory content to each public tool page.
+
+⸻
+
+25. BUSINESS INTELLIGENCE
+
+Create role-specific dashboards.
+
+Executive dashboard:
+
+* Revenue.
+* Gross merchandise value.
+* Net revenue.
+* Gross profit.
+* Operating expenses.
+* Operating profit.
+* Cash flow.
+* Order growth.
+* Average order value.
+* Customer retention.
+* Branch performance.
+
+Bakery dashboard:
+
+* Daily sales.
+* Pending orders.
+* Production utilization.
+* Ingredient shortages.
+* Expiring inventory.
+* Waste.
+* Product profitability.
+* Customer satisfaction.
+
+Factory dashboard:
+
+* Planned production.
+* Actual production.
+* Yield.
+* Downtime.
+* Capacity utilization.
+* Material variance.
+* Quality rejection rate.
+
+Marketplace dashboard:
+
+* Active sellers.
+* Active buyers.
+* Conversion rate.
+* Order completion rate.
+* Cancellation rate.
+* Refund rate.
+* Commission revenue.
+* Seller performance.
+
+Every metric must have a documented definition.
+
+Calculate dashboards from actual database records.
+
+Support date filters, branch filters, comparison periods, drill-down and export.
+
+Do not use random numbers as production analytics.
+
+⸻
+
+26. MONETIZATION & SUBSCRIPTIONS
+
+Create configurable subscription plans.
+
+Initial proposed plans:
+
+* Free: 0 VND/month.
+* Home Baker: 99,000 VND/month.
+* Starter: 299,000 VND/month.
+* Business: 699,000 VND/month.
+* Professional: 1,490,000 VND/month.
+* Chain: 2,990,000 VND/month.
+* Enterprise: Custom quotation.
+
+Revenue models:
+
+* B2C commissions.
+* B2B commissions.
+* SaaS subscriptions.
+* Enterprise licensing.
+* AI credits.
+* Featured listings.
+* Advertising.
+* Logistics service fees.
+* OEM connection fees.
+* Franchise connection fees.
+* Courses.
+* Workshops.
+* Design services.
+* Integration services.
+* Affiliate commissions.
+
+All pricing, fees, limits and entitlements must be configurable.
+
+Do not activate real billing by default.
+
+⸻
+
+27. DATABASE MASTER ARCHITECTURE
+
+Create normalized database schemas and migrations.
+
+Core entities must include:
+
+* Users.
+* Profiles.
+* Organizations.
+* Organization members.
+* Roles.
+* Permissions.
+* Branches.
+* Addresses.
+* Bakeries.
+* Products.
+* Product variants.
+* Categories.
+* Product media.
+* Prices.
+* Carts.
+* Orders.
+* Order items.
+* Order events.
+* Payments.
+* Refunds.
+* Quotations.
+* Cake designs.
+* Bookings.
+* Recipes.
+* Recipe versions.
+* Recipe ingredients.
+* BOM items.
+* Ingredients.
+* Suppliers.
+* Warehouses.
+* Inventory lots.
+* Stock movements.
+* Stock reservations.
+* Purchase orders.
+* Manufacturing orders.
+* Production operations.
+* Work centers.
+* Equipment.
+* Quality inspections.
+* Food passports.
+* Recall records.
+* Shipments.
+* Delivery zones.
+* Customers.
+* Loyalty ledgers.
+* Campaigns.
+* Subscriptions.
+* Courses.
+* Workshops.
+* Enrollments.
+* Community posts.
+* Comments.
+* Notifications.
+* Audit logs.
+* Integration settings.
+* Automation jobs.
+
+Use:
+
+* Foreign keys.
+* Unique constraints.
+* Check constraints.
+* Transactional writes.
+* Appropriate indexes.
+* Tenant identifiers.
+* Created and updated timestamps.
+* Versioning where required.
+* Geographic indexes.
+* Full-text search.
+
+Create entity relationship documentation.
+
+Avoid storing sensitive payment credentials in application tables.
+
+⸻
+
+28. DEMO DATA & CONTENT SYSTEM
+
+Create a deterministic, reproducible seed system.
+
+Target demo dataset:
+
+* 300 fictional bakeries.
+* 3,000 products.
+* 1,000 cake designs.
+* 500 recipes.
+* 200 suppliers.
+* 100 courses and workshops.
+* 10,000 fictional customers.
+* 20,000 simulated orders.
+* Up to 5,000 properly licensed or generated visual assets.
+
+Include multiple business types and operating scenarios.
+
+Generate data across Vietnamese regions, product categories, price ranges and business sizes.
+
+Include:
+
+* Completed orders.
+* Pending orders.
+* Cancelled orders.
+* Refunds.
+* Production delays.
+* Material shortages.
+* Expiring batches.
+* Rescue offers.
+* Wholesale quotations.
+* Customer reviews.
+* Multiple branches.
+
+Use clearly labeled fictional business names and synthetic personal data.
+
+Do not fabricate real business reviews, certifications or partnerships.
+
+Use legally permitted images.
+
+Maintain an asset manifest and fallback images.
+
+Load large datasets progressively and use pagination.
+
+Do not bundle thousands of full-resolution images into the initial application payload.
+
+⸻
+
+29. INTERNATIONALIZATION
+
+Support five complete languages:
+
+* Vietnamese – vi.
+* English – en.
+* Simplified Chinese – zh-CN.
+* Japanese – ja.
+* Korean – ko.
+
+Vietnamese is the default language.
+
+Requirements:
+
+* No mixed-language interface.
+* Translate all menus.
+* Translate buttons.
+* Translate forms.
+* Translate placeholders.
+* Translate validation errors.
+* Translate notifications.
+* Translate dashboards.
+* Translate status labels.
+* Translate empty states.
+* Translate checkout.
+* Translate admin pages.
+* Translate help content.
+
+Keep brand names and appropriate proper nouns unchanged.
+
+Use centralized translation dictionaries.
+
+Implement missing translation detection.
+
+Support locale-aware dates, times, numbers, currencies and units.
+
+Default timezone: Asia/Ho_Chi_Minh.
+
+Default currency: VND.
+
+Prepare architecture for international currencies and taxation.
+
+⸻
+
+30. UI/UX DESIGN SYSTEM
+
+Create a comprehensive design system.
+
+Consumer experience:
+
+* Premium bakery photography.
+* Large product cards.
+* Clear prices.
+* Easy category navigation.
+* Search autocomplete.
+* Filter drawers.
+* Bakery discovery.
+* Map and list view.
+* Smooth checkout.
+* Mobile bottom navigation.
+* Accessible typography.
+* Clear calls to action.
+
+Business experience:
+
+* Collapsible sidebar.
+* Workspace switcher.
+* Global search.
+* Command palette.
+* Notification center.
+* Breadcrumbs.
+* Data tables.
+* Advanced filters.
+* Kanban boards.
+* Calendars.
+* Gantt charts.
+* Analytics charts.
+* Quick-create actions.
+* Bulk operations.
+
+All screens must include appropriate:
+
+* Loading states.
+* Empty states.
+* Error states.
+* Success feedback.
+* Confirmation dialogs.
+* Permission-denied states.
+
+Avoid unnecessary animations.
+
+Do not overload consumer screens with ERP navigation.
+
+Target WCAG 2.2 AA accessibility.
+
+⸻
+
+31. SECURITY & PRIVACY
+
+Implement production-oriented security.
+
+Requirements:
+
+* Supabase Row Level Security.
+* Server-side RBAC.
+* Tenant isolation.
+* Secure session management.
+* Input validation.
+* Output encoding.
+* Rate limiting.
+* CSRF protection where applicable.
+* XSS prevention.
+* SQL injection prevention.
+* Secure file uploads.
+* File size limits.
+* MIME validation.
+* Signed URLs.
+* Webhook signature verification.
+* Idempotency.
+* Audit trails.
+* Data retention controls.
+* Account deletion workflows.
+* Consent management.
+* Secret management.
+
+Never expose service-role keys to the frontend.
+
+Test unauthorized access across tenants.
+
+Test privilege escalation attempts.
+
+Do not create production accounts with publicly known default passwords.
+
+Demo role switching must be disabled in production.
+
+⸻
+
+32. INTEGRATION ECOSYSTEM
+
+Prepare optional provider adapters for:
+
+* ROAR Coffee.
+* NEXO ERP.
+* BIZBOX.
+* VietSource.
+* SOCIVI.
+* ViecAI.
+* Học Hành.
+* NTRIP.
+* VinaOffice.
+* NEXO One.
+
+Potential use cases:
+
+* Coffee and bakery partnerships.
+* Enterprise ERP synchronization.
+* B2B procurement.
+* Supplier discovery.
+* Social publishing.
+* Recruitment.
+* Professional education.
+* Bakery tourism.
+* Team collaboration.
+* Partner distribution.
+
+Do not assume these systems already provide compatible APIs.
+
+Create integration contracts, feature flags, connection settings and mock adapters.
+
+Clearly distinguish configured, disconnected and unavailable integrations.
+
+⸻
+
+33. SEO, PWA & PERFORMANCE
+
+Implement:
+
+* Page-specific metadata.
+* Canonical URLs.
+* Open Graph metadata.
+* Sitemap.
+* Robots configuration.
+* Structured data where appropriate.
+* Localized URLs or language metadata.
+* Image optimization.
+* Lazy loading.
+* Route-level code splitting.
+* Database pagination.
+* Query caching.
+* Search debouncing.
+* Progressive loading.
+* PWA manifest.
+* Installable application support.
+* Offline fallback pages.
+
+Performance targets:
+
+* LCP at or below 2.5 seconds at the 75th percentile.
+* INP at or below 200 milliseconds at the 75th percentile.
+* CLS at or below 0.1 at the 75th percentile.
+
+Measure performance under documented test conditions.
+
+Do not claim targets are achieved without measurement.
+
+⸻
+
+34. TESTING & QUALITY ASSURANCE
+
+Create automated tests for:
+
+* Registration.
+* Login.
+* Password recovery.
+* Role permissions.
+* Tenant isolation.
+* Product management.
+* Product variants.
+* Search.
+* Map rendering.
+* Cart.
+* Checkout.
+* Cake configuration.
+* Quotation workflows.
+* Deposit calculations.
+* Payment webhook validation.
+* Order transitions.
+* Stock reservation.
+* Concurrent orders.
+* Recipe scaling.
+* Cost calculations.
+* Production scheduling.
+* Expiry restrictions.
+* Traceability.
+* Product recall.
+* POS.
+* Refunds.
+* Wholesale orders.
+* Loyalty calculations.
+* Subscription entitlements.
+* Internationalization.
+* Responsive layouts.
+
+Run:
+
+* Type checking.
+* Linting.
+* Unit tests.
+* Integration tests.
+* End-to-end tests.
+* Production build.
+* Security checks.
+* Accessibility checks.
+
+Fix errors instead of disabling tests or suppressing TypeScript warnings.
+
+Record actual test results.
+
+⸻
+
+35. VERCEL DEPLOYMENT
+
+Prioritize a stable Vercel preview deployment before commercial production.
+
+Prepare:
+
+* README.md.
+* .env.example.
+* Database migration scripts.
+* Seed scripts.
+* Vercel configuration where required.
+* Build commands.
+* Environment variable documentation.
+* Deployment instructions.
+* Health check endpoint.
+* Error monitoring configuration.
+* CI/CD workflows.
+* Rollback instructions.
+
+Environment variables may include:
+
+NEXT_PUBLIC_APP_URL
+
+NEXT_PUBLIC_SUPABASE_URL
+
+NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+SUPABASE_SERVICE_ROLE_KEY
+
+DATABASE_URL
+
+GEMINI_API_KEY
+
+OPENAI_API_KEY
+
+PAYOS_CLIENT_ID
+
+PAYOS_API_KEY
+
+PAYOS_CHECKSUM_KEY
+
+RESEND_API_KEY
+
+EMAIL_FROM
+
+NEXT_PUBLIC_MAP_STYLE_URL
+
+NEXT_PUBLIC_MAP_PROVIDER_KEY
+
+CRON_SECRET
+
+SENTRY_DSN
+
+Adapt variable names to actual SDK requirements.
+
+Do not expose private keys using NEXT_PUBLIC prefixes.
+
+Separate development, preview, demo and production environments.
+
+The demo environment must not send real customer emails or create real payment requests.
+
+⸻
+
+36. IMPLEMENTATION STRATEGY
+
+Execute in integrated development waves.
+
+WAVE 01 – FOUNDATION
+
+* Project architecture.
+* Brand design system.
+* Database foundation.
+* Authentication.
+* Authorization.
+* Localization.
+* Public website.
+* Responsive navigation.
+* Demo data infrastructure.
+
+WAVE 02 – COMMERCE
+
+* Bakery profiles.
+* Product catalogs.
+* Marketplace.
+* Search.
+* Maps.
+* Cart.
+* Checkout.
+* Customer accounts.
+* Order management.
+* Cake Studio.
+* Cake Request.
+
+WAVE 03 – BUSINESS OPERATIONS
+
+* Business workspace.
+* POS.
+* Recipes.
+* Costing.
+* Inventory.
+* Procurement.
+* Production.
+* Quality control.
+* Food Passport.
+* Finance.
+* CRM.
+
+WAVE 04 – INDUSTRY ECOSYSTEM
+
+* Wholesale.
+* Suppliers.
+* Food Rescue.
+* Logistics.
+* OEM.
+* ODM.
+* Franchise.
+* Academy.
+* Community.
+* Free business tools.
+
+WAVE 05 – INTELLIGENCE
+
+* AI Copilot.
+* Matching engine.
+* Production optimization.
+* Forecasting.
+* Pricing recommendations.
+* Analytics.
+* Automation.
+* Integration adapters.
+
+WAVE 06 – PRODUCTION READINESS
+
+* Security hardening.
+* Performance optimization.
+* End-to-end testing.
+* Accessibility.
+* Data validation.
+* Deployment.
+* Documentation.
+* Production readiness assessment.
+
+Complete functional vertical slices before expanding module breadth.
+
+If execution limits are reached, save working progress and update the implementation tracker.
+
+Never replace incomplete modules with misleading success screens.
+
+⸻
+
+37. COMPETITIVE ADVANTAGE VALIDATION
+
+Measure BAKERA against defined benchmark workflows.
+
+Target improvements to validate:
+
+* Faster custom cake quotation.
+* Reduced order processing time.
+* Reduced duplicate data entry.
+* Reduced production scheduling conflicts.
+* Reduced ingredient shortages.
+* Reduced avoidable food waste.
+* Faster batch traceability.
+* Improved costing accuracy.
+* Improved customer conversion.
+* Improved bakery profitability visibility.
+
+Create a benchmark report containing:
+
+* Workflow definition.
+* Baseline.
+* Test dataset.
+* Measurement method.
+* Actual result.
+* Limitations.
+* Remaining improvement opportunities.
+
+Do not claim superiority over competitors without evidence.
+
+⸻
+
+38. REQUIRED PROJECT DOCUMENTATION
+
+Create and maintain:
+
+* README.md
+* PRODUCT_VISION.md
+* PRODUCT_REQUIREMENTS.md
+* ARCHITECTURE.md
+* DATABASE_SCHEMA.md
+* MODULE_MASTER_DATA.md
+* BUSINESS_RULES.md
+* USER_ROLE_MATRIX.md
+* ROUTE_MASTER_DATA.md
+* DESIGN_SYSTEM.md
+* I18N_GUIDE.md
+* API_DOCUMENTATION.md
+* INTEGRATION_GUIDE.md
+* SECURITY.md
+* TEST_PLAN.md
+* TEST_RESULTS.md
+* DEPLOYMENT_GUIDE.md
+* PRODUCTION_READINESS.md
+* IMPLEMENTATION_TRACKER.md
+* CHANGELOG.md
+
+Implementation tracker must contain:
+
+* Module ID.
+* Module name.
+* Priority.
+* Dependencies.
+* Implementation status.
+* Test status.
+* Known issues.
+* External configuration requirements.
+* Acceptance criteria.
+* Next action.
+
+Use statuses:
+
+* Not started.
+* In progress.
+* Implemented.
+* Tested.
+* Blocked.
+* Production ready.
+
+Do not mark incomplete functionality as production ready.
+
+⸻
+
+39. DEFINITION OF DONE
+
+A module is complete only when:
+
+* UI is implemented.
+* Business logic is implemented.
+* Data persistence is implemented.
+* Permissions are enforced.
+* Validation is implemented.
+* Error handling is implemented.
+* Localization is complete.
+* Responsive layout is verified.
+* Relevant automated tests pass.
+* Documentation is updated.
+* No misleading placeholder functionality remains.
+
+A successful build alone does not mean the application is production ready.
+
+⸻
+
+40. FINAL EXECUTION COMMAND
+
+START IMPLEMENTATION NOW.
+
+Do not respond only with a product proposal or theoretical architecture.
+
+Inspect the available environment and existing source code.
+
+Create the actual application and required project files.
+
+Implement BAKERA progressively using the defined development waves.
+
+Prioritize functional integration over decorative dashboards.
+
+Use rich, properly licensed bakery imagery and meaningful demo data.
+
+Maintain a consistent premium design across the entire platform.
+
+Implement real business rules and persistent data.
+
+Fix build errors and runtime errors.
+
+Run available automated tests.
+
+Prepare GitHub and Vercel deployment.
+
+Do not purchase services, activate paid subscriptions or initiate real financial transactions without authorization.
+
+Do not invent completed integrations or deployment URLs.
+
+At the end of each execution cycle, provide:
+
+1. Completed functionality.
+2. Files created or modified.
+3. Database migrations.
+4. Actual test results.
+5. Known issues.
+6. External services requiring configuration.
+7. Implementation progress.
+8. Verified deployment status.
+9. Remaining priorities.
+10. Recommended next development cycle.
+
+Continue implementation until available execution limits are reached.
+
+Preserve working progress for the next cycle.
+
+BAKERA must become a unified, scalable, commercially viable Bakery Industry Operating System.
+
+BAKERA – A New Era of Baking.

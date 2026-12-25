@@ -1,0 +1,6 @@
+{
+  "name": "BAKERA",
+  "description": "BAKERA — Global Bakery Industry Ecosystem. A New Era of Baking / Kỷ nguyên mới của ngành bánh.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "BAKERA — Global Bakery Industry Ecosystem",
+  "short_name": "BAKERA",
+  "description": "A New Era of Baking — Kỷ nguyên mới của ngành bánh.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFDF8",
+  "theme_color": "#543724",
+  "orientation": "any",
+  "categories": ["food", "business", "shopping", "productivity"]
+}
