@@ -415,34 +415,88 @@ export const ProductDetailPage: React.FC = () => {
             </Link>
           )}
 
-          {/* Product Specifications */}
-          <dl className="grid grid-cols-2 gap-4 pt-5 border-t border-[#543724]/12 text-xs">
-            <div>
-              <dt className="text-[#543724]/60">Khối lượng / Khẩu phần</dt>
-              <dd className="font-medium text-[#2A1C12] mt-0.5 font-mono">
-                {product.weightGrams}g · {product.servings} phần
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[#543724]/60">Hạn sử dụng & Bảo quản</dt>
-              <dd className="font-medium text-[#2A1C12] mt-0.5">
-                {product.shelfLifeHours} giờ · {product.storageInstructions}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[#543724]/60">Cảnh báo dị ứng</dt>
-              <dd className="font-medium text-[#8B261D] mt-0.5">
-                {(product.allergens || []).join(', ') || 'Không có thông tin'}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[#543724]/60">Mua lẻ / Giá sỉ B2B</dt>
-              <dd className="font-medium text-[#35483D] mt-0.5 font-mono">
-                Lẻ từ 1 · Sỉ {formatVnd(product.wholesalePriceVnd, locale)}
-              </dd>
-            </div>
-          </dl>
+          {/* Compact Accordion Specifications (reduces mobile scroll length) */}
+          <div className="divide-y divide-[#543724]/10 border-y border-[#543724]/10 text-xs">
+            <details open className="group py-3">
+              <summary className="flex items-center justify-between font-semibold text-[#2A1C12] cursor-pointer list-none">
+                <span>Khối lượng, khẩu phần & bảo quản</span>
+                <span className="text-[#B88635] text-sm group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <div className="pt-2.5 grid grid-cols-2 gap-3 text-[#543724]/80">
+                <div>
+                  <span className="text-[#543724]/55 block">Quy cách</span>
+                  <span className="font-mono font-medium text-[#2A1C12]">{product.weightGrams}g · {product.servings} phần</span>
+                </div>
+                <div>
+                  <span className="text-[#543724]/55 block">Thời hạn</span>
+                  <span className="font-medium text-[#2A1C12]">{product.shelfLifeHours} giờ</span>
+                </div>
+                <div className="col-span-2">
+                  <span className="text-[#543724]/55 block">Hướng dẫn bảo quản</span>
+                  <span className="font-medium text-[#2A1C12]">{product.storageInstructions}</span>
+                </div>
+              </div>
+            </details>
+
+            <details className="group py-3">
+              <summary className="flex items-center justify-between font-semibold text-[#2A1C12] cursor-pointer list-none">
+                <span>Cảnh báo dị ứng & an toàn thực phẩm</span>
+                <span className="text-[#B88635] text-sm group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <div className="pt-2.5 space-y-1.5">
+                <p className="font-medium text-[#8B261D]">
+                  {(product.allergens || []).join(', ') || 'Không có thông tin dị ứng đặc biệt'}
+                </p>
+                <p className="text-[11px] text-[#543724]/65">
+                  Vui lòng ghi chú thêm khi đặt nếu có dị ứng nghiêm trọng với hạt, sữa, trứng hoặc gluten.
+                </p>
+              </div>
+            </details>
+
+            <details className="group py-3">
+              <summary className="flex items-center justify-between font-semibold text-[#2A1C12] cursor-pointer list-none">
+                <span>Giao hàng & tùy chọn giá sỉ</span>
+                <span className="text-[#B88635] text-sm group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <div className="pt-2.5 text-[#543724]/80 flex flex-wrap items-center justify-between gap-2">
+                <span>Mua lẻ từ 1 · Giá sỉ B2B tham khảo:</span>
+                <span className="font-mono font-semibold text-[#35483D]">
+                  {formatVnd(product.wholesalePriceVnd, locale)}
+                </span>
+              </div>
+            </details>
+          </div>
         </div>
+      </div>
+
+      {/* Mobile Sticky Bottom Buy Bar (sits cleanly above Mobile Bottom Nav) */}
+      <div className="lg:hidden fixed bottom-14 inset-x-0 z-20 bg-[#FFFDF8]/96 backdrop-blur-md border-t border-[#543724]/12 px-3.5 py-2.5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[10px] text-[#543724]/60 truncate">{activeVariant.label}</p>
+          <p className="font-mono text-sm font-bold text-[#2A1C12] tabular-nums">
+            {formatVnd(unitPrice * qty, locale)}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() =>
+            addToCart(
+              {
+                productId: product.id,
+                organizationId: product.organizationId,
+                name: locale === 'en' ? product.nameEn : product.name,
+                bakeryName: organization?.name || 'BAKERA Partner',
+                variantSummary: activeVariant.label,
+                unitPriceVnd: unitPrice,
+                imageUrl: product.imageUrl,
+              },
+              qty,
+            )
+          }
+          className="px-5 py-2.5 rounded-full bg-[#543724] text-[#FFFDF8] text-xs font-semibold hover:bg-[#3E281A] active:scale-95 transition-all whitespace-nowrap cursor-pointer"
+        >
+          Thêm vào giỏ
+        </button>
       </div>
 
       {/* SMART CROSS-SELL: Contextual "Gợi ý kết hợp" Multi-Select */}

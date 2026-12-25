@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -13,6 +13,10 @@ import {
   MapPin,
   User,
   Tag,
+  Menu,
+  ChevronDown,
+  Search,
+  ChevronRight,
 } from 'lucide-react';
 import { BakeraLogo } from './BakeraLogo.tsx';
 import { SafeImage } from './SafeImage.tsx';
@@ -21,6 +25,12 @@ import { formatVnd, LOCALE_OPTIONS } from '../domain/i18n.ts';
 import { authFetch } from '../lib/firebase.ts';
 import { APP_VERSION, BUILD_DATE } from '../config/version.ts';
 import { trackEvent } from '../lib/analytics.ts';
+import {
+  loadMegaMenuGroups,
+  localizeMenuLabel,
+  type MegaMenuGroup,
+} from '../domain/navigationConfig.ts';
+import { VIETNAM_PROVINCES_34 } from '../domain/taxonomy.ts';
 
 interface VendorGroup {
   organizationId: number;
@@ -42,7 +52,10 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
     updateCartQty,
     clearCart,
     favorites,
+    deliveryCity,
+    setDeliveryCity,
     deliveryAddress: savedAddress,
+    recordSearchQuery,
     firebaseUser,
     signIn,
     signOut,
@@ -52,7 +65,16 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
   const location = useLocation();
   const navigate = useNavigate();
 
-  // SECURITY / PRIVACY: Never hardcode fake sample customer PII defaults
+  // Dynamic Mega Menu & Smart Header states
+  const [menuGroups, setMenuGroups] = useState<MegaMenuGroup[]>(() => loadMegaMenuGroups());
+  const [activeMegaId, setActiveMegaId] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [quickSearchOpen, setQuickSearchOpen] = useState(false);
+  const [quickSearchText, setQuickSearchText] = useState('');
+  const [scrolled, setScrolled] = useState(false);
+  const megaCloseTimer = useRef<number | null>(null);
+
+  // Checkout state (never hardcode fake customer PII)
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
@@ -68,6 +90,35 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
   } | null>(null);
 
   useEffect(() => {
+    const syncMenu = () => setMenuGroups(loadMegaMenuGroups());
+    window.addEventListener('bakera-menu-updated', syncMenu);
+    window.addEventListener('storage', syncMenu);
+    return () => {
+      window.removeEventListener('bakera-menu-updated', syncMenu);
+      window.removeEventListener('storage', syncMenu);
+    };
+  }, []);
+
+  useEffect(() => {
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 44);
+        ticking = false;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setActiveMegaId(null);
+    setMobileMenuOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
     if (profile?.fullName && !customerName) setCustomerName(profile.fullName);
   }, [profile?.fullName, customerName]);
 
@@ -75,7 +126,37 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
     if (savedAddress && !deliveryAddress) setDeliveryAddress(savedAddress);
   }, [savedAddress, deliveryAddress]);
 
-  // Multi-Vendor Grouping (fixes single-vendor checkout bug)
+  const enabledGroups = useMemo(
+    () => menuGroups.filter((g) => g.enabled).sort((a, b) => a.order - b.order),
+    [menuGroups],
+  );
+  const primaryBarGroups = enabledGroups.slice(0, 5);
+  const activeMegaGroup = enabledGroups.find((g) => g.id === activeMegaId) || null;
+
+  const openMega = (id: string) => {
+    if (megaCloseTimer.current) window.clearTimeout(megaCloseTimer.current);
+    setActiveMegaId(id);
+  };
+
+  const scheduleCloseMega = () => {
+    if (megaCloseTimer.current) window.clearTimeout(megaCloseTimer.current);
+    megaCloseTimer.current = window.setTimeout(() => setActiveMegaId(null), 160);
+  };
+
+  const handleQuickSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = quickSearchText.trim();
+    setQuickSearchOpen(false);
+    if (!q) {
+      navigate('/market');
+      return;
+    }
+    recordSearchQuery(q);
+    navigate(`/market?search=${encodeURIComponent(q)}`);
+    setQuickSearchText('');
+  };
+
+  // Multi-Vendor Grouping
   const vendorGroups: VendorGroup[] = useMemo(() => {
     const map = new Map<number, VendorGroup>();
     for (const item of cart) {
@@ -182,15 +263,6 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Strict 3-zone top bar: single wordmark, 5 concise single-line links, 1 primary action
-  const navLinks = [
-    { to: '/market', label: t.navMarket },
-    { to: '/promotions', label: 'Ưu đãi' },
-    { to: '/moments', label: 'Dịp lễ' },
-    { to: '/office', label: 'Văn phòng' },
-    { to: '/map', label: t.navMap },
-  ];
-
   const handleAnchorScrollTop = (e: React.MouseEvent<HTMLElement>) => {
     const anchor = (e.target as HTMLElement).closest('a');
     if (anchor) {
@@ -199,51 +271,100 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFDF8] text-[#2A1C12] pb-14 lg:pb-0">
-      {/* Clean 3-Zone Top Navigation Bar */}
+    <div className="min-h-screen flex flex-col bg-[#FFFDF8] text-[#2A1C12] pb-16 lg:pb-0">
+      {/* Compact Smart Header (auto-shrinks on scroll, flat luxury V2) */}
       <header
         onClick={handleAnchorScrollTop}
-        className="sticky top-0 z-40 bg-[#FFFCF4]/95 backdrop-blur-md border-b border-[#D4A657]/30 shadow-[0_2px_16px_-10px_rgba(169,121,45,0.25)]"
+        onMouseLeave={scheduleCloseMega}
+        className={`sticky top-0 z-40 bg-[#FFFDF8]/96 backdrop-blur-md border-b border-[#543724]/10 transition-all duration-200 ${
+          scrolled ? 'shadow-[0_4px_16px_-10px_rgba(42,28,18,0.18)]' : ''
+        }`}
       >
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
-          <Link to="/" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98246] rounded shrink-0">
-            <BakeraLogo variant="horizontal" size="md" />
-          </Link>
+        <div
+          className={`max-w-[1320px] mx-auto px-3.5 sm:px-6 flex items-center justify-between gap-3 sm:gap-5 transition-all duration-200 ${
+            scrolled ? 'h-13' : 'h-14 sm:h-16'
+          }`}
+        >
+          {/* Left: Mobile Menu Trigger + Brand Mark */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Mở danh mục"
+              className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center text-[#543724] hover:bg-[#F5EDE1] cursor-pointer"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <Link
+              to="/"
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88635] rounded shrink-0"
+            >
+              <BakeraLogo variant="horizontal" size={scrolled ? 'sm' : 'md'} />
+            </Link>
+          </div>
 
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#543724]/80" aria-label="Main navigation">
-            {navLinks.map((link) => {
+          {/* Center: Dynamic Desktop Mega Menu Links */}
+          <nav
+            className="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#543724]/85"
+            aria-label="Điều hướng chính"
+          >
+            {primaryBarGroups.map((group) => {
               const active =
-                location.pathname === link.to ||
-                (link.to !== '/' && location.pathname.startsWith(link.to));
+                location.pathname === group.to ||
+                (group.to !== '/' && location.pathname.startsWith(group.to));
+              const megaOpen = activeMegaId === group.id;
               return (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  className={`whitespace-nowrap shrink-0 py-1 transition-colors border-b-2 ${
-                    active
-                      ? 'text-[#543724] border-[#B98246] font-semibold'
-                      : 'border-transparent hover:text-[#543724] hover:border-[#543724]/30'
-                  }`}
+                <div
+                  key={group.id}
+                  onMouseEnter={() => openMega(group.id)}
+                  className="relative py-2"
                 >
-                  {link.label}
-                </Link>
+                  <Link
+                    to={group.to}
+                    className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
+                      active || megaOpen
+                        ? 'text-[#2A1C12] border-[#B88635] font-semibold'
+                        : 'border-transparent hover:text-[#2A1C12]'
+                    }`}
+                  >
+                    <span>{localizeMenuLabel(group, locale)}</span>
+                    {group.children.length > 0 && (
+                      <ChevronDown className={`w-3.5 h-3.5 opacity-60 transition-transform duration-150 ${megaOpen ? 'rotate-180' : ''}`} />
+                    )}
+                  </Link>
+                </div>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Right: Compact Utility Actions (Search, Favorites, Cart, Account) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setQuickSearchOpen(true)}
+              aria-label="Tìm bánh nhanh"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-[#543724] hover:bg-[#F5EDE1] transition-colors cursor-pointer"
+            >
+              <Search className="w-4 h-4" />
+            </button>
             <Link
               to="/favorites"
-              className="hidden sm:inline-flex items-center justify-center p-2 rounded-lg text-[#543724] hover:bg-[#F5EDE1] transition-colors relative"
               aria-label="Yêu thích"
-              title={`Yêu thích (${favorites.length})`}
+              className="hidden sm:inline-flex w-9 h-9 rounded-full items-center justify-center text-[#543724] hover:bg-[#F5EDE1] transition-colors relative"
             >
               <Heart className="w-4 h-4" />
               {favorites.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B88635] text-white text-[10px] font-mono flex items-center justify-center">
+                <span className="absolute top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#B88635] text-[#FFFDF8] text-[9px] font-mono font-bold flex items-center justify-center">
                   {favorites.length}
                 </span>
               )}
+            </Link>
+            <Link
+              to="/account"
+              aria-label="Tài khoản"
+              className="hidden md:inline-flex w-9 h-9 rounded-full items-center justify-center text-[#543724] hover:bg-[#F5EDE1] transition-colors"
+            >
+              <User className="w-4 h-4" />
             </Link>
             <button
               type="button"
@@ -251,38 +372,278 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 setOrderConfirmation(null);
                 setCartOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg gold-cta text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 rounded-full bg-[#543724] text-[#FFFDF8] text-xs font-semibold hover:bg-[#3E281A] active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <ShoppingBag className="w-4 h-4 text-[#EBD29B]" />
-              <span className="tabular-nums">
-                {t.cartTitle.split(' ')[0]} ({totalItems})
-              </span>
+              <ShoppingBag className="w-3.5 h-3.5 text-[#EBD29B]" />
+              <span className="tabular-nums">{totalItems}</span>
+              <span className="hidden sm:inline">Giỏ</span>
             </button>
           </div>
         </div>
+
+        {/* Desktop Dynamic Mega Menu Panel */}
+        {activeMegaGroup && (
+          <div
+            onMouseEnter={() => openMega(activeMegaGroup.id)}
+            onMouseLeave={scheduleCloseMega}
+            className="hidden lg:block absolute left-0 right-0 top-full bg-[#FFFDF8] border-b border-[#543724]/12 shadow-[0_18px_40px_-24px_rgba(42,28,18,0.28)] bakera-fade-up"
+          >
+            <div className="max-w-[1320px] mx-auto px-6 py-6 grid grid-cols-12 gap-6 items-start">
+              <div className="col-span-8">
+                <div className="flex items-center justify-between mb-3.5">
+                  <p className="text-xs font-semibold text-[#B88635]">
+                    {localizeMenuLabel(activeMegaGroup, locale)}
+                  </p>
+                  <Link
+                    to={activeMegaGroup.to}
+                    className="text-xs font-medium text-[#543724] hover:text-[#B88635] inline-flex items-center gap-1"
+                  >
+                    Xem tất cả <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+                <div className="grid grid-cols-2 xl:grid-cols-3 gap-2">
+                  {activeMegaGroup.children
+                    .filter((c) => c.enabled)
+                    .sort((a, b) => a.order - b.order)
+                    .map((child) => (
+                      <Link
+                        key={child.id}
+                        to={child.to}
+                        className="p-3 rounded-xl hover:bg-[#F5EDE1]/70 transition-colors flex items-center justify-between gap-2 group"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-[#2A1C12] group-hover:text-[#543724] truncate">
+                            {localizeMenuLabel(child, locale)}
+                          </p>
+                          {child.subtitleVi && (
+                            <p className="text-[11px] text-[#543724]/60 truncate">{child.subtitleVi}</p>
+                          )}
+                        </div>
+                        {child.badge && (
+                          <span className="text-[10px] font-semibold text-[#8F651D] shrink-0">
+                            {child.badge}
+                          </span>
+                        )}
+                      </Link>
+                    ))}
+                </div>
+              </div>
+
+              <div className="col-span-4 space-y-3">
+                {activeMegaGroup.featuredImage && activeMegaGroup.featuredTo ? (
+                  <Link
+                    to={activeMegaGroup.featuredTo}
+                    className="block rounded-2xl overflow-hidden bg-[#F5EDE1] border border-[#543724]/10 group"
+                  >
+                    <div className="aspect-[16/9] overflow-hidden">
+                      <SafeImage
+                        src={activeMegaGroup.featuredImage}
+                        alt={activeMegaGroup.featuredTitleVi || activeMegaGroup.labelVi}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                    <div className="p-3.5">
+                      <p className="text-sm font-semibold text-[#2A1C12]">{activeMegaGroup.featuredTitleVi}</p>
+                      <p className="text-xs text-[#543724]/70 mt-0.5">{activeMegaGroup.featuredSubtitleVi}</p>
+                    </div>
+                  </Link>
+                ) : (
+                  <div className="rounded-2xl bg-[#FAF5EC] p-4 space-y-2 border border-[#543724]/10">
+                    <p className="text-xs font-semibold text-[#543724]">Nhóm khác trong hệ sinh thái</p>
+                    {enabledGroups.slice(5).map((extra) => (
+                      <Link
+                        key={extra.id}
+                        to={extra.to}
+                        className="flex items-center justify-between text-xs py-1 text-[#543724]/80 hover:text-[#2A1C12]"
+                      >
+                        <span>{localizeMenuLabel(extra, locale)}</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </header>
+
+      {/* Instant Quick Search Modal / Sheet */}
+      {quickSearchOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/45 flex items-start justify-center pt-16 px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tìm kiếm nhanh"
+          onClick={() => setQuickSearchOpen(false)}
+        >
+          <div
+            className="w-full max-w-xl rounded-2xl bg-[#FFFDF8] p-4 shadow-xl space-y-3 bakera-fade-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <form onSubmit={handleQuickSearchSubmit} className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-[#543724]/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  autoFocus
+                  type="search"
+                  value={quickSearchText}
+                  onChange={(e) => setQuickSearchText(e.target.value)}
+                  placeholder="Tìm bánh sinh nhật, croissant, ít đường, combo tiệc..."
+                  className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#543724]/20 bg-white text-sm text-[#2A1C12] focus:outline-none focus:border-[#B88635]"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-4 py-2.5 rounded-full bg-[#543724] text-[#FFFDF8] text-xs font-semibold cursor-pointer"
+              >
+                Tìm
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickSearchOpen(false)}
+                aria-label="Đóng tìm kiếm"
+                className="w-9 h-9 rounded-full hover:bg-[#F5EDE1] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </form>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {['Bánh sinh nhật', 'Croissant bơ Pháp', 'Sourdough', 'Tea break văn phòng', 'Nến & phụ kiện'].map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => {
+                    recordSearchQuery(tag);
+                    setQuickSearchOpen(false);
+                    navigate(`/market?search=${encodeURIComponent(tag)}`);
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-[#F5EDE1] text-xs font-medium text-[#543724] hover:bg-[#D4A657]/35 cursor-pointer"
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Dynamic Grouped Drawer / Bottom Sheet */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden bg-black/45 flex items-end sm:items-stretch sm:justify-start"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Danh mục điều hướng"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div
+            className="w-full sm:max-w-sm max-h-[86vh] sm:max-h-full bg-[#FFFDF8] rounded-t-3xl sm:rounded-none flex flex-col overflow-hidden bakera-sheet-in pb-safe"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-10 h-1 rounded-full bg-[#543724]/20 mx-auto mt-2.5 sm:hidden" />
+            <div className="px-5 py-3.5 border-b border-[#543724]/10 flex items-center justify-between">
+              <BakeraLogo variant="horizontal" size="sm" />
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Đóng danh mục"
+                className="w-9 h-9 rounded-full hover:bg-[#F5EDE1] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-5 h-5 text-[#543724]" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+              {/* Delivery Province selector */}
+              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#FAF5EC] border border-[#543724]/10">
+                <MapPin className="w-4 h-4 text-[#B88635] shrink-0" />
+                <span className="text-xs text-[#543724]/70 shrink-0">Giao tại:</span>
+                <select
+                  value={deliveryCity}
+                  onChange={(e) => setDeliveryCity(e.target.value)}
+                  className="flex-1 text-xs font-semibold text-[#2A1C12] bg-transparent focus:outline-none"
+                >
+                  {VIETNAM_PROVINCES_34.map((p) => (
+                    <option key={p.code} value={p.nameVi}>{p.nameVi}</option>
+                  ))}
+                </select>
+              </div>
+
+              {enabledGroups.map((group) => (
+                <div key={group.id} className="space-y-2">
+                  <Link
+                    to={group.to}
+                    className="flex items-center justify-between text-sm font-semibold text-[#2A1C12]"
+                  >
+                    <span>{localizeMenuLabel(group, locale)}</span>
+                    <ChevronRight className="w-4 h-4 text-[#B88635]" />
+                  </Link>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {group.children
+                      .filter((c) => c.enabled)
+                      .slice(0, 6)
+                      .map((child) => (
+                        <Link
+                          key={child.id}
+                          to={child.to}
+                          className="px-3 py-2 rounded-xl bg-[#FAF5EC] text-xs text-[#543724] hover:bg-[#F5EDE1] truncate"
+                        >
+                          {localizeMenuLabel(child, locale)}
+                        </Link>
+                      ))}
+                  </div>
+                </div>
+              ))}
+
+              {/* Language selector */}
+              <div className="pt-3 border-t border-[#543724]/10 space-y-2">
+                <p className="text-xs font-semibold text-[#543724]/70 inline-flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5" /> Ngôn ngữ hiển thị
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {LOCALE_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.code}
+                      type="button"
+                      onClick={() => setLocale(opt.code)}
+                      className={`px-3 py-1.5 rounded-full text-xs cursor-pointer ${
+                        locale === opt.code
+                          ? 'bg-[#543724] text-[#FFFDF8] font-semibold'
+                          : 'bg-[#F5EDE1] text-[#543724]'
+                      }`}
+                    >
+                      {opt.nativeName}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <main className="flex-1">{children}</main>
 
       {/* Consumer-First Ecosystem Footer */}
-      <footer onClick={handleAnchorScrollTop} className="bg-[#23160E] text-[#F7EFE0] mt-20 border-t border-[#D4A657]/35">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+      <footer onClick={handleAnchorScrollTop} className="bg-[#23160E] text-[#F5EDE1] mt-16 border-t border-[#D4A657]/25">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           <div className="lg:col-span-2 space-y-4">
             <BakeraLogo variant="horizontal" theme="light" size="md" />
             <p className="text-sm text-[#F5EDE1]/80 max-w-sm leading-relaxed">
               {t.tagline} — Sàn thương mại điện tử chuyên ngành bánh đa thương hiệu, kết nối người tiêu dùng, tiệm bánh thủ công và nghệ nhân Việt Nam.
             </p>
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              <Globe className="w-4 h-4 text-[#B98246]" />
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <Globe className="w-4 h-4 text-[#D4A657] mr-1" />
               {LOCALE_OPTIONS.map((opt) => (
                 <button
                   key={opt.code}
                   type="button"
                   onClick={() => setLocale(opt.code)}
-                  className={`px-2.5 py-1 text-xs rounded transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 py-1 text-xs rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                     locale === opt.code
-                      ? 'bg-[#B98246] text-[#FFFDF8] font-semibold'
-                      : 'text-[#F5EDE1]/75 hover:text-[#FFFDF8] bg-white/5'
+                      ? 'bg-[#B88635] text-[#FFFDF8] font-semibold'
+                      : 'text-[#F5EDE1]/75 hover:text-[#FFFDF8] bg-white/8'
                   }`}
                 >
                   {opt.nativeName}
@@ -292,8 +653,8 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
             <div className="pt-2 flex items-center gap-4 text-xs text-[#F5EDE1]/80">
               {firebaseUser ? (
                 <>
-                  <span>{firebaseUser.email}</span>
-                  <button type="button" onClick={signOut} className="underline hover:text-[#B98246] cursor-pointer">
+                  <span className="truncate">{firebaseUser.email}</span>
+                  <button type="button" onClick={signOut} className="underline hover:text-[#D4A657] cursor-pointer shrink-0">
                     {t.navSignOut}
                   </button>
                 </>
@@ -301,7 +662,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 <button
                   type="button"
                   onClick={signIn}
-                  className="px-3.5 py-1.5 rounded border border-[#B98246] text-[#F5EDE1] hover:bg-[#B98246] transition-colors cursor-pointer"
+                  className="px-4 py-1.5 rounded-full border border-[#D4A657]/60 text-[#F5EDE1] hover:bg-[#B88635] transition-colors cursor-pointer"
                 >
                   {t.navSignIn} (Google)
                 </button>
@@ -358,48 +719,75 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
         <div className="border-t border-white/10 py-5 text-xs text-[#F5EDE1]/60">
           <div className="max-w-[1320px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between gap-2">
             <span>
-              © 2026 BAKERA — Consumer-First Bakery Marketplace ·{' '}
+              © 2026 BAKERA ·{' '}
               <span className="font-mono text-[#F5EDE1]/80">v{APP_VERSION}</span>{' '}
               <span className="text-[#F5EDE1]/50">({BUILD_DATE})</span>
             </span>
-            <span>Asia/Ho_Chi_Minh · VND · 6 Languages (VI / EN / 中文 / 日本語 / 한국어 / ES)</span>
+            <span>Việt Nam · VND · 6 ngôn ngữ</span>
           </div>
         </div>
       </footer>
 
-      {/* Mobile Bottom Navigation (5 core consumer routes, h-14 = 56px <= 15% cap) */}
+      {/* Premium Mobile Bottom Navigation (5 destinations + safe-area inset + favorites badge) */}
       <nav
         onClick={handleAnchorScrollTop}
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF8]/95 backdrop-blur border-t border-[#543724]/15 h-14 flex items-center justify-around px-1 text-[11px] font-medium text-[#543724]"
-        aria-label="Mobile navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF8]/96 backdrop-blur-md border-t border-[#543724]/12 pb-safe"
+        aria-label="Điều hướng nhanh di động"
       >
-        <Link to="/" className={`flex flex-col items-center gap-0.5 px-2 py-1 ${location.pathname === '/' ? 'text-[#B88635] font-semibold' : ''}`}>
-          <Home className="w-4 h-4" />
-          <span>Trang chủ</span>
-        </Link>
-        <Link to="/market" className={`flex flex-col items-center gap-0.5 px-2 py-1 ${location.pathname.startsWith('/market') ? 'text-[#B88635] font-semibold' : ''}`}>
-          <Compass className="w-4 h-4" />
-          <span>Khám phá</span>
-        </Link>
-        <Link to="/map" className={`flex flex-col items-center gap-0.5 px-2 py-1 ${location.pathname.startsWith('/map') ? 'text-[#B88635] font-semibold' : ''}`}>
-          <MapPin className="w-4 h-4" />
-          <span>Bản đồ</span>
-        </Link>
-        <Link to="/favorites" className={`flex flex-col items-center gap-0.5 px-2 py-1 ${location.pathname.startsWith('/favorites') ? 'text-[#B88635] font-semibold' : ''}`}>
-          <Heart className="w-4 h-4" />
-          <span>Yêu thích</span>
-        </Link>
-        <Link to="/account" className={`flex flex-col items-center gap-0.5 px-2 py-1 ${location.pathname.startsWith('/account') ? 'text-[#B88635] font-semibold' : ''}`}>
-          <User className="w-4 h-4" />
-          <span>Tài khoản</span>
-        </Link>
+        <div className="grid grid-cols-5 h-14 items-center text-[10px] font-medium text-[#543724]/75">
+          <Link
+            to="/"
+            className={`flex flex-col items-center justify-center gap-0.5 h-full ${location.pathname === '/' ? 'text-[#543724] font-semibold' : ''}`}
+          >
+            <Home className={`w-[18px] h-[18px] ${location.pathname === '/' ? 'text-[#B88635]' : ''}`} />
+            <span>Trang chủ</span>
+          </Link>
+          <Link
+            to="/market"
+            className={`flex flex-col items-center justify-center gap-0.5 h-full ${location.pathname.startsWith('/market') ? 'text-[#543724] font-semibold' : ''}`}
+          >
+            <Compass className={`w-[18px] h-[18px] ${location.pathname.startsWith('/market') ? 'text-[#B88635]' : ''}`} />
+            <span>Chợ bánh</span>
+          </Link>
+          <Link
+            to="/map"
+            className={`flex flex-col items-center justify-center gap-0.5 h-full ${location.pathname.startsWith('/map') ? 'text-[#543724] font-semibold' : ''}`}
+          >
+            <MapPin className={`w-[18px] h-[18px] ${location.pathname.startsWith('/map') ? 'text-[#B88635]' : ''}`} />
+            <span>Gần tôi</span>
+          </Link>
+          <Link
+            to="/favorites"
+            className={`flex flex-col items-center justify-center gap-0.5 h-full relative ${location.pathname.startsWith('/favorites') ? 'text-[#543724] font-semibold' : ''}`}
+          >
+            <span className="relative">
+              <Heart className={`w-[18px] h-[18px] ${location.pathname.startsWith('/favorites') ? 'text-[#B88635]' : ''}`} />
+              {favorites.length > 0 && (
+                <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[#B88635] text-[#FFFDF8] text-[8px] font-mono flex items-center justify-center">
+                  {favorites.length}
+                </span>
+              )}
+            </span>
+            <span>Yêu thích</span>
+          </Link>
+          <Link
+            to="/account"
+            className={`flex flex-col items-center justify-center gap-0.5 h-full ${location.pathname.startsWith('/account') ? 'text-[#543724] font-semibold' : ''}`}
+          >
+            <User className={`w-[18px] h-[18px] ${location.pathname.startsWith('/account') ? 'text-[#B88635]' : ''}`} />
+            <span>Tài khoản</span>
+          </Link>
+        </div>
       </nav>
 
       {/* Slide-Over Multi-Vendor Cart & Checkout Drawer */}
       {cartOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/45">
-          <div className="w-full max-w-md bg-[#FFFDF8] h-full flex flex-col shadow-2xl">
-            <div className="px-6 py-4 border-b border-[#543724]/10 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/45" onClick={() => setCartOpen(false)}>
+          <div
+            className="w-full max-w-md bg-[#FFFDF8] h-full flex flex-col shadow-2xl bakera-drawer-in pb-safe"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-[#543724]/10 flex items-center justify-between">
               <div>
                 <h2 className="font-editorial text-xl font-semibold text-[#543724]">{t.cartTitle}</h2>
                 {vendorGroups.length > 1 && (
@@ -411,14 +799,14 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                className="p-2 rounded-lg hover:bg-[#F5EDE1] text-[#543724] cursor-pointer"
-                aria-label="Close cart"
+                className="w-9 h-9 rounded-full hover:bg-[#F5EDE1] text-[#543724] flex items-center justify-center cursor-pointer"
+                aria-label="Đóng giỏ hàng"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 space-y-5">
+            <div className="flex-1 overflow-y-auto p-5 space-y-5">
               {orderConfirmation ? (
                 <div className="py-8 text-center space-y-4">
                   <CheckCircle2 className="w-12 h-12 text-[#35483D] mx-auto" />
@@ -445,7 +833,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                       setCartOpen(false);
                       navigate('/account');
                     }}
-                    className="px-5 py-2.5 rounded-lg bg-[#543724] text-[#FFFDF8] text-sm font-medium cursor-pointer"
+                    className="px-6 py-2.5 rounded-full bg-[#543724] text-[#FFFDF8] text-sm font-medium cursor-pointer"
                   >
                     Theo dõi đơn hàng
                   </button>
@@ -456,18 +844,17 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                   <Link
                     to="/market"
                     onClick={() => setCartOpen(false)}
-                    className="inline-block px-4 py-2 rounded-lg bg-[#543724] text-[#FFFDF8] text-xs font-medium"
+                    className="inline-block px-5 py-2.5 rounded-full bg-[#543724] text-[#FFFDF8] text-xs font-semibold"
                   >
                     Khám phá bánh tươi
                   </Link>
                 </div>
               ) : (
                 <>
-                  {/* Grouped by Vendor */}
                   <div className="space-y-4">
                     {vendorGroups.map((group) => (
-                      <div key={group.organizationId} className="border border-[#543724]/12 rounded-xl overflow-hidden bg-white">
-                        <div className="px-3.5 py-2 bg-[#F5EDE1]/65 flex items-center justify-between text-xs">
+                      <div key={group.organizationId} className="border border-[#543724]/12 rounded-2xl overflow-hidden bg-white">
+                        <div className="px-3.5 py-2.5 bg-[#FAF5EC] flex items-center justify-between text-xs">
                           <span className="font-semibold text-[#543724] truncate">{group.bakeryName}</span>
                           {fulfillmentType === 'delivery' && (
                             <span className="font-mono text-[#543724]/70 whitespace-nowrap ml-2">
@@ -475,10 +862,10 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                             </span>
                           )}
                         </div>
-                        <div className="divide-y divide-[#543724]/10 px-3.5">
+                        <div className="divide-y divide-[#543724]/8 px-3.5">
                           {group.items.map((item) => (
                             <div key={`${item.productId}-${item.variantSummary}`} className="py-3 flex gap-3">
-                              <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-[#F5EDE1]">
+                              <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-[#F5EDE1]">
                                 <SafeImage src={item.imageUrl} alt={item.name} />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -488,12 +875,12 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                                   <span className="text-xs font-mono font-semibold text-[#543724] tabular-nums">
                                     {formatVnd(item.unitPriceVnd * item.quantity, locale)}
                                   </span>
-                                  <div className="inline-flex items-center border border-[#543724]/20 rounded-md">
+                                  <div className="inline-flex items-center border border-[#543724]/18 rounded-full">
                                     <button
                                       type="button"
                                       onClick={() => updateCartQty(item.productId, item.variantSummary, item.quantity - 1)}
-                                      className="p-1 hover:bg-[#F5EDE1] cursor-pointer"
-                                      aria-label="Decrease quantity"
+                                      className="p-1.5 hover:bg-[#F5EDE1] rounded-l-full cursor-pointer"
+                                      aria-label="Giảm số lượng"
                                     >
                                       <Minus className="w-3 h-3" />
                                     </button>
@@ -501,8 +888,8 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                                     <button
                                       type="button"
                                       onClick={() => updateCartQty(item.productId, item.variantSummary, item.quantity + 1)}
-                                      className="p-1 hover:bg-[#F5EDE1] cursor-pointer"
-                                      aria-label="Increase quantity"
+                                      className="p-1.5 hover:bg-[#F5EDE1] rounded-r-full cursor-pointer"
+                                      aria-label="Tăng số lượng"
                                     >
                                       <Plus className="w-3 h-3" />
                                     </button>
@@ -517,7 +904,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                   </div>
 
                   {/* Voucher Code Input */}
-                  <div className="space-y-1.5 pt-2">
+                  <div className="space-y-1.5 pt-1">
                     <div className="flex gap-2">
                       <div className="relative flex-1">
                         <Tag className="w-3.5 h-3.5 text-[#B88635] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -525,13 +912,13 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                           value={voucherCode}
                           onChange={(e) => setVoucherCode(e.target.value)}
                           placeholder="Mã ưu đãi (vd: BAKERA50)"
-                          className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-[#543724]/20 bg-white focus:outline-none focus:border-[#B98246] uppercase"
+                          className="w-full pl-8 pr-3 py-2 text-xs rounded-full border border-[#543724]/20 bg-white focus:outline-none focus:border-[#B88635] uppercase"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={handleApplyVoucher}
-                        className="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#543724]/25 bg-[#F5EDE1] text-[#543724] hover:bg-[#EBD29B]/50 cursor-pointer whitespace-nowrap"
+                        className="px-4 py-2 text-xs font-semibold rounded-full bg-[#F5EDE1] text-[#543724] hover:bg-[#D4A657]/35 cursor-pointer whitespace-nowrap"
                       >
                         Áp dụng
                       </button>
@@ -546,7 +933,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                       <Link
                         to="/market/Party%20Accessories"
                         onClick={() => setCartOpen(false)}
-                        className="font-semibold text-[#8A5A19] underline"
+                        className="font-semibold text-[#8F651D] underline"
                       >
                         Xem phụ kiện tiệc →
                       </Link>
@@ -554,11 +941,11 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                   </div>
 
                   <form onSubmit={handleCheckout} className="space-y-3 pt-4 border-t border-[#543724]/10">
-                    <div className="grid grid-cols-2 gap-2 p-1 bg-[#F5EDE1] rounded-lg">
+                    <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F5EDE1] rounded-full">
                       <button
                         type="button"
                         onClick={() => setFulfillmentType('delivery')}
-                        className={`py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+                        className={`py-2 text-xs font-medium rounded-full cursor-pointer transition-colors ${
                           fulfillmentType === 'delivery' ? 'bg-[#FFFDF8] text-[#543724] shadow-sm' : 'text-[#543724]/70'
                         }`}
                       >
@@ -567,7 +954,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                       <button
                         type="button"
                         onClick={() => setFulfillmentType('pickup')}
-                        className={`py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+                        className={`py-2 text-xs font-medium rounded-full cursor-pointer transition-colors ${
                           fulfillmentType === 'pickup' ? 'bg-[#FFFDF8] text-[#543724] shadow-sm' : 'text-[#543724]/70'
                         }`}
                       >
@@ -580,14 +967,14 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Họ tên người nhận"
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-[#543724]/20 bg-white focus:outline-none focus:border-[#B98246]"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#543724]/20 bg-white focus:outline-none focus:border-[#B88635]"
                     />
                     <input
                       required
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="Số điện thoại liên hệ"
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-[#543724]/20 bg-white focus:outline-none focus:border-[#B98246]"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#543724]/20 bg-white focus:outline-none focus:border-[#B88635]"
                     />
                     {fulfillmentType === 'delivery' && (
                       <input
@@ -595,14 +982,14 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                         value={deliveryAddress}
                         onChange={(e) => setDeliveryAddress(e.target.value)}
                         placeholder="Địa chỉ giao bánh (Số nhà, Đường, Quận/Huyện)"
-                        className="w-full px-3 py-2 text-sm rounded-lg border border-[#543724]/20 bg-white focus:outline-none focus:border-[#B98246]"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#543724]/20 bg-white focus:outline-none focus:border-[#B88635]"
                       />
                     )}
 
                     <select
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value as 'qr_payos_demo' | 'cash')}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-[#543724]/20 bg-white"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#543724]/20 bg-white"
                     >
                       <option value="qr_payos_demo">VietQR PayOS (Demo Mode)</option>
                       <option value="cash">Thanh toán khi nhận hàng (COD)</option>
@@ -638,7 +1025,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                     <button
                       type="submit"
                       disabled={checkingOut}
-                      className="w-full py-3 rounded-lg bg-[#543724] text-[#FFFDF8] font-medium text-sm hover:bg-[#3F281A] disabled:opacity-50 cursor-pointer"
+                      className="w-full py-3 rounded-full bg-[#543724] text-[#FFFDF8] font-semibold text-sm hover:bg-[#3E281A] disabled:opacity-50 cursor-pointer"
                     >
                       {checkingOut ? 'Đang xử lý...' : t.checkoutNow}
                     </button>
@@ -653,7 +1040,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-20 lg:bottom-6 right-6 z-50 px-4 py-3 rounded-lg text-sm font-medium shadow-lg ${
+          className={`fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium shadow-lg ${
             toast.tone === 'error'
               ? 'bg-[#8B261D] text-white'
               : toast.tone === 'info'

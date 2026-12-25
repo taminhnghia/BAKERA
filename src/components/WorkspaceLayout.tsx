@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   BarChart3,
@@ -12,6 +12,9 @@ import {
   Menu,
   Network,
   PackageCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
   Settings,
   ShieldAlert,
   ShieldCheck,
@@ -45,11 +48,29 @@ export const WorkspaceLayout: React.FC = () => {
     signOut,
   } = useApp();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const roleDef = ROLE_MAP[activeRole] ?? BAKERA_ROLES[0];
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+        setCmdQuery('');
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const NAV_ITEMS = [
     { to: '/workspace/dashboard', end: false, label: t.dashboardTitle, icon: BarChart3 },
@@ -331,9 +352,57 @@ export const WorkspaceLayout: React.FC = () => {
     </div>
   );
 
+  const commandTargets = [
+    ...NAV_ITEMS.map((n) => ({ label: n.label, to: n.to, group: 'Không gian làm việc' })),
+    { label: 'Trang chủ BAKERA', to: '/', group: 'Công khai' },
+    { label: 'Chợ bánh', to: '/market', group: 'Công khai' },
+    { label: 'Ưu đãi & Voucher', to: '/promotions', group: 'Công khai' },
+    { label: 'Bản đồ tiệm bánh', to: '/map', group: 'Công khai' },
+    { label: 'Mua sỉ B2B', to: '/wholesale', group: 'Hệ sinh thái' },
+    { label: 'Nhà cung cấp nguyên liệu', to: '/suppliers', group: 'Hệ sinh thái' },
+  ].filter((c) => !cmdQuery.trim() || c.label.toLowerCase().includes(cmdQuery.trim().toLowerCase()));
+
   return (
-    <div className="flex min-h-screen bg-[#F5EDE1]/45 text-[#543724]">
-      <aside className="hidden w-64 shrink-0 lg:block">{sidebarContent}</aside>
+    <div className="flex min-h-screen bg-[#FAF5EC] text-[#2A1C12]">
+      <aside className={`hidden lg:block shrink-0 transition-all duration-200 ${sidebarCollapsed ? 'w-[72px]' : 'w-64'}`}>
+        {sidebarCollapsed ? (
+          <div className="flex h-full flex-col items-center bg-[#543724] text-[#FFFDF8] py-4 gap-3">
+            <Link to="/" title="BAKERA">
+              <BakeraLogo variant="icon" theme="light" size="sm" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(false)}
+              title="Mở rộng thanh bên"
+              className="p-2 rounded-lg text-[#F5EDE1]/80 hover:bg-[#FFFDF8]/10 cursor-pointer"
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+            <nav className="flex-1 flex flex-col gap-1 overflow-y-auto px-2">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    title={item.label}
+                    className={({ isActive }) =>
+                      `w-10 h-10 rounded-xl flex items-center justify-center transition ${
+                        isActive ? 'bg-[#B88635] text-[#FFFDF8]' : 'text-[#F5EDE1]/80 hover:bg-[#FFFDF8]/10'
+                      }`
+                    }
+                  >
+                    <Icon className="w-4 h-4" />
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
+        ) : (
+          sidebarContent
+        )}
+      </aside>
 
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
@@ -343,25 +412,40 @@ export const WorkspaceLayout: React.FC = () => {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#543724]/15 bg-[#FFFDF8] px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={() => setSidebarOpen(true)} className="rounded-sm border border-[#543724]/20 p-1.5 lg:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[#543724]/12 bg-[#FFFDF8]/95 backdrop-blur px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="rounded-xl border border-[#543724]/15 p-2 lg:hidden cursor-pointer">
               <Menu className="h-4 w-4 text-[#543724]" />
             </button>
-            <div>
-              <div className="text-[11px] uppercase tracking-wider text-[#543724]/60">
-                {t.navWorkspace} · {roleDef.labelVi} · {profile?.email || (canSwitchDemoRole ? 'DEMO SANDBOX' : '')}
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed((c) => !c)}
+              aria-label="Thu gọn hoặc mở thanh bên"
+              className="hidden lg:inline-flex rounded-xl border border-[#543724]/12 p-2 text-[#543724]/75 hover:bg-[#F5EDE1] cursor-pointer"
+            >
+              {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+            </button>
+            <div className="min-w-0">
+              <div className="text-[11px] text-[#543724]/60 truncate">
+                {roleDef.labelVi} · {profile?.email || (canSwitchDemoRole ? 'Chế độ Demo' : '')}
               </div>
-              <div className="font-serif text-lg font-medium text-[#543724]">
+              <div className="font-serif text-base sm:text-lg font-medium text-[#2A1C12] truncate">
                 {currentNav?.label ?? t.navWorkspace}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-xs">
-            <Link to="/market" className="hidden text-[#543724]/75 hover:text-[#543724] sm:inline">{t.navMarket}</Link>
-            <Link to="/cake-studio" className="hidden text-[#543724]/75 hover:text-[#543724] sm:inline">{t.navCakeStudio}</Link>
-            <Link to="/workspace/pos" className="rounded-sm bg-[#543724] px-3 py-1.5 font-medium text-[#FFFDF8] hover:bg-[#3d281a]">
+          <div className="flex items-center gap-2 text-xs shrink-0">
+            <button
+              type="button"
+              onClick={() => { setCmdOpen(true); setCmdQuery(''); }}
+              className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#543724]/15 bg-[#FAF5EC] text-[#543724]/75 hover:border-[#B88635] cursor-pointer"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span>Tìm nhanh</span>
+              <span className="font-mono text-[10px] opacity-60">Ctrl+K</span>
+            </button>
+            <Link to="/workspace/pos" className="rounded-full bg-[#543724] px-3.5 py-1.5 font-semibold text-[#FFFDF8] hover:bg-[#3E281A] whitespace-nowrap">
               {t.posTitle}
             </Link>
           </div>
@@ -372,9 +456,58 @@ export const WorkspaceLayout: React.FC = () => {
         </main>
       </div>
 
+      {/* Command Palette (Ctrl/Cmd+K) */}
+      {cmdOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/45 flex items-start justify-center pt-20 px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tìm nhanh chức năng"
+          onClick={() => setCmdOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-[#FFFDF8] border border-[#543724]/15 shadow-2xl overflow-hidden bakera-fade-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[#543724]/10">
+              <Search className="w-4 h-4 text-[#B88635]" />
+              <input
+                autoFocus
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                placeholder="Gõ tên phân hệ (POS, kho, đơn hàng, tăng trưởng...)"
+                className="flex-1 text-sm bg-transparent focus:outline-none text-[#2A1C12]"
+              />
+              <button type="button" onClick={() => setCmdOpen(false)} className="text-xs text-[#543724]/60 cursor-pointer">
+                Esc
+              </button>
+            </div>
+            <div className="max-h-72 overflow-y-auto p-2 space-y-0.5">
+              {commandTargets.map((item) => (
+                <button
+                  key={`${item.group}-${item.to}`}
+                  type="button"
+                  onClick={() => {
+                    navigate(item.to);
+                    setCmdOpen(false);
+                  }}
+                  className="w-full px-3 py-2 rounded-xl hover:bg-[#F5EDE1] text-left flex items-center justify-between text-xs sm:text-sm cursor-pointer"
+                >
+                  <span className="font-medium text-[#2A1C12]">{item.label}</span>
+                  <span className="text-[11px] text-[#543724]/55">{item.group}</span>
+                </button>
+              ))}
+              {commandTargets.length === 0 && (
+                <p className="p-4 text-center text-xs text-[#543724]/60">Không tìm thấy phân hệ phù hợp.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {toast && (
         <div
-          className={`fixed bottom-5 right-5 z-50 rounded-sm px-4 py-3 text-xs font-medium text-[#FFFDF8] shadow-lg ${
+          className={`fixed bottom-5 right-5 z-50 rounded-full px-4 py-2.5 text-xs font-medium text-[#FFFDF8] shadow-lg ${
             toast.tone === 'error' ? 'bg-[#9E3C26]' : toast.tone === 'info' ? 'bg-[#35483D]' : 'bg-[#543724]'
           }`}
         >

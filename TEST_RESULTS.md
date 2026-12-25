@@ -1,12 +1,25 @@
-# BAKERA TEST RESULTS — v1.1.0 (SMP04.1 + SMP04.2 + SMP05 + SMP06 Consumer-First)
+# BAKERA TEST RESULTS — v1.1.0 (SMP04.1 – SMP08)
 
 - **Date**: 2026-12-25
-- **Unit Test Suite (`npm test`)**: **4 test files passed, 37/37 tests passed**
+- **Unit Test Suite (`npm test`)**: **6 test files passed, 52/52 tests passed**
   - `src/domain/engines.test.ts`: 9/9 passed
-  - `src/domain/smp04.test.ts`: 12/12 passed (19 marketplace categories + `all`, 520 taxonomy records, 108 services, 34 Vietnamese provinces, 3,000 demo catalog products across 19 categories, Vietnamese accent-insensitive search, 4 transaction state machines, 108 Cake Studio 3.0 shape presets, 84 piping presets, structure feasibility validator, ingredient-derived allergens, pure-Node RS256 Firebase ID token verification)
-  - `src/domain/smp06.test.ts`: 8/8 passed (32 product groups / 160 subcategories, 500 demo bakeries across 34 provinces with `home_baker` privacy masking, 3,000 products with retail MOQ = 1 and `/images/` URLs, 20 occasions / 50 collections / 100 office combos / 200 cake templates / 50 promo programs, transparent promo rules, Vietnamese discovery synonym expansion, province coordinate resolution, zero legacy `/src/assets/images/` literals in `src/`)
+  - `src/domain/smp04.test.ts`: 12/12 passed
+  - `src/domain/smp06.test.ts`: 8/8 passed
+  - `src/domain/smp07.test.ts`: 9/9 passed (Vercel cold-start hardening, experience roles, SEO/sitemap routes)
+  - `src/domain/smp08.test.ts`: 6/6 passed (7-group Dynamic Mega Menu, 15-section Homepage visibility/region/date filtering, `apiClient.ts` private-endpoint never-cache guard + GET deduplication/TTL cache)
   - `src/server/auth.test.ts`: 8/8 passed
-- **Build (`npm run build`)**: Passed (`vite build` with lazy route code-splitting + `esbuild` → `server-dist/app.mjs` 330.7 KB, zero `jwks-rsa` / `jose` / `firebase-admin` imports, 10 images in `dist/images/`).
+- **Type Check (`tsc --noEmit` / `lint_applet`)**: Passed with 0 errors.
+- **Production Build (`npm run build` — Vite 8.4.6 + esbuild)**: Passed in **2.08s** (`compile_applet` also passed):
+  - `dist/assets/index-*.css`: `133.27 kB` (gzip `21.78 kB`)
+  - `dist/assets/index-*.js`: `354.50 kB` (gzip `76.85 kB`)
+  - `dist/assets/vendor-icons-*.js`: `24.06 kB` (gzip `8.17 kB`)
+  - `dist/assets/vendor-react-*.js`: `432.72 kB` (gzip `133.61 kB`)
+  - `dist/assets/vendor-charts-*.js`: `460.54 kB` (gzip `131.43 kB`)
+  - `dist/assets/vendor-firebase-*.js`: `569.68 kB` (gzip `171.92 kB`)
+  - `dist/assets/vendor-three-*.js`: `606.58 kB` (gzip `150.59 kB`)
+  - `dist/assets/vendor-maplibre-*.js`: `1,004.36 kB` (gzip `266.20 kB`)
+  - `server-dist/app.mjs`: `377.0 kB` (42ms)
+- **Lighthouse / Core Web Vitals (LCP, INP, CLS)**: **Not measured locally** — run Lighthouse against the deployed Vercel Preview URL (`https://bakera-beta.vercel.app/` or PR Preview) after pushing changes.
 - **Simulated Vercel Node.js 22 Cold Start (`env -i VERCEL=1 NODE_ENV=production`)**:
   - `GET /api/health` → `200 {"status":"ok","version":"1.1.0","firebaseVerifier":"node-crypto-rs256","serverless":true,"databaseConfigured":false,"taxonomyCount":520,"servicesCount":108,"provincesCount":34}`
   - `GET /api/products?limit=2&audience=consumer` (unconfigured beta) → `200 total=2442 source=demo_fallback checkoutDisabled=true img=/images/mousse-pastry.jpg`
