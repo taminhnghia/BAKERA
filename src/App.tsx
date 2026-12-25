@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext.tsx';
 import { PublicLayout } from './components/PublicLayout.tsx';
 import { WorkspaceLayout } from './components/WorkspaceLayout.tsx';
@@ -40,10 +40,31 @@ const PublicShell: React.FC = () => (
   </PublicLayout>
 );
 
+const ScrollToTop: React.FC = () => {
+  const { pathname, search, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.querySelectorAll<HTMLElement>('main').forEach((el) => {
+      el.scrollTop = 0;
+    });
+  }, [pathname, search, hash]);
+
+  return null;
+};
+
 export default function App() {
   return (
     <AppProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           {/* Unified Public Ecosystem Shell */}
           <Route element={<PublicShell />}>

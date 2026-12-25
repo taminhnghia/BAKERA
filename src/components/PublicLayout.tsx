@@ -90,10 +90,20 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
     { to: '/workspace/dashboard', label: t.navWorkspace },
   ];
 
+  const handleAnchorScrollTop = (e: React.MouseEvent<HTMLElement>) => {
+    const anchor = (e.target as HTMLElement).closest('a');
+    if (anchor) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FFFDF8] text-[#2A1C12]">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-[#FFFDF8]/95 backdrop-blur-sm border-b border-[#543724]/10">
+      <header
+        onClick={handleAnchorScrollTop}
+        className="sticky top-0 z-40 bg-[#FFFDF8]/95 backdrop-blur-sm border-b border-[#543724]/10"
+      >
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single-element brand wordmark */}
           <Link to="/" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98246] rounded">
@@ -145,7 +155,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       <main className="flex-1">{children}</main>
 
       {/* Comprehensive Ecosystem Footer */}
-      <footer className="bg-[#2A1C12] text-[#F5EDE1] mt-20">
+      <footer onClick={handleAnchorScrollTop} className="bg-[#2A1C12] text-[#F5EDE1] mt-20">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           <div className="lg:col-span-2 space-y-4">
             <BakeraLogo variant="horizontal" theme="light" size="md" />
@@ -237,6 +247,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
       {/* Mobile Bottom Navigation (Compact <= 56px, well under 15% sticky cap) */}
       <nav
+        onClick={handleAnchorScrollTop}
         className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF8] border-t border-[#543724]/15 h-14 flex items-center justify-around px-2 text-xs font-medium text-[#543724]"
         aria-label="Mobile navigation"
       >
