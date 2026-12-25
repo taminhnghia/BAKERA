@@ -10,11 +10,13 @@ import {
   Factory,
   Lock,
   Menu,
+  Network,
   PackageCheck,
   Settings,
   ShieldAlert,
   ShieldCheck,
   ShoppingBag,
+  Sparkles,
   UserCheck,
   Wallet,
   X,
@@ -59,8 +61,10 @@ export const WorkspaceLayout: React.FC = () => {
     { to: '/workspace/quality', end: false, label: t.qualityTitle, icon: ShieldCheck },
     { to: '/workspace/finance', end: false, label: t.financeTitle, icon: Wallet },
     { to: '/workspace/analytics', end: false, label: t.analyticsTitle, icon: Cpu },
+    { to: '/workspace/growth', end: false, label: 'Tăng trưởng & Graph', icon: Network },
     { to: '/workspace/settings', end: false, label: 'Sản phẩm, Chi nhánh & Nhân sự', icon: Settings },
     { to: '/admin', end: false, label: t.adminTitle, icon: ShieldAlert },
+    { to: '/experience', end: false, label: 'Trung tâm Trải nghiệm', icon: Sparkles },
   ];
 
   const currentNav = NAV_ITEMS.find((n) => (n.end ? location.pathname === n.to : location.pathname.startsWith(n.to)));

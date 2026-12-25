@@ -56,7 +56,7 @@ export default async function handler(req, res) {
   // Always keep /api/health responsive even if DB or Express bundle fails to load
   if (urlPath === '/api/health') {
     if (app && !error) {
-      return app(req, res);
+      return invokeExpressSafely(app, req, res);
     }
     return sendJson(res, 200, {
       status: 'degraded',
@@ -65,7 +65,10 @@ export default async function handler(req, res) {
       serverless: true,
       databaseConfigured: isDatabaseConfigured(),
       firebaseProjectConfigured: Boolean(process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID),
-      bootError: error,
+      bootError: {
+        name: error?.name || 'Error',
+        code: error?.code || 'BOOT_ERROR',
+      },
       timestamp: new Date().toISOString(),
     });
   }
@@ -74,10 +77,49 @@ export default async function handler(req, res) {
     return sendJson(res, 503, {
       error: 'BAKERA API service failed to initialize on serverless runtime.',
       code: error?.code || 'BOOT_ERROR',
-      detail: error?.message || 'Unknown initialization error',
       databaseConfigured: isDatabaseConfigured(),
     });
   }
 
-  return app(req, res);
+  return invokeExpressSafely(app, req, res);
+}
+
+function invokeExpressSafely(app, req, res) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+
+    res.once('finish', finish);
+    res.once('close', finish);
+
+    try {
+      app(req, res, (err) => {
+        if (err) {
+          console.error('BAKERA serverless invocation error:', err);
+          if (!res.headersSent) {
+            sendJson(res, 500, {
+              error: 'Đã xảy ra lỗi nội bộ máy chủ.',
+              code: 'INTERNAL_SERVER_ERROR',
+            });
+          } else {
+            res.end();
+          }
+        }
+        finish();
+      });
+    } catch (err) {
+      console.error('BAKERA serverless synchronous crash:', err);
+      if (!res.headersSent) {
+        sendJson(res, 500, {
+          error: 'Đã xảy ra lỗi khi xử lý yêu cầu.',
+          code: 'SERVERLESS_HANDLER_ERROR',
+        });
+      }
+      finish();
+    }
+  });
 }

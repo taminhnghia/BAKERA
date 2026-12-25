@@ -403,39 +403,61 @@ export const HomePage: React.FC = () => {
         </div>
       )}
 
-      {/* 5. Today's Deals / Real Vouchers */}
-      <section className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-12">
-        <div className="flex items-end justify-between mb-5">
-          <div>
-            <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#543724]">Ưu đãi hôm nay</h2>
-            <p className="text-xs sm:text-sm text-[#543724]/70 mt-0.5">Mã giảm giá minh bạch theo điều kiện thực tế (không đồng hồ đếm ngược giả)</p>
-          </div>
-          <Link to="/promotions" className="text-xs sm:text-sm font-medium text-[#543724] hover:text-[#B88635] whitespace-nowrap">
-            Xem 50 ưu đãi →
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {PROMO_HIGHLIGHTS.map((p) => (
-            <div key={p.id} className="p-4 rounded-xl border border-[#D4A657]/35 bg-[#FFFCF4] flex flex-col justify-between gap-3">
-              <div className="space-y-1">
-                <p className="text-xs font-mono font-semibold text-[#B88635] flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5" /> {p.code}
-                </p>
-                <h3 className="text-sm font-semibold text-[#2A1C12]">{p.titleVi}</h3>
-                <p className="text-xs text-[#543724]/70 line-clamp-2">{p.description}</p>
-              </div>
-              <div className="flex items-center justify-between pt-2 border-t border-[#543724]/10 text-[11px]">
-                <span className="text-[#543724]/60">Đơn từ {formatVnd(p.minOrderVnd, locale)}</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopyPromo(p.code)}
-                  className="font-semibold text-[#543724] underline hover:text-[#B88635] cursor-pointer"
-                >
-                  Lưu mã
-                </button>
-              </div>
+      {/* 5. Featured Promotions & Vouchers (Spotlight Consumer Band) */}
+      <section className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-10">
+        <div className="rounded-2xl bg-gradient-to-br from-[#2A1C12] via-[#3B2617] to-[#4E3320] p-5 sm:p-7 text-[#FFF6E5] border border-[#D4A657]/40 space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#EBD29B] inline-flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5" /> Ưu đãi nổi bật hôm nay
+              </p>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#FFFDF8]">
+                Săn mã giảm giá & combo hời mỗi ngày
+              </h2>
+              <p className="text-xs text-[#F5EDE1]/80">
+                Điều kiện áp dụng minh bạch theo giá trị đơn hàng — không đồng hồ đếm ngược giả.
+              </p>
             </div>
-          ))}
+            <Link
+              to="/promotions"
+              className="px-4 py-2 rounded-lg bg-[#D4A657] text-[#2A1C12] text-xs font-semibold hover:bg-[#EBD29B] whitespace-nowrap transition-colors"
+            >
+              Khám phá 50 ưu đãi →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {PROMO_HIGHLIGHTS.map((p) => (
+              <div
+                key={p.id}
+                className="p-4 rounded-xl border border-[#EBD29B]/30 bg-[#FFFDF8] text-[#2A1C12] flex flex-col justify-between gap-3"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#FFF6E5] text-[#8A5A19] border border-[#D4A657]/40">
+                      {p.code}
+                    </span>
+                    <span className="text-[11px] font-medium text-[#35483D]">
+                      Đơn từ {formatVnd(p.minOrderVnd, locale)}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-semibold text-[#2A1C12] leading-snug">{p.titleVi}</h3>
+                  <p className="text-xs text-[#543724]/75 line-clamp-2">{p.description}</p>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-[#543724]/10 text-xs">
+                  <Link to="/market" className="text-[#543724]/75 hover:text-[#2A1C12]">
+                    Dùng ngay
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyPromo(p.code)}
+                    className="px-3 py-1 rounded-md bg-[#543724] text-[#FFFDF8] text-[11px] font-semibold hover:bg-[#3F281A] cursor-pointer"
+                  >
+                    Sao chép mã
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -465,30 +487,27 @@ export const HomePage: React.FC = () => {
         )}
       </section>
 
-      {/* 7. Shop by Occasion (BAKERA Moments) */}
-      <section className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-14">
-        <div className="flex items-end justify-between mb-5">
-          <div>
-            <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#543724] flex items-center gap-2">
-              <CalendarHeart className="w-6 h-6 text-[#B88635]" /> Chọn bánh theo dịp đặc biệt
-            </h2>
-            <p className="text-xs sm:text-sm text-[#543724]/70 mt-0.5">20 dịp lễ & sự kiện trọn gói từ sinh nhật, đám cưới đến tri ân</p>
-          </div>
-          <Link to="/moments" className="text-xs sm:text-sm font-medium text-[#543724] hover:text-[#B88635] whitespace-nowrap">
-            BAKERA Moments →
+      {/* 7. Shop by Occasion (Compact strip) */}
+      <section className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-10">
+        <div className="flex items-center justify-between mb-3.5 gap-3">
+          <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-[#543724] flex items-center gap-2">
+            <CalendarHeart className="w-5 h-5 text-[#B88635]" /> Dịp lễ & sự kiện
+          </h2>
+          <Link to="/moments" className="text-xs font-semibold text-[#543724] hover:text-[#B88635] whitespace-nowrap">
+            Xem 20 dịp →
           </Link>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-          {MOMENT_OCCASIONS.slice(0, 10).map((occ) => (
+        <div className="flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-6 lg:overflow-visible">
+          {MOMENT_OCCASIONS.slice(0, 6).map((occ) => (
             <Link
               key={occ.slug}
               to={`/moments/${occ.slug}`}
-              className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-[#F5EDE1]"
+              className="group relative min-w-[140px] lg:min-w-0 h-24 rounded-xl overflow-hidden bg-[#F5EDE1] shrink-0"
             >
               <SafeImage src={occ.imageUrl} alt={occ.labelVi} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col justify-end p-3 text-white">
-                <p className="text-xs sm:text-sm font-semibold leading-tight">{occ.labelVi}</p>
-                <p className="text-[11px] text-white/80">Từ {formatVnd(occ.budgetFromVnd, locale)}</p>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col justify-end p-2.5 text-white">
+                <p className="text-xs font-semibold leading-tight truncate">{occ.labelVi}</p>
+                <p className="text-[10px] text-white/80">Từ {formatVnd(occ.budgetFromVnd, locale)}</p>
               </div>
             </Link>
           ))}

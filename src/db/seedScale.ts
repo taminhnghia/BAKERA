@@ -8,7 +8,6 @@
  * Stage A target profile: 100 bakeries, 150 branches, 1,000 products, 50 suppliers
  * Stage B target profile: 300 bakeries, 500 branches, 3,000 products, 120 suppliers
  */
-import 'dotenv/config';
 import { eq } from 'drizzle-orm';
 import { db } from './index.ts';
 import { branches, organizations, products } from './schema.ts';
@@ -154,20 +153,27 @@ export async function runScaleSeed(stage: 'A' | 'B'): Promise<{
   return { stage, insertedOrganizations, insertedBranches, insertedProducts };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const stageArg = process.argv.find((a) => a.startsWith('--stage='))?.split('=')[1];
-  const confirmed = process.argv.includes('--confirm-demo');
-  if (!confirmed || (stageArg !== 'A' && stageArg !== 'B')) {
-    console.error('Usage: npx tsx src/db/seedScale.ts --stage=A|B --confirm-demo');
-    process.exit(1);
-  }
-  runScaleSeed(stageArg)
-    .then((res) => {
-      console.log('BAKERA deterministic scale seed complete:', res);
-      process.exit(0);
-    })
-    .catch((err) => {
-      console.error(err);
+const isDirectCli =
+  typeof process !== 'undefined' &&
+  Array.isArray(process.argv) &&
+  typeof process.argv[1] === 'string' &&
+  process.argv[1].endsWith('seedScale.ts') &&
+  import.meta.url === `file://${process.argv[1]}`;
+
+if (isDirectCli) {
+  (async () => {
+    await import('dotenv/config');
+    const stageArg = process.argv.find((a) => a.startsWith('--stage='))?.split('=')[1];
+    const confirmed = process.argv.includes('--confirm-demo');
+    if (!confirmed || (stageArg !== 'A' && stageArg !== 'B')) {
+      console.error('Usage: npx tsx src/db/seedScale.ts --stage=A|B --confirm-demo');
       process.exit(1);
-    });
+    }
+    const res = await runScaleSeed(stageArg);
+    console.log('BAKERA deterministic scale seed complete:', res);
+    process.exit(0);
+  })().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
 }

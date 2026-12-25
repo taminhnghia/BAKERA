@@ -185,10 +185,10 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
   // Strict 3-zone top bar: single wordmark, 5 concise single-line links, 1 primary action
   const navLinks = [
     { to: '/market', label: t.navMarket },
-    { to: '/moments', label: 'Dịp đặc biệt' },
+    { to: '/promotions', label: 'Ưu đãi' },
+    { to: '/moments', label: 'Dịp lễ' },
     { to: '/office', label: 'Văn phòng' },
     { to: '/map', label: t.navMap },
-    { to: '/cake-studio', label: t.navCakeStudio },
   ];
 
   const handleAnchorScrollTop = (e: React.MouseEvent<HTMLElement>) => {
@@ -310,17 +310,17 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
           </div>
 
           <div className="space-y-2.5 text-sm">
-            <h3 className="font-semibold text-[#FFFDF8] mb-3">Mua sắm & Dịp đặc biệt</h3>
+            <h3 className="font-semibold text-[#FFFDF8] mb-3">Mua sắm & Ưu đãi</h3>
             <ul className="space-y-2 text-[#F5EDE1]/75">
               <li><Link to="/market" className="hover:text-[#FFFDF8]">{t.navMarket}</Link></li>
-              <li><Link to="/moments" className="hover:text-[#FFFDF8]">BAKERA Moments (20 dịp)</Link></li>
+              <li><Link to="/promotions" className="hover:text-[#FFFDF8] font-medium text-[#EBD29B]">Ưu đãi & Voucher</Link></li>
+              <li><Link to="/moments" className="hover:text-[#FFFDF8]">Dịp lễ (20 dịp)</Link></li>
               <li><Link to="/party-planner" className="hover:text-[#FFFDF8]">Lập kế hoạch tiệc</Link></li>
               <li><Link to="/office" className="hover:text-[#FFFDF8]">Bánh văn phòng & Tea Break</Link></li>
               <li><Link to="/subscriptions" className="hover:text-[#FFFDF8]">Đặt bánh định kỳ</Link></li>
               <li><Link to="/fresh" className="hover:text-[#FFFDF8]">Giải cứu bánh tươi</Link></li>
-              <li><Link to="/cake-studio" className="hover:text-[#FFFDF8]">{t.navCakeStudio}</Link></li>
-              <li><Link to="/promotions" className="hover:text-[#FFFDF8]">Ưu đãi & Voucher</Link></li>
-              <li><Link to="/favorites" className="hover:text-[#FFFDF8]">Yêu thích & Đã xem</Link></li>
+              <li><Link to="/favorites" className="hover:text-[#FFFDF8]">Yêu thích & Lịch kỷ niệm</Link></li>
+              <li><Link to="/cake-studio" className="hover:text-[#FFFDF8]">{t.navCakeStudio} (Phụ trợ)</Link></li>
             </ul>
           </div>
 
@@ -350,6 +350,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
               <li><Link to="/corporate-gifts" className="hover:text-[#FFFDF8]">Quà tặng doanh nghiệp</Link></li>
               <li><Link to="/passport/FP-SGL-261225-01" className="hover:text-[#FFFDF8]">Food Passport QR</Link></li>
               <li><Link to="/taxonomy" className="hover:text-[#FFFDF8]">Danh mục chuẩn</Link></li>
+              <li><Link to="/experience" className="hover:text-[#FFFDF8] text-[#EBD29B]">Trung tâm Trải nghiệm</Link></li>
               <li><Link to="/admin" className="hover:text-[#FFFDF8]">Quản trị hệ thống</Link></li>
             </ul>
           </div>
@@ -540,6 +541,16 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                         {voucherState.message}
                       </p>
                     )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                      <span className="text-[#543724]/65">Cần thêm nến, thiệp hoặc bánh ăn kèm?</span>
+                      <Link
+                        to="/market/Party%20Accessories"
+                        onClick={() => setCartOpen(false)}
+                        className="font-semibold text-[#8A5A19] underline"
+                      >
+                        Xem phụ kiện tiệc →
+                      </Link>
+                    </div>
                   </div>
 
                   <form onSubmit={handleCheckout} className="space-y-3 pt-4 border-t border-[#543724]/10">

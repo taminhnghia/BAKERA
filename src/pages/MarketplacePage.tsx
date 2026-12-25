@@ -11,11 +11,15 @@ import {
   ChevronLeft,
   ChevronRight,
   Info,
+  MapPin,
+  BookOpen,
 } from 'lucide-react';
 import { SafeImage } from '../components/SafeImage.tsx';
+import { SeoHead } from '../components/SeoHead.tsx';
 import { useApp } from '../context/AppContext.tsx';
 import { formatVnd } from '../domain/i18n.ts';
 import { MARKETPLACE_CATEGORIES, VIETNAM_PROVINCES_34 } from '../domain/taxonomy.ts';
+import { trackEvent } from '../lib/analytics.ts';
 
 interface ProductItem {
   id: number;
@@ -78,11 +82,20 @@ export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale'
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [retryTick, setRetryTick] = useState(0);
+  const [cat360, setCat360] = useState<any>(null);
 
   useEffect(() => {
     setCategory(routeCategory || 'all');
     setPage(1);
   }, [routeCategory, mode]);
+
+  useEffect(() => {
+    trackEvent('category_view', { category });
+    fetch(`/api/commerce-graph/category/${encodeURIComponent(category)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setCat360(d))
+      .catch(() => setCat360(null));
+  }, [category]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -539,6 +552,101 @@ export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale'
             </div>
           )}
         </>
+      )}
+
+      {/* Dynamic SEO & Category Breadcrumb JSON-LD */}
+      <SeoHead
+        title={category !== 'all' ? `${MARKETPLACE_CATEGORIES.find((c) => c.id === category)?.labelVi || category} — Chợ bánh BAKERA` : 'Chợ bánh tươi BAKERA — Đa thương hiệu'}
+        description={`Khám phá ${total} sản phẩm bánh tươi, phụ kiện tiệc và combo giao tận nơi trên chợ bánh đa nhà bán BAKERA.`}
+        canonicalPath={category !== 'all' ? `/market/${encodeURIComponent(category)}` : '/market'}
+      />
+
+      {/* Category Discovery 360 Footer Exploration Hub */}
+      {cat360 && mode === 'market' && (
+        <section className="mt-12 pt-8 border-t border-[#D4A657]/35 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B88635]">Khám phá liên kết 360</p>
+              <h2 className="font-editorial text-2xl font-semibold text-[#2A1C12]">
+                {cat360.category?.labelVi || 'Khám phá thêm'} — Tiếp tục hành trình chọn bánh
+              </h2>
+            </div>
+            <Link to="/map" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#543724] underline">
+              <MapPin className="w-3.5 h-3.5 text-[#B88635]" /> Xem tiệm bánh trên bản đồ
+            </Link>
+          </div>
+
+          {cat360.subCategories?.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-[#543724]">Danh mục con liên quan</p>
+              <div className="flex flex-wrap gap-2">
+                {cat360.subCategories.slice(0, 10).map((sc: any) => (
+                  <button
+                    key={sc.code}
+                    type="button"
+                    onClick={() => {
+                      setSearch(sc.nameVi);
+                      setPage(1);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-[#F5EDE1] text-xs text-[#543724] hover:bg-[#D4A657]/25 cursor-pointer"
+                  >
+                    {sc.nameVi}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="rounded-xl border border-[#543724]/12 bg-white p-4 space-y-2.5">
+              <p className="text-xs font-semibold text-[#543724]">Dịp lễ phù hợp</p>
+              <div className="flex flex-wrap gap-1.5">
+                {(cat360.occasions || []).map((occ: any) => (
+                  <Link key={occ.slug} to={`/moments/${occ.slug}`} className="px-2.5 py-1 rounded bg-[#FFF6E5] text-[11px] font-medium text-[#543724] hover:bg-[#D4A657]/30">
+                    {occ.labelVi}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#543724]/12 bg-white p-4 space-y-2.5">
+              <p className="text-xs font-semibold text-[#543724]">Tiệm bánh chuyên biệt</p>
+              <div className="space-y-1.5">
+                {(cat360.specializedBakeries || []).slice(0, 4).map((b: any) => (
+                  <Link key={b.slug} to={`/bakeries/${b.slug}`} className="flex items-center justify-between text-xs text-[#543724] hover:text-[#B88635]">
+                    <span className="truncate">{b.name}</span>
+                    <span className="font-mono text-[11px] text-[#35483D] shrink-0 ml-2">★ {b.rating.toFixed(1)}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#543724]/12 bg-white p-4 space-y-2.5">
+              <p className="text-xs font-semibold text-[#543724] inline-flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-[#B88635]" /> Cẩm nang liên quan
+              </p>
+              <div className="space-y-1.5">
+                {(cat360.articles || []).slice(0, 3).map((art: any) => (
+                  <Link key={art.id} to="/journal" className="block text-xs text-[#543724] hover:text-[#B88635] line-clamp-1">
+                    → {art.titleVi}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {cat360.relatedCategories?.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-semibold text-[#543724]">Danh mục gợi ý tiếp theo:</span>
+              {cat360.relatedCategories.map((rc: any) => (
+                <Link key={rc.id} to={`/market/${encodeURIComponent(rc.id)}`} className="underline text-[#543724]/80 hover:text-[#B88635]">
+                  {rc.labelVi}
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
       )}
     </div>
   );

@@ -3579,8 +3579,505 @@ function expandDiscoveryQuery(raw) {
   return Array.from(terms);
 }
 
+// src/domain/commerceGraph.ts
+var CONTENT_COMMERCE_ARTICLES = [
+  {
+    id: "art-sourdough-tropics",
+    slug: "kiem-soat-nhiet-do-bot-sourdough-viet-nam",
+    titleVi: "Ki\u1EC3m so\xE1t nhi\u1EC7t \u0111\u1ED9 b\u1ED9t (DDT) v\xE0 \u0111\u1ED9 \u1EA9m 80% khi l\xE0m Sourdough t\u1EA1i kh\xED h\u1EADu Vi\u1EC7t Nam",
+    category: "K\u1EF9 thu\u1EADt l\xEAn men",
+    readMinutes: 7,
+    author: "B\u1EBFp tr\u01B0\u1EDFng Nguy\u1EC5n Qu\u1ED1c B\u1EA3o \xB7 BAKERA Editorial",
+    date: "2026-12-18",
+    imageUrl: "/images/sourdough-loaf.jpg",
+    excerpt: "T\u1EA1i TP.HCM v\xE0 H\xE0 N\u1ED9i m\xF9a n\xF3ng, nhi\u1EC7t \u0111\u1ED9 ph\xF2ng 30\u201333\xB0C khi\u1EBFn l\xEAn men nhanh g\u1EA5p 2.4 l\u1EA7n. B\xED quy\u1EBFt \u1ED5n \u0111\u1ECBnh ru\u1ED9t b\xE1nh dai gi\xF2n.",
+    relatedCategories: ["Sourdough", "Baguettes", "Healthy & Vegan"],
+    relatedOccasions: ["weekend-family", "healthy-treat"],
+    relatedProductKeywords: ["sourdough", "nguyen cam", "baguette"],
+    relatedToolsPath: "/tools/dough-hydration",
+    body: [
+      "Khi nhi\u1EC7t \u0111\u1ED9 m\xF4i tr\u01B0\u1EDDng v\u01B0\u1EE3t 29\xB0C, men t\u1EF1 nhi\xEAn (Levain) ph\xE1t tri\u1EC3n acid nhanh h\u01A1n t\u1ED1c \u0111\u1ED9 th\u1EE7y ph\xE2n tinh b\u1ED9t, d\u1EC5 g\xE2y t\xECnh tr\u1EA1ng v\u1ECF nh\u1EA1t m\xE0u nh\u01B0ng ru\u1ED9t qu\xE1 chua.",
+      "Gi\u1EA3i ph\xE1p chu\u1EA9n h\xF3a trong x\u01B0\u1EDFng BAKERA l\xE0 c\u1ED1 \u0111\u1ECBnh nhi\u1EC7t \u0111\u1ED9 b\u1ED9t m\u1EE5c ti\xEAu (DDT) \u1EDF m\u1EE9c 24\u201325\xB0C th\xF4ng qua c\xF4ng th\u1EE9c n\u01B0\u1EDBc \u0111\xE1 v\xE0 ki\u1EC3m so\xE1t th\u1EDDi gian ngh\u1EC9 l\u1EA1nh.",
+      "K\u1EBFt h\u1EE3p t\u1EE7 \u1EE7 l\u1EA1nh 4\xB0C trong 14\u201316 gi\u1EDD gi\xFAp t\u0103ng h\u01B0\u01A1ng v\u1ECB ph\u1EE9c h\u1EE3p v\xE0 ch\u1EE7 \u0111\u1ED9ng l\u1ECBch n\u01B0\u1EDBng s\xE1ng 5:00 AM m\u1ED7i ng\xE0y."
+    ]
+  },
+  {
+    id: "art-birthday-cake-guide",
+    slug: "cach-chon-size-banh-sinh-nhat-phu-hop-so-khach",
+    titleVi: "C\xE1ch ch\u1ECDn \u0111\u01B0\u1EDDng k\xEDnh b\xE1nh sinh nh\u1EADt, v\u1ECB kem \xEDt ng\u1ECDt v\xE0 ph\u1EE5 ki\u1EC7n \u0111\u1ED3ng \u0111i\u1EC7u cho 6\u201350 kh\xE1ch",
+    category: "C\u1EA9m nang ch\u1ECDn b\xE1nh",
+    readMinutes: 5,
+    author: "Ban Bi\xEAn t\u1EADp Ti\xEAu d\xF9ng BAKERA",
+    date: "2026-12-20",
+    imageUrl: "/images/cake-celebration.jpg",
+    excerpt: "B\u1EA3ng quy \u0111\u1ED5i chu\u1EA9n k\xEDch th\u01B0\u1EDBc b\xE1nh kem t\u1EEB Bento 10cm \u0111\u1EBFn b\xE1nh 2 t\u1EA7ng, k\xE8m g\u1EE3i \xFD n\u1EBFn \xE1nh v\xE0ng v\xE0 h\u1ED9p qu\xE0 t\u1EB7ng \u0111\u1ED3ng b\u1ED9.",
+    relatedCategories: ["Celebration Cakes", "Mousse Cakes", "Party Accessories"],
+    relatedOccasions: ["birthday", "office-birthday", "baby-shower"],
+    relatedProductKeywords: ["banh kem", "bento", "nen", "cupcake"],
+    relatedStudioTemplate: "/cake-studio",
+    body: [
+      "M\u1ED9t chi\u1EBFc b\xE1nh 16cm cao 10cm th\u01B0\u1EDDng c\u1EAFt \u0111\u1EB9p cho 6\u20138 kh\xE1ch; 20cm cho 12\u201316 kh\xE1ch; c\xF2n ti\u1EC7c t\u1EEB 25 ng\u01B0\u1EDDi tr\u1EDF l\xEAn n\xEAn ch\u1ECDn b\xE1nh 2 t\u1EA7ng ho\u1EB7c k\u1EBFt h\u1EE3p b\xE1nh trung t\xE2m v\u1EDBi th\xE1p cupcake.",
+      "N\u1EBFu ti\u1EC7c c\xF3 tr\u1EBB nh\u1ECF ho\u1EB7c ng\u01B0\u1EDDi l\u1EDBn tu\u1ED5i, \u01B0u ti\xEAn c\u1ED1t b\xE1nh b\xF4ng lan Nh\u1EADt \xEDt ng\u1ECDt, kem t\u01B0\u01A1i whipping s\u1EEFa ho\u1EB7c mousse tr\xE1i c\xE2y \u0110\xE0 L\u1EA1t thay v\xEC kem b\u01A1 \u0111\u1EB7c.",
+      "\u0110\u1EEBng qu\xEAn b\u1ED9 ph\u1EE5 ki\u1EC7n \u0111\u1ED3ng \u0111i\u1EC7u g\u1ED3m n\u1EBFn s\u1ED1 \xE1nh v\xE0ng, topper mica v\xE0 b\u1ED9 \u0111\u0129a dao d\u0129a g\u1ED7 \u0111\u1EC3 ti\u1EBFt ki\u1EC7m th\u1EDDi gian chu\u1EA9n b\u1ECB tr\u01B0\u1EDBc gi\u1EDD th\u1ED5i n\u1EBFn."
+    ]
+  },
+  {
+    id: "art-office-teabreak",
+    slug: "thuc-don-tea-break-van-phong-chuan-chuyen-nghiep",
+    titleVi: "X\xE2y d\u1EF1ng th\u1EF1c \u0111\u01A1n Tea Break v\u0103n ph\xF2ng g\u1ECDn \u0111\u1EB9p, d\u1EC5 \u0103n v\xE0 t\u1ED1i \u01B0u ng\xE2n s\xE1ch m\u1ED7i kh\xE1ch",
+    category: "S\u1EF1 ki\u1EC7n & V\u0103n ph\xF2ng",
+    readMinutes: 6,
+    author: "T\u01B0 v\u1EA5n Ti\u1EC7c Doanh nghi\u1EC7p BAKERA",
+    date: "2026-12-15",
+    imageUrl: "/images/office-teabreak.jpg",
+    excerpt: "T\u1EF7 l\u1EC7 v\xE0ng 50% b\xE1nh m\u1EB7n \u2013 50% b\xE1nh ng\u1ECDt mini k\xE8m tr\xE0 l\u1EA1nh ho\u1EB7c Cold Brew gi\xFAp h\u1ED9i th\u1EA3o t\u1EC9nh t\xE1o su\u1ED1t 3 gi\u1EDD.",
+    relatedCategories: ["Coffee Pairing", "Croissants", "Savory Bakery"],
+    relatedOccasions: ["corporate-event", "grand-opening", "office-birthday"],
+    relatedProductKeywords: ["croissant", "quiche", "tea break", "tra"],
+    relatedToolsPath: "/office",
+    body: [
+      "V\u1EDBi khung ng\xE2n s\xE1ch 45.000\u0111\u201375.000\u0111/kh\xE1ch, m\u1ED7i ng\u01B0\u1EDDi n\xEAn c\xF3 2\u20133 mi\u1EBFng b\xE1nh mini c\u1EA7m tay s\u1EA1ch s\u1EBD (mini croissant, tart tr\xE1i c\xE2y, quiche m\u1EB7n) v\xE0 1 ph\u1EA7n \u0111\u1ED3 u\u1ED1ng l\u1EA1nh.",
+      "N\xEAn \u0111\u1EB7t giao tr\u01B0\u1EDBc gi\u1EDD ngh\u1EC9 gi\u1EA3i lao 30 ph\xFAt \u0111\u1EC3 \u0111\u1ED9i ng\u0169 v\u0103n ph\xF2ng b\xE0y khay \u0111\u1EB9p m\u1EAFt v\xE0 gi\u1EEF \u0111\u01B0\u1EE3c \u0111\u1ED9 gi\xF2n c\u1EE7a v\u1ECF b\xE1nh ng\xE0n l\u1EDBp.",
+      "Doanh nghi\u1EC7p t\u1ED5 ch\u1EE9c h\u1ECDp \u0111\u1ECBnh k\u1EF3 h\u1EB1ng tu\u1EA7n c\xF3 th\u1EC3 chuy\u1EC3n sang g\xF3i giao \u0111\u1ECBnh k\u1EF3 \u0111\u1EC3 ti\u1EBFt ki\u1EC7m th\u1EDDi gian \u0111\u1EB7t l\u1EA1i v\xE0 xu\u1EA5t h\xF3a \u0111\u01A1n VAT t\u1EADp trung."
+    ]
+  },
+  {
+    id: "art-fefo-food-passport",
+    slug: "food-passport-qr-va-kho-lanh-an-toan-thuc-pham",
+    titleVi: "M\xE3 QR Food Passport & kho FEFO: C\xE1ch \u0111\u1ECDc th\xF4ng tin an to\xE0n th\u1EF1c ph\u1EA9m tr\u01B0\u1EDBc khi \u0111\u1EB7t b\xE1nh",
+    category: "An to\xE0n th\u1EF1c ph\u1EA9m",
+    readMinutes: 5,
+    author: "\u0110\u1ED9i ng\u0169 QA/QC BAKERA",
+    date: "2026-12-05",
+    imageUrl: "/images/gift-box.jpg",
+    excerpt: "Hi\u1EC3u r\xF5 ng\xE0y s\u1EA3n xu\u1EA5t, h\u1EA1n s\u1EED d\u1EE5ng, c\u1EA3nh b\xE1o d\u1ECB \u1EE9ng gluten/b\u01A1 s\u1EEFa/h\u1EA1t v\xE0 \u0111i\u1EC1u ki\u1EC7n b\u1EA3o qu\u1EA3n l\u1EA1nh cho t\u1EEBng d\xF2ng b\xE1nh.",
+    relatedCategories: ["Gift Boxes", "Seasonal Specials", "Healthy & Vegan"],
+    relatedOccasions: ["tet", "mid-autumn", "mothers-day"],
+    relatedProductKeywords: ["healthy", "vegan", "hop qua", "tart"],
+    body: [
+      "M\u1ED7i l\xF4 b\xE1nh t\u01B0\u01A1i tr\xEAn h\u1EC7 th\u1ED1ng c\xF3 th\u1EC3 g\u1EAFn m\xE3 QR Food Passport gi\xFAp kh\xE1ch h\xE0ng tra c\u1EE9u xu\u1EA5t x\u1EE9 nguy\xEAn li\u1EC7u, h\u1EA1n s\u1EED d\u1EE5ng v\xE0 nhi\u1EC7t \u0111\u1ED9 b\u1EA3o qu\u1EA3n ngay tr\xEAn \u0111i\u1EC7n tho\u1EA1i.",
+      "N\u1EBFu trong gia \u0111\xECnh c\xF3 ng\u01B0\u1EDDi d\u1ECB \u1EE9ng s\u1EEFa, tr\u1EE9ng, gluten ho\u1EB7c c\xE1c lo\u1EA1i h\u1EA1t, h\xE3y ki\u1EC3m tra nh\xE3n d\u1ECB \u1EE9ng tr\u01B0\u1EDBc khi th\xEAm v\xE0o gi\u1ECF v\xE0 trao \u0111\u1ED5i tr\u1EF1c ti\u1EBFp v\u1EDBi ti\u1EC7m b\xE1nh.",
+      "Kho xu\u1EA5t h\xE0ng theo nguy\xEAn t\u1EAFc FEFO (h\u1EBFt h\u1EA1n tr\u01B0\u1EDBc xu\u1EA5t tr\u01B0\u1EDBc) gi\xFAp b\xE1nh \u0111\u1EBFn tay kh\xE1ch lu\xF4n \u0111\u1EA1t \u0111\u1ED9 t\u01B0\u01A1i t\u1ED1i \u01B0u v\xE0 gi\u1EA3m l\xE3ng ph\xED th\u1EF1c ph\u1EA9m."
+    ]
+  }
+];
+var DEFAULT_COMMERCE_GRAPH_EDGES = [
+  { id: "edg-1", fromType: "Category", fromId: "Celebration Cakes", relation: "COMPLEMENTS", toType: "Category", toId: "Party Accessories", source: "auto_rule", weight: 95, status: "active", validUntil: null, displayRule: "Always on product detail & cart", labelVi: "G\u1EE3i \xFD k\u1EBFt h\u1EE3p" },
+  { id: "edg-2", fromType: "Category", fromId: "Celebration Cakes", relation: "CUSTOMIZABLE_WITH", toType: "CakeTemplate", toId: "cake-studio", source: "admin_manual", weight: 92, status: "active", validUntil: null, displayRule: "Show Cake Studio CTA", labelVi: "Thi\u1EBFt k\u1EBF ri\xEAng 3D" },
+  { id: "edg-3", fromType: "Category", fromId: "Mousse Cakes", relation: "COMPLEMENTS", toType: "Category", toId: "Gift Boxes", source: "auto_rule", weight: 88, status: "active", validUntil: null, displayRule: "Gift & anniversary context", labelVi: "G\u1EE3i \xFD k\u1EBFt h\u1EE3p" },
+  { id: "edg-4", fromType: "Category", fromId: "Croissants", relation: "COMPLEMENTS", toType: "Category", toId: "Coffee Pairing", source: "auto_rule", weight: 90, status: "active", validUntil: null, displayRule: "Breakfast & coffee pairing", labelVi: "G\u1EE3i \xFD k\u1EBFt h\u1EE3p" },
+  { id: "edg-5", fromType: "Category", fromId: "Sourdough", relation: "SUBSCRIBE_TO", toType: "Subscription", toId: "weekly-bread", source: "admin_manual", weight: 85, status: "active", validUntil: null, displayRule: "Repeat purchase suggestion", labelVi: "\u0110\u1EB7t \u0111\u1ECBnh k\u1EF3 h\xE0ng tu\u1EA7n" },
+  { id: "edg-6", fromType: "Category", fromId: "Coffee Pairing", relation: "PART_OF_BUNDLE", toType: "Bundle", toId: "office-combos", source: "auto_rule", weight: 91, status: "active", validUntil: null, displayRule: "Corporate & tea break discovery", labelVi: "Combo v\u0103n ph\xF2ng" },
+  { id: "edg-7", fromType: "Occasion", fromId: "birthday", relation: "SUITABLE_FOR", toType: "Category", toId: "Celebration Cakes", source: "content_tag", weight: 98, status: "active", validUntil: null, displayRule: "Moments landing page", labelVi: "Ph\xF9 h\u1EE3p d\u1ECBp sinh nh\u1EADt" },
+  { id: "edg-8", fromType: "Occasion", fromId: "wedding", relation: "SUITABLE_FOR", toType: "Service", toId: "event-catering", source: "content_tag", weight: 94, status: "active", validUntil: null, displayRule: "Wedding & large event", labelVi: "D\u1ECBch v\u1EE5 ti\u1EC7c c\u01B0\u1EDBi" },
+  { id: "edg-9", fromType: "Category", fromId: "Tarts", relation: "SIMILAR_TO", toType: "Category", toId: "Mousse Cakes", source: "auto_rule", weight: 80, status: "active", validUntil: null, displayRule: "Dessert alternatives", labelVi: "L\u1EF1a ch\u1ECDn t\u01B0\u01A1ng t\u1EF1" },
+  { id: "edg-10", fromType: "Category", fromId: "Healthy & Vegan", relation: "FEATURED_IN", toType: "Article", toId: "art-fefo-food-passport", source: "content_tag", weight: 84, status: "active", validUntil: null, displayRule: "Content commerce block", labelVi: "\u0110\u1ECDc c\u1EA9m nang li\xEAn quan" }
+];
+function recommendProducts(source, catalog, ctx = {}) {
+  const limit = Math.min(Math.max(ctx.limit ?? 8, 1), 24);
+  const srcTokens = source ? new Set(normalizeSearchText(`${source.name} ${source.subCategory} ${source.category}`).split(" ").filter((w) => w.length > 2)) : /* @__PURE__ */ new Set();
+  const favCats = new Set(ctx.favoriteCategories || []);
+  const recentSlugs = new Set(ctx.recentlyViewedSlugs || []);
+  const activeCity = ctx.city ? normalizeSearchText(ctx.city) : "";
+  const scored = [];
+  for (const cand of catalog) {
+    if (!cand.isActive || cand.stockQty <= 0) continue;
+    if (source && cand.slug === source.slug) continue;
+    if (ctx.excludeSlug && cand.slug === ctx.excludeSlug) continue;
+    if (source && !source.isB2B && cand.isB2B) continue;
+    let score = 0;
+    const reasons = [];
+    if (source) {
+      if (cand.category === source.category) {
+        score += 32;
+        reasons.push("C\xF9ng danh m\u1EE5c");
+      }
+      if (cand.organizationId === source.organizationId) {
+        score += 14;
+        reasons.push("C\xF9ng ti\u1EC7m b\xE1nh");
+      }
+      const ratio = cand.priceVnd / Math.max(1, source.priceVnd);
+      if (ratio >= 0.65 && ratio <= 1.35) {
+        score += 16;
+        if (!reasons.length) reasons.push("C\xF9ng m\u1EE9c gi\xE1");
+      }
+      const candTokens = normalizeSearchText(`${cand.name} ${cand.subCategory}`).split(" ");
+      let overlap = 0;
+      for (const w of candTokens) {
+        if (w.length > 2 && srcTokens.has(w)) overlap++;
+      }
+      if (overlap > 0) {
+        score += Math.min(20, overlap * 5);
+        reasons.push("C\xF9ng h\u01B0\u01A1ng v\u1ECB");
+      }
+      if (source.occasionTags?.length && cand.occasionTags?.some((o) => source.occasionTags?.includes(o))) {
+        score += 14;
+        reasons.push("C\xF9ng d\u1ECBp l\u1EC5");
+      }
+    } else {
+      score += cand.isFeatured ? 22 : 8;
+    }
+    if (activeCity && normalizeSearchText(cand.bakeryCity) === activeCity) {
+      score += 18;
+      reasons.push("Giao g\u1EA7n b\u1EA1n");
+    }
+    if (ctx.occasionSlug && cand.occasionTags?.includes(ctx.occasionSlug)) {
+      score += 24;
+      reasons.push("Ph\xF9 h\u1EE3p d\u1ECBp \u0111\xE3 ch\u1ECDn");
+    }
+    if (favCats.has(cand.category)) {
+      score += 12;
+      reasons.push("H\u1EE3p s\u1EDF th\xEDch");
+    }
+    if (ctx.preferredBudgetMaxVnd && cand.priceVnd <= ctx.preferredBudgetMaxVnd) {
+      score += 8;
+    }
+    if (recentSlugs.has(cand.slug)) {
+      score -= 10;
+    }
+    if (cand.isRescueEligible) score += 5;
+    if (cand.sameDayEligible) score += 4;
+    if (score > 0) {
+      scored.push({
+        ...cand,
+        matchScore: score,
+        reasonLabelVi: reasons[0] || "G\u1EE3i \xFD k\u1EBFt h\u1EE3p"
+      });
+    }
+  }
+  return scored.sort((a, b) => b.matchScore - a.matchScore || b.rating - a.rating).slice(0, limit);
+}
+function getSmartUpsells(product) {
+  const basePrice = Math.max(2e4, product.priceVnd);
+  const isCake = /cake|mousse|tart/i.test(product.category);
+  const out = [];
+  if (isCake) {
+    const largerDelta = Math.round(basePrice * 0.35 / 1e3) * 1e3;
+    out.push({
+      id: `up-size-${product.slug}`,
+      type: "larger_size",
+      titleVi: `N\xE2ng size l\u1EDBn h\u01A1n (+${Math.max(4, (product.servings || 6) * 0.5)} ph\u1EA7n)`,
+      benefitVi: "Ph\xF9 h\u1EE3p ti\u1EC7c \u0111\xF4ng ng\u01B0\u1EDDi h\u01A1n, ti\u1EBFt ki\u1EC7m ~15% tr\xEAn m\u1ED7i kh\u1EA9u ph\u1EA7n.",
+      priceDeltaVnd: largerDelta,
+      resultingPriceVnd: basePrice + largerDelta,
+      termsVi: "X\xE1c nh\u1EADn l\u1EA1i k\xEDch th\u01B0\u1EDBc v\u1EDBi ti\u1EC7m khi \u0111\u1EB7t."
+    });
+    out.push({
+      id: `up-custom-${product.slug}`,
+      type: "custom_decor",
+      titleVi: "Thi\u1EBFt k\u1EBF ri\xEAng 3D trong Cake Studio",
+      benefitVi: "T\u1EF1 ch\u1ECDn d\xE1ng b\xE1nh, t\u1EA7ng, m\xE0u kem, l\u1EDDi ch\xFAc v\xE0 ph\u1EE5 ki\u1EC7n \xE1nh v\xE0ng.",
+      priceDeltaVnd: 0,
+      resultingPriceVnd: basePrice,
+      termsVi: "B\xE1o gi\xE1 cu\u1ED1i c\xF9ng do ti\u1EC7m x\xE1c nh\u1EADn tr\u01B0\u1EDBc khi l\xE0m.",
+      targetPath: "/cake-studio"
+    });
+  }
+  out.push({
+    id: `up-gift-${product.slug}`,
+    type: "gift_box",
+    titleVi: "N\xE2ng c\u1EA5p H\u1ED9p qu\xE0 V\xE0ng Kem & thi\u1EC7p vi\u1EBFt tay",
+    benefitVi: "T\xFAi gi\u1EEF nhi\u1EC7t sang tr\u1ECDng, ruy b\u0103ng l\u1EE5a v\xE0 thi\u1EC7p l\u1EDDi ch\xFAc ri\xEAng.",
+    priceDeltaVnd: 35e3,
+    resultingPriceVnd: basePrice + 35e3,
+    termsVi: "C\xF3 th\u1EC3 ch\u1ECDn ngay \u1EDF t\xF9y ch\u1ECDn quy c\xE1ch b\xEAn tr\xEAn."
+  });
+  if (!isCake || basePrice < 28e4) {
+    const subPrice = Math.round(basePrice * 4 * 0.9 / 1e3) * 1e3;
+    out.push({
+      id: `up-sub-${product.slug}`,
+      type: "subscription",
+      titleVi: "G\xF3i giao \u0111\u1ECBnh k\u1EF3 4 tu\u1EA7n (ti\u1EBFt ki\u1EC7m tham kh\u1EA3o 10%)",
+      benefitVi: "Ch\u1EE7 \u0111\u1ED9ng \u0111\u1ED5i ng\xE0y, t\u1EA1m d\u1EEBng ho\u1EB7c h\u1EE7y b\u1EA5t k\u1EF3 l\xFAc n\xE0o.",
+      priceDeltaVnd: subPrice - basePrice,
+      resultingPriceVnd: subPrice,
+      termsVi: "Kh\xF4ng t\u1EF1 \u0111\u1ED9ng tr\u1EEB ti\u1EC1n khi ch\u01B0a x\xE1c nh\u1EADn k\u1EF3 giao.",
+      targetPath: "/subscriptions"
+    });
+  }
+  return out;
+}
+function getSmartCrossSells(product, catalog, limit = 4) {
+  const cat = product.category;
+  const targetCats = cat === "Celebration Cakes" ? ["Party Accessories", "Cookies", "Gift Boxes"] : cat === "Mousse Cakes" || cat === "Tarts" ? ["Coffee Pairing", "Gift Boxes", "Party Accessories"] : cat === "Croissants" || cat === "Baguettes" || cat === "Sourdough" ? ["Coffee Pairing", "Cookies", "Healthy & Vegan"] : cat === "Coffee Pairing" ? ["Savory Bakery", "Croissants", "Gift Boxes"] : ["Gift Boxes", "Party Accessories", "Coffee Pairing"];
+  const results = [];
+  for (const tCat of targetCats) {
+    const match = catalog.find(
+      (p) => p.isActive && !p.isB2B && p.stockQty > 0 && p.category === tCat && p.slug !== product.slug && !results.some((r) => r.slug === p.slug)
+    );
+    if (match) results.push(match);
+    if (results.length >= limit) break;
+  }
+  return results;
+}
+function getRelatedArticles(category, limit = 3) {
+  const direct = CONTENT_COMMERCE_ARTICLES.filter((a) => a.relatedCategories.includes(category));
+  const rest = CONTENT_COMMERCE_ARTICLES.filter((a) => !a.relatedCategories.includes(category));
+  return [...direct, ...rest].slice(0, limit);
+}
+function getCategoryDiscovery360(categoryId, catalog, bakeries) {
+  const catDef = MARKETPLACE_CATEGORIES.find((c) => c.id === categoryId) || MARKETPLACE_CATEGORIES[0];
+  const groups = MARKETPLACE_GROUPS_32.filter(
+    (g) => categoryId === "all" ? g.audience === "consumer" : g.marketplaceCategory === categoryId
+  );
+  const subCategories = groups.flatMap((g) => g.subCategories.map((sc) => ({ ...sc, groupId: g.id })));
+  const relatedCategories = MARKETPLACE_CATEGORIES.filter(
+    (c) => c.id !== "all" && c.id !== categoryId && !c.isB2B
+  ).slice(0, 6);
+  const matchingProducts = categoryId === "all" ? catalog.filter((p) => !p.isB2B) : catalog.filter((p) => p.category === categoryId);
+  const bakerySlugs = new Set(matchingProducts.slice(0, 120).map((p) => p.bakerySlug));
+  const specializedBakeries = bakeries.filter((b) => bakerySlugs.has(b.slug) || categoryId === "all" && ["bakery", "home_baker"].includes(b.businessType)).slice(0, 6);
+  const collections = getOccasionCollections().filter((col) => {
+    const occ = MOMENT_OCCASIONS.find((o) => o.slug === col.occasionSlug);
+    return categoryId === "all" || occ?.recommendedCategory === categoryId;
+  }).slice(0, 4);
+  const occasions = MOMENT_OCCASIONS.filter(
+    (o) => categoryId === "all" || o.recommendedCategory === categoryId
+  ).slice(0, 6);
+  const officeCombos = categoryId === "Coffee Pairing" || categoryId === "all" ? getOfficeCombos().slice(0, 4) : [];
+  const articles = getRelatedArticles(categoryId, 3);
+  const prices = matchingProducts.map((p) => p.priceVnd);
+  const minPrice = prices.length ? Math.min(...prices) : 0;
+  const maxPrice = prices.length ? Math.max(...prices) : 0;
+  return {
+    category: catDef,
+    subCategories: subCategories.slice(0, 15),
+    relatedCategories,
+    specializedBakeries,
+    collections,
+    occasions,
+    officeCombos,
+    articles,
+    totalProducts: matchingProducts.length,
+    priceRangeVnd: { min: minPrice, max: maxPrice }
+  };
+}
+
+// src/domain/experienceConfig.ts
+function resolveExperienceMode(env) {
+  const raw = (env.BAKERA_MODE || env.EXPERIENCE_MODE || "").trim().toUpperCase();
+  if (raw === "PRODUCTION" || env.COMMERCIAL_PRODUCTION === "true") return "PRODUCTION";
+  if (raw === "STAGING") return "STAGING";
+  return "EXPERIENCE";
+}
+var EXPERIENCE_ROLE_CARDS = [
+  {
+    id: "consumer",
+    roleId: "consumer",
+    titleVi: "Ng\u01B0\u1EDDi ti\xEAu d\xF9ng",
+    subtitleVi: "Kh\xE1m ph\xE1 ch\u1EE3 b\xE1nh, \u0111\u1EB7t b\xE1nh sinh nh\u1EADt, mua k\xE8m ph\u1EE5 ki\u1EC7n & t\xEDch \u0111i\u1EC3m demo.",
+    entryPath: "/market",
+    secondaryPaths: [
+      { label: "D\u1ECBp \u0111\u1EB7c bi\u1EC7t", to: "/moments/birthday" },
+      { label: "Y\xEAu th\xEDch & L\u1ECBch", to: "/favorites" }
+    ],
+    scenarios: ["T\xECm b\xE1nh theo h\u01B0\u01A1ng v\u1ECB & kho\u1EA3ng gi\xE1", "N\xE2ng c\u1EA5p h\u1ED9p qu\xE0 / ch\u1ECDn n\u1EBFn mua k\xE8m", "Thanh to\xE1n t\xE1ch \u0111\u01A1n \u0111a ti\u1EC7m b\xE1nh"],
+    badgeColor: "bg-[#FFF6E5] text-[#8F651D]"
+  },
+  {
+    id: "corporate",
+    roleId: "wholesale_buyer",
+    titleVi: "Kh\xE1ch h\xE0ng Doanh nghi\u1EC7p",
+    subtitleVi: "\u0110\u1EB7t Tea Break v\u0103n ph\xF2ng 10\u2013100+ kh\xE1ch, l\u1ECBch \u0111\u1ECBnh k\u1EF3 & h\xF3a \u0111\u01A1n VAT.",
+    entryPath: "/office",
+    secondaryPaths: [
+      { label: "Qu\xE0 doanh nghi\u1EC7p", to: "/corporate-gifts" },
+      { label: "\u0110\u1EB7t \u0111\u1ECBnh k\u1EF3", to: "/subscriptions" }
+    ],
+    scenarios: ["L\u1ECDc combo 30 kh\xE1ch / Tea Break", "G\u1EEDi y\xEAu c\u1EA7u b\xE1o gi\xE1 \u0111a \u0111\u1ECBa ch\u1EC9", "Thi\u1EBFt l\u1EADp g\xF3i giao tu\u1EA7n th\u1EE9 2 & 4"],
+    badgeColor: "bg-[#EDF3EE] text-[#35483D]"
+  },
+  {
+    id: "home_baker",
+    roleId: "home_baker",
+    titleVi: "Ng\u01B0\u1EDDi l\xE0m b\xE1nh t\u1EA1i nh\xE0",
+    subtitleVi: "B\xE1n b\xE1nh theo m\u1EBB, b\u1EA3o v\u1EC7 \u0111\u1ECBa ch\u1EC9 ri\xEAng t\u01B0 tr\xEAn b\u1EA3n \u0111\u1ED3 & nh\u1EADn \u0111\u01A1n b\xE1nh \u0111\u1EB7t.",
+    entryPath: "/workspace/dashboard",
+    secondaryPaths: [
+      { label: "B\u1EA3n \u0111\u1ED3 ti\u1EC7m", to: "/map" },
+      { label: "\u0110\u1EA5u th\u1EA7u b\xE1nh ri\xEAng", to: "/cake-request" }
+    ],
+    scenarios: ["Nh\u1EADn y\xEAu c\u1EA7u b\xE1o gi\xE1 b\xE1nh thi\u1EBFt k\u1EBF 3D", "Ki\u1EC3m tra che \u0111\u1ECBa ch\u1EC9 ch\xEDnh x\xE1c c\xF4ng khai", "Qu\u1EA3n l\xFD l\u1ECBch s\u1EA3n xu\u1EA5t m\u1EBB nh\u1ECF"],
+    badgeColor: "bg-[#F5EDE1] text-[#543724]"
+  },
+  {
+    id: "bakery_owner",
+    roleId: "bakery_owner",
+    titleVi: "Ch\u1EE7 ti\u1EC7m b\xE1nh (ERP & POS)",
+    subtitleVi: "V\u1EADn h\xE0nh qu\u1EA7y POS, \u0111\u01A1n 16 tr\u1EA1ng th\xE1i, kho FEFO, c\xF4ng th\u1EE9c COGS & t\u0103ng tr\u01B0\u1EDFng.",
+    entryPath: "/workspace/dashboard",
+    secondaryPaths: [
+      { label: "B\xE1n h\xE0ng POS", to: "/workspace/pos" },
+      { label: "T\u0103ng tr\u01B0\u1EDFng & Graph", to: "/workspace/growth" }
+    ],
+    scenarios: ["T\u1EA1o \u0111\u01A1n qu\u1EA7y POS & tr\u1EEB kho l\xF4 FEFO", "T\xEDnh gi\xE1 v\u1ED1n ph\xE2n bi\u1EC7t Margin vs Markup", "C\u1EA5u h\xECnh g\u1EE3i \xFD mua k\xE8m & chi\u1EBFn d\u1ECBch"],
+    badgeColor: "bg-[#2A1C12] text-[#F6E4B4]"
+  },
+  {
+    id: "bakery_chain",
+    roleId: "enterprise_manager",
+    titleVi: "Chu\u1ED7i th\u01B0\u01A1ng hi\u1EC7u b\xE1nh",
+    subtitleVi: "\u0110i\u1EC1u ph\u1ED1i nhi\u1EC1u chi nh\xE1nh, ph\xE2n t\xEDch BI, nh\u01B0\u1EE3ng quy\u1EC1n & chi\u1EBFn d\u1ECBch to\xE0n chu\u1ED7i.",
+    entryPath: "/workspace/analytics",
+    secondaryPaths: [
+      { label: "Nh\u01B0\u1EE3ng quy\u1EC1n", to: "/franchise" },
+      { label: "C\xE0i \u0111\u1EB7t chi nh\xE1nh", to: "/workspace/settings" }
+    ],
+    scenarios: ["So s\xE1nh doanh thu & Attach Rate", "Ki\u1EC3m tra chu\u1EA9n QC & Food Passport", "Ph\xE2n b\u1ED5 khuy\u1EBFn m\xE3i theo khu v\u1EF1c"],
+    badgeColor: "bg-[#35483D] text-[#FFFDF8]"
+  },
+  {
+    id: "supplier",
+    roleId: "supplier",
+    titleVi: "Nh\xE0 cung c\u1EA5p Nguy\xEAn li\u1EC7u & Bao b\xEC",
+    subtitleVi: "Ch\xE0o s\u1EC9 b\u1ED9t m\xEC, b\u01A1 s\u1EEFa, socola, h\u1ED9p b\xE1nh & nh\u1EADn RFQ t\u1EEB ti\u1EC7m.",
+    entryPath: "/suppliers",
+    secondaryPaths: [
+      { label: "Ch\u1EE3 s\u1EC9 B2B", to: "/wholesale" },
+      { label: "Thi\u1EBFt b\u1ECB l\xF2 n\u01B0\u1EDBng", to: "/equipment" }
+    ],
+    scenarios: ["Xem y\xEAu c\u1EA7u b\xE1o gi\xE1 nguy\xEAn li\u1EC7u s\u1EC9", "Qu\u1EA3n l\xFD b\u1EA3ng gi\xE1 theo MOQ", "K\u1EBFt n\u1ED1i chu\u1ED7i cung \u1EE9ng l\u1EA1nh"],
+    badgeColor: "bg-[#F5EDE1] text-[#3F281A]"
+  },
+  {
+    id: "event_partner",
+    roleId: "event_organizer",
+    titleVi: "\u0110\u1ED1i t\xE1c S\u1EF1 ki\u1EC7n & Ph\u1EE5 ki\u1EC7n",
+    subtitleVi: "K\u1EBFt n\u1ED1i Party Planner, ti\u1EC7c c\u01B0\u1EDBi, trang tr\xED b\xE0n ti\u1EC7c & combo nhi\u1EC1u nh\xE0 b\xE1n.",
+    entryPath: "/party-planner",
+    secondaryPaths: [
+      { label: "D\u1ECBch v\u1EE5 b\u1ED5 tr\u1EE3", to: "/services" },
+      { label: "Cake Studio 3D", to: "/cake-studio" }
+    ],
+    scenarios: ["T\xEDnh \u0111\u1ECBnh l\u01B0\u1EE3ng ti\u1EC7c 50 kh\xE1ch", "L\u01B0u k\u1EBF ho\u1EA1ch s\u1EF1 ki\u1EC7n & g\u1EAFn ph\u1EE5 ki\u1EC7n", "Chuy\u1EC3n th\xE0nh y\xEAu c\u1EA7u b\xE1o gi\xE1 tr\u1ECDn g\xF3i"],
+    badgeColor: "bg-[#FFF6E5] text-[#543724]"
+  },
+  {
+    id: "sales_staff",
+    roleId: "sales_staff",
+    titleVi: "Nh\xE2n vi\xEAn Kinh doanh / CSKH",
+    subtitleVi: "Theo d\xF5i \u0111\u01A1n h\xE0ng 16 tr\u1EA1ng th\xE1i, b\xE1o gi\xE1 b\xE1nh \u0111\u1EB7t & \u01B0u \u0111\xE3i kh\xE1ch quay l\u1EA1i.",
+    entryPath: "/workspace/orders",
+    secondaryPaths: [
+      { label: "M\xE3 khuy\u1EBFn m\xE3i", to: "/promotions" },
+      { label: "C\u1ED9ng \u0111\u1ED3ng", to: "/community" }
+    ],
+    scenarios: ["C\u1EADp nh\u1EADt tr\u1EA1ng th\xE1i giao l\u1EA1nh", "Ki\u1EC3m tra m\xE3 gi\u1EA3m gi\xE1 theo \u0111\u01A1n t\u1ED1i thi\u1EC3u", "H\u1ED7 tr\u1EE3 \u0111\u1EB7t l\u1EA1i \u0111\u01A1n c\u0169"],
+    badgeColor: "bg-[#EDF3EE] text-[#2A1C12]"
+  },
+  {
+    id: "accountant",
+    roleId: "accountant",
+    titleVi: "K\u1EBF to\xE1n & T\xE0i ch\xEDnh",
+    subtitleVi: "\u0110\u1ED1i so\xE1t d\xF2ng ti\u1EC1n, t\xE1ch ph\xED giao t\u1EEBng nh\xE0 b\xE1n, h\xF3a \u0111\u01A1n & b\xE1o c\xE1o l\xE3i l\u1ED7.",
+    entryPath: "/workspace/finance",
+    secondaryPaths: [
+      { label: "Ph\xE2n t\xEDch doanh thu", to: "/workspace/analytics" },
+      { label: "C\xF4ng c\u1EE5 t\xEDnh Margin", to: "/tools" }
+    ],
+    scenarios: ["\u0110\u1ED1i so\xE1t \u0111\u01A1n t\xE1ch nhi\u1EC1u nh\xE0 b\xE1n", "Xem chi ph\xED nguy\xEAn li\u1EC7u & hao h\u1EE5t", "Ki\u1EC3m th\u1EED m\xF4 ph\u1ECFng h\xF3a \u0111\u01A1n & ho\xE0n ti\u1EC1n"],
+    badgeColor: "bg-[#F5EDE1] text-[#2A1C12]"
+  },
+  {
+    id: "demo_admin",
+    roleId: "super_administrator",
+    titleVi: "Qu\u1EA3n tr\u1ECB vi\xEAn Demo (C\xF4 l\u1EADp)",
+    subtitleVi: "Kh\u1EDFi t\u1EA1o d\u1EEF li\u1EC7u m\u1EABu, ki\u1EC3m tra tr\u1EA1ng th\xE1i c\u1EA5u h\xECnh 13 d\u1ECBch v\u1EE5 & ki\u1EC3m duy\u1EC7t.",
+    entryPath: "/admin",
+    secondaryPaths: [
+      { label: "T\u0103ng tr\u01B0\u1EDFng & Graph", to: "/workspace/growth" },
+      { label: "C\xE2y danh m\u1EE5c 520 m\xE3", to: "/taxonomy" }
+    ],
+    scenarios: ["Xem tr\u1EA1ng th\xE1i c\u1EA5u h\xECnh (\u1EA9n secret)", "Qu\u1EA3n l\xFD li\xEAn k\u1EBFt th\u1EE7 c\xF4ng Commerce Graph", "Ki\u1EC3m tra nh\u1EADt k\xFD b\u1EA3o m\u1EADt & quy\u1EC1n h\u1EA1n"],
+    badgeColor: "bg-[#543724] text-[#F6E4B4]"
+  }
+];
+var UNLOCKED_EXPERIENCE_MODULES = [
+  "Consumer Marketplace",
+  "Product Detail 360",
+  "Bakery Profile 360",
+  "Category Discovery 360",
+  "Geo Discovery 3.0 Map",
+  "Cake Studio 3.0 (3D)",
+  "Moments 360 (20 d\u1ECBp)",
+  "Party Planner & Bundle Builder",
+  "Office & Tea Break Commerce",
+  "Subscriptions",
+  "Promotions (50 m\xE3)",
+  "Favorites & Celebration Calendar",
+  "Loyalty Ledger (Demo)",
+  "Connected Commerce Graph",
+  "Smart Upsell & Cross-sell",
+  "Journal & Content Commerce",
+  "Seller Center & ERP",
+  "POS Qu\u1EA7y b\xE1n",
+  "\u0110\u01A1n h\xE0ng 16 tr\u1EA1ng th\xE1i",
+  "Inventory FEFO & QC Food Passport",
+  "Finance & Accounting",
+  "B2B Wholesale & Suppliers",
+  "OEM/ODM Factories",
+  "Franchise & Equipment",
+  "Academy & 40 Bakery Tools",
+  "Growth Management Workspace",
+  "Business Intelligence",
+  "Admin & Config Status Center"
+];
+function runServiceSimulation(service, outcome, amountVnd = 35e4) {
+  const refPrefix = service.slice(0, 3).toUpperCase();
+  const ref = `SIM-${refPrefix}-${Date.now().toString(36).toUpperCase()}`;
+  const latencyMs = outcome === "timeout" ? 12e3 : outcome === "failure" ? 420 : 185;
+  const outcomeLabels = {
+    success: `M\xF4 ph\u1ECFng TH\xC0NH C\xD4NG cho d\u1ECBch v\u1EE5 ${service.toUpperCase()} (${ref}). Kh\xF4ng ph\xE1t sinh giao d\u1ECBch ho\u1EB7c chi ph\xED th\u1EADt.`,
+    failure: `M\xF4 ph\u1ECFng TH\u1EA4T B\u1EA0I (l\u1ED7i ph\u1EA3n h\u1ED3i t\u1EEB \u0111\u1ED1i t\xE1c) cho ${service.toUpperCase()} (${ref}). H\u1EC7 th\u1ED1ng \u0111\xE3 gi\u1EEF nguy\xEAn tr\u1EA1ng th\xE1i an to\xE0n.`,
+    timeout: `M\xF4 ph\u1ECFng H\u1EBET TH\u1EDCI GIAN CH\u1EDC (Timeout 12s) cho ${service.toUpperCase()} (${ref}). S\u1EB5n s\xE0ng th\u1EED l\u1EA1i an to\xE0n v\u1EDBi Idempotency-Key.`,
+    cancel: `M\xF4 ph\u1ECFng H\u1EE6Y GIAO D\u1ECACH theo y\xEAu c\u1EA7u kh\xE1ch cho ${service.toUpperCase()} (${ref}).`,
+    refund: `M\xF4 ph\u1ECFng HO\xC0N TI\u1EC0N (${amountVnd.toLocaleString("vi-VN")}\u0111) cho ${service.toUpperCase()} (${ref}). Kh\xF4ng tr\u1EEB/c\u1ED9ng ti\u1EC1n th\u1EADt.`
+  };
+  return {
+    service,
+    outcome,
+    isSimulated: true,
+    referenceCode: ref,
+    latencyMs,
+    messageVi: outcomeLabels[outcome],
+    payload: {
+      service,
+      outcome,
+      amountVnd,
+      sandbox: true,
+      idempotentSafe: true
+    },
+    timestamp: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+function buildSystemConfigStatus(env) {
+  const has = (k) => Boolean(env[k] && String(env[k]).trim().length > 0);
+  const dbReady = has("DATABASE_URL") || has("SQL_HOST") && has("SQL_USER");
+  const payReady = has("PAYOS_CLIENT_ID") && has("PAYOS_API_KEY");
+  const emailReady = has("RESEND_API_KEY") || has("SMTP_HOST");
+  const aiReady = has("GEMINI_API_KEY");
+  const smsReady = has("SMS_API_KEY");
+  const storageReady = has("S3_BUCKET") || has("BLOB_READ_WRITE_TOKEN");
+  const deliveryReady = has("DELIVERY_API_KEY");
+  const mapsPaid = has("GOOGLE_MAPS_API_KEY") || has("MAPTILER_API_KEY");
+  return [
+    { id: "database", category: "Database", nameVi: "PostgreSQL / Cloud SQL", envVars: ["DATABASE_URL", "SQL_HOST", "SQL_USER", "SQL_PASSWORD", "SQL_DATABASE"], status: dbReady ? "configured" : "simulated", freeFirstFallbackVi: "Beta Demo Read-Only Catalog (3.000 SP / 500 ti\u1EC7m)", notesVi: "C\u1EA7n c\u1EA5u h\xECnh \u0111\u1EC3 b\u1EADt thanh to\xE1n & l\u01B0u \u0111\u01A1n h\xE0ng th\u01B0\u01A1ng m\u1EA1i th\u1EADt." },
+    { id: "auth", category: "Authentication", nameVi: "Firebase Auth & RS256 Verifier", envVars: ["FIREBASE_PROJECT_ID", "VITE_FIREBASE_API_KEY"], status: has("FIREBASE_PROJECT_ID") || has("VITE_FIREBASE_API_KEY") ? "configured" : "configured", freeFirstFallbackVi: "Pure Node.js RS256 verifier (kh\xF4ng c\u1EA7n firebase-admin)", notesVi: "X\xE1c th\u1EF1c JWT c\xF4ng khai qua JWKS Google chu\u1EA9n." },
+    { id: "storage", category: "Storage", nameVi: "L\u01B0u tr\u1EEF \u1EA3nh & h\u1ED3 s\u01A1 b\xE1nh", envVars: ["BLOB_READ_WRITE_TOKEN", "S3_BUCKET"], status: storageReady ? "configured" : "simulated", freeFirstFallbackVi: "\u1EA2nh chu\u1EA9n /images/*.jpg + xem tr\u01B0\u1EDBc \u1EA3nh t\u1EA3i l\xEAn c\u1EE5c b\u1ED9", notesVi: "\u0110\u1EC1 xu\u1EA5t Vercel Blob ho\u1EB7c Cloudflare R2 \u1EDF giai \u0111o\u1EA1n th\u01B0\u01A1ng m\u1EA1i." },
+    { id: "payment", category: "Payment", nameVi: "C\u1ED5ng thanh to\xE1n (PayOS / VietQR)", envVars: ["PAYOS_CLIENT_ID", "PAYOS_API_KEY", "PAYOS_CHECKSUM_KEY"], status: payReady ? "configured" : "simulated", freeFirstFallbackVi: "Service Simulation Engine (th\xE0nh c\xF4ng/l\u1ED7i/ho\xE0n ti\u1EC1n)", notesVi: "Kh\xF4ng tr\u1EEB ti\u1EC1n th\u1EADt trong ch\u1EBF \u0111\u1ED9 EXPERIENCE." },
+    { id: "email", category: "Email", nameVi: "Email x\xE1c nh\u1EADn \u0111\u01A1n & nh\u1EAFc l\u1ECBch", envVars: ["RESEND_API_KEY", "EMAIL_FROM"], status: emailReady ? "configured" : "simulated", freeFirstFallbackVi: "M\xF4 ph\u1ECFng g\u1EEDi email trong Experience Center", notesVi: "B\u1EADt tr\u01B0\u1EDBc khi nh\u1EADn \u0111\u01A1n th\u1EADt." },
+    { id: "sms", category: "SMS", nameVi: "SMS OTP & b\xE1o giao h\xE0ng", envVars: ["SMS_API_KEY", "SMS_BRANDNAME"], status: smsReady ? "configured" : "simulated", freeFirstFallbackVi: "M\xF4 ph\u1ECFng SMS sandbox", notesVi: "T\xF9y ch\u1ECDn cho giai \u0111o\u1EA1n v\u1EADn h\xE0nh l\u1EDBn." },
+    { id: "ai", category: "AI", nameVi: "G\u1EE3i \xFD Concept b\xE1nh & AI Assistant", envVars: ["GEMINI_API_KEY"], status: aiReady ? "configured" : "simulated", freeFirstFallbackVi: "Rule-based Concept & Recommendation Engine mi\u1EC5n ph\xED", notesVi: "Cake Studio ho\u1EA1t \u0111\u1ED9ng \u0111\u1EA7y \u0111\u1EE7 kh\xF4ng c\u1EA7n API tr\u1EA3 ph\xED." },
+    { id: "map", category: "Map", nameVi: "B\u1EA3n \u0111\u1ED3 Geo Discovery 3.0", envVars: ["MAPTILER_API_KEY", "GOOGLE_MAPS_API_KEY"], status: mapsPaid ? "configured" : "simulated", freeFirstFallbackVi: "MapLibre + OpenFreeMap/OSM + danh s\xE1ch ti\u1EC7m d\u1EF1 ph\xF2ng", notesVi: "Kh\xF4ng b\u1EAFt bu\u1ED9c API key tr\u1EA3 ph\xED." },
+    { id: "delivery", category: "Delivery", nameVi: "\u0110\u1ED1i t\xE1c giao l\u1EA1nh (Ahamove/Lalamove)", envVars: ["DELIVERY_API_KEY", "DELIVERY_WEBHOOK_SECRET"], status: deliveryReady ? "configured" : "simulated", freeFirstFallbackVi: "T\xEDnh ph\xED kho\u1EA3ng c\xE1ch Haversine + m\xF4 ph\u1ECFng tr\u1EA1ng th\xE1i", notesVi: "\u0110\u1EA5u n\u1ED1i khi k\xFD h\u1EE3p \u0111\u1ED3ng v\u1EADn chuy\u1EC3n." },
+    { id: "analytics", category: "Analytics", nameVi: "Ph\xE2n t\xEDch h\xE0nh vi & BI", envVars: ["VITE_GA4_MEASUREMENT_ID"], status: has("VITE_GA4_MEASUREMENT_ID") ? "configured" : "simulated", freeFirstFallbackVi: "Local privacy-safe event tracker t\xF4n tr\u1ECDng opt-out", notesVi: "Ghi r\xF5 ngu\u1ED3n demo tr\xEAn b\xE1o c\xE1o." },
+    { id: "monitoring", category: "Monitoring", nameVi: "Gi\xE1m s\xE1t l\u1ED7i & hi\u1EC7u n\u0103ng", envVars: ["SENTRY_DSN"], status: has("SENTRY_DSN") ? "configured" : "missing", freeFirstFallbackVi: "Log c\u1EA5u tr\xFAc ph\xEDa m\xE1y ch\u1EE7 & ki\u1EC3m tra /api/health", notesVi: "Khuy\u1EBFn ngh\u1ECB th\xEAm Sentry khi ra m\u1EAFt r\u1ED9ng r\xE3i." },
+    { id: "domain", category: "Domain", nameVi: "T\xEAn mi\u1EC1n & HTTPS", envVars: ["APP_URL", "VERCEL_URL"], status: has("APP_URL") || has("VERCEL_URL") ? "configured" : "missing", freeFirstFallbackVi: "bakera-beta.vercel.app", notesVi: "C\u1EA5u h\xECnh APP_URL \u0111\u1EC3 \u0111\u1ED3ng b\u1ED9 canonical & sitemap." },
+    { id: "seo", category: "SEO", nameVi: "Sitemap XML, Hreflang & JSON-LD", envVars: ["APP_URL"], status: "configured", freeFirstFallbackVi: "/sitemap.xml, /robots.txt, JSON-LD \u0111\u1ED9ng ph\xEDa client", notesVi: "T\u1EF1 \u0111\u1ED9ng ch\u1EB7n index c\xE1c trang admin/workspace/experience." }
+  ];
+}
+
 // src/db/seedScale.ts
-import "dotenv/config";
 import { eq as eq2 } from "drizzle-orm";
 var STAGE_CONFIGS = {
   A: { stage: "A", bakeries: 60, suppliers: 30, branches: 100, products: 600 },
@@ -3694,17 +4191,20 @@ async function runScaleSeed(stage) {
   }
   return { stage, insertedOrganizations, insertedBranches, insertedProducts };
 }
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const stageArg = process.argv.find((a) => a.startsWith("--stage="))?.split("=")[1];
-  const confirmed = process.argv.includes("--confirm-demo");
-  if (!confirmed || stageArg !== "A" && stageArg !== "B") {
-    console.error("Usage: npx tsx src/db/seedScale.ts --stage=A|B --confirm-demo");
-    process.exit(1);
-  }
-  runScaleSeed(stageArg).then((res) => {
+var isDirectCli = typeof process !== "undefined" && Array.isArray(process.argv) && typeof process.argv[1] === "string" && process.argv[1].endsWith("seedScale.ts") && import.meta.url === `file://${process.argv[1]}`;
+if (isDirectCli) {
+  (async () => {
+    await import("dotenv/config");
+    const stageArg = process.argv.find((a) => a.startsWith("--stage="))?.split("=")[1];
+    const confirmed = process.argv.includes("--confirm-demo");
+    if (!confirmed || stageArg !== "A" && stageArg !== "B") {
+      console.error("Usage: npx tsx src/db/seedScale.ts --stage=A|B --confirm-demo");
+      process.exit(1);
+    }
+    const res = await runScaleSeed(stageArg);
     console.log("BAKERA deterministic scale seed complete:", res);
     process.exit(0);
-  }).catch((err) => {
+  })().catch((err) => {
     console.error(err);
     process.exit(1);
   });
@@ -6130,6 +6630,310 @@ function createApp() {
       }
     }
   );
+  const manualGraphEdges = [...DEFAULT_COMMERCE_GRAPH_EDGES];
+  app.get("/api/experience/config", (_req, res) => {
+    const mode = resolveExperienceMode(process.env);
+    res.json({
+      mode,
+      allFeaturesUnlocked: mode !== "PRODUCTION",
+      allowDemoRoleSwitch: mode !== "PRODUCTION",
+      unlockedModulesCount: UNLOCKED_EXPERIENCE_MODULES.length,
+      unlockedModules: UNLOCKED_EXPERIENCE_MODULES,
+      roleCards: EXPERIENCE_ROLE_CARDS,
+      noteVi: mode === "PRODUCTION" ? "Ch\u1EBF \u0111\u1ED9 PRODUCTION \u0111ang b\u1EADt \u2014 quy\u1EC1n qu\u1EA3n tr\u1ECB v\xE0 thanh to\xE1n \u0111\u01B0\u1EE3c b\u1EA3o v\u1EC7 ch\u1EB7t ch\u1EBD." : "Ch\u1EBF \u0111\u1ED9 EXPERIENCE \u2014 to\xE0n b\u1ED9 t\xEDnh n\u0103ng \u0111\u01B0\u1EE3c m\u1EDF \u0111\u1EC3 tr\u1EA3i nghi\u1EC7m tr\xEAn d\u1EEF li\u1EC7u demo c\xF4 l\u1EADp. Kh\xF4ng ph\xE1t sinh giao d\u1ECBch th\u1EADt."
+    });
+  });
+  app.get("/api/admin/system-config", optionalAuth, (req, res) => {
+    const mode = resolveExperienceMode(process.env);
+    const isAdmin = req.activeRole === "super_administrator" || req.activeRole === "bakery_owner";
+    if (mode === "PRODUCTION" && !isAdmin) {
+      res.status(403).json({ error: "Y\xEAu c\u1EA7u quy\u1EC1n qu\u1EA3n tr\u1ECB h\u1EC7 th\u1ED1ng.", code: "FORBIDDEN" });
+      return;
+    }
+    const items = buildSystemConfigStatus(process.env);
+    res.json({
+      mode,
+      totalServices: items.length,
+      configuredCount: items.filter((i) => i.status === "configured").length,
+      simulatedCount: items.filter((i) => i.status === "simulated").length,
+      missingCount: items.filter((i) => i.status === "missing").length,
+      services: items,
+      secretsExposed: false
+    });
+  });
+  const SimulateServiceSchema = z.object({
+    service: z.enum(["payment", "email", "sms", "push", "delivery", "ai", "invoice", "webhook", "storage"]),
+    outcome: z.enum(["success", "failure", "timeout", "cancel", "refund"]).default("success"),
+    amountVnd: z.number().int().min(0).max(5e8).optional()
+  });
+  app.post("/api/simulate/service", (req, res) => {
+    const mode = resolveExperienceMode(process.env);
+    if (mode === "PRODUCTION") {
+      res.status(403).json({
+        error: "Tr\xECnh m\xF4 ph\u1ECFng d\u1ECBch v\u1EE5 b\u1ECB t\u1EAFt trong ch\u1EBF \u0111\u1ED9 PRODUCTION.",
+        code: "SIMULATION_DISABLED_IN_PROD"
+      });
+      return;
+    }
+    const parsed = SimulateServiceSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Tham s\u1ED1 m\xF4 ph\u1ECFng kh\xF4ng h\u1EE3p l\u1EC7.", details: parsed.error.flatten() });
+      return;
+    }
+    const result = runServiceSimulation(
+      parsed.data.service,
+      parsed.data.outcome,
+      parsed.data.amountVnd ?? 35e4
+    );
+    res.json(result);
+  });
+  app.get("/api/commerce-graph/product/:slug", (req, res) => {
+    const catalog = getDemoFallbackCatalog();
+    const bakeries = getDemoFallbackBakeries();
+    const targetSlug = String(req.params.slug || "");
+    const product = catalog.find((p) => p.slug === targetSlug) || null;
+    const refCategory = String(req.query.category || product?.category || "Celebration Cakes");
+    const refPrice = Number(req.query.priceVnd || product?.priceVnd || 28e4);
+    const refName = String(req.query.name || product?.name || "B\xE1nh t\u01B0\u01A1i");
+    const refServings = Number(req.query.servings || product?.servings || 6);
+    const syntheticSource = product || {
+      id: 0,
+      organizationId: Number(req.query.organizationId || 0),
+      slug: targetSlug,
+      sku: "REF",
+      name: refName,
+      nameEn: refName,
+      category: refCategory,
+      subCategory: "",
+      description: "",
+      priceVnd: refPrice,
+      wholesalePriceVnd: Math.round(refPrice * 0.8),
+      moq: 1,
+      retailMoq: 1,
+      unit: "ph\u1EA7n",
+      servings: refServings,
+      stockQty: 10,
+      imageUrl: "/images/cake-celebration.jpg",
+      rating: 4.8,
+      isFeatured: false,
+      isActive: true,
+      isRescueEligible: false,
+      rescuePriceVnd: null,
+      rescuePickupWindow: null,
+      allergens: [],
+      dietary: [],
+      occasionTags: [],
+      variants: [],
+      bakeryName: "",
+      bakerySlug: "",
+      bakeryCity: String(req.query.city || ""),
+      bakeryDistrict: "",
+      sameDayEligible: true,
+      isDemoFallback: true
+    };
+    const similar = recommendProducts(syntheticSource, catalog, {
+      city: String(req.query.city || ""),
+      limit: 6
+    });
+    const samePrice = catalog.filter(
+      (p) => p.isActive && !p.isB2B && p.slug !== targetSlug && p.priceVnd >= refPrice * 0.7 && p.priceVnd <= refPrice * 1.3
+    ).slice(0, 4);
+    const sameBakery = product ? catalog.filter((p) => p.bakerySlug === product.bakerySlug && p.slug !== targetSlug).slice(0, 4) : [];
+    const crossSells = getSmartCrossSells(syntheticSource, catalog, 4);
+    const upsells = getSmartUpsells(syntheticSource);
+    const articles = getRelatedArticles(refCategory, 3);
+    const similarBakeries = bakeries.filter((b) => ["bakery", "home_baker", "franchise"].includes(b.businessType)).slice(0, 4);
+    const relatedCombos = getOfficeCombos().slice(0, 3);
+    const activePromos = getPromoPrograms().slice(0, 3);
+    res.json({
+      source: "commerce_graph_rule_engine",
+      labelVi: "G\u1EE3i \xFD k\u1EBFt h\u1EE3p",
+      isDemoRecommendation: true,
+      similar,
+      samePrice,
+      sameBakery,
+      crossSells,
+      upsells,
+      articles,
+      similarBakeries,
+      relatedCombos,
+      activePromos,
+      subscriptionHint: {
+        eligible: !syntheticSource.isB2B,
+        recommendedInterval: /cake/i.test(refCategory) ? "monthly" : "weekly",
+        targetPath: "/subscriptions"
+      }
+    });
+  });
+  app.get("/api/commerce-graph/category/:category", (req, res) => {
+    const cat = decodeURIComponent(String(req.params.category || "all"));
+    const data = getCategoryDiscovery360(cat, getDemoFallbackCatalog(), getDemoFallbackBakeries());
+    res.json(data);
+  });
+  app.get("/api/commerce-graph/bakery/:slug", (req, res) => {
+    const slug = String(req.params.slug || "");
+    const bakeries = getDemoFallbackBakeries();
+    const catalog = getDemoFallbackCatalog();
+    const bakery = bakeries.find((b) => b.slug === slug);
+    const city = bakery?.city || String(req.query.city || "TP. H\u1ED3 Ch\xED Minh");
+    const similarBakeries = bakeries.filter(
+      (b) => b.slug !== slug && ["bakery", "home_baker", "franchise"].includes(b.businessType) && b.city === city
+    ).slice(0, 4);
+    const signatureProducts = bakery ? catalog.filter((p) => p.bakerySlug === slug).slice(0, 6) : [];
+    res.json({
+      trustStatus: bakery ? "demo_data" : "reference_directory",
+      trustLabelVi: bakery ? "D\u1EEF li\u1EC7u Demo Beta (t\xE1ch bi\u1EC7t d\u1EEF li\u1EC7u th\u01B0\u01A1ng m\u1EA1i)" : "H\u1ED3 s\u01A1 tham kh\u1EA3o",
+      similarBakeries: similarBakeries.length ? similarBakeries : bakeries.slice(0, 4),
+      signatureProducts,
+      promos: getPromoPrograms().slice(0, 3),
+      officeCombos: getOfficeCombos().slice(0, 2),
+      capabilitiesLinks: [
+        { label: "\u0110\u1EB7t b\xE1nh theo y\xEAu c\u1EA7u 3D", to: "/cake-studio" },
+        { label: "\u0110\u1EB7t ti\u1EC7c & Combo", to: "/party-planner" },
+        { label: "\u0110\u1EB7t \u0111\u1ECBnh k\u1EF3", to: "/subscriptions" }
+      ]
+    });
+  });
+  app.get("/api/commerce-graph/recommendations", (req, res) => {
+    const catalog = getDemoFallbackCatalog();
+    const city = String(req.query.city || "");
+    const occasion = String(req.query.occasion || "");
+    const maxBudget = Number(req.query.maxPrice || 0) || void 0;
+    const limit = Math.min(Math.max(Number(req.query.limit || 8), 1), 24);
+    const recs = recommendProducts(null, catalog, {
+      city,
+      occasionSlug: occasion || void 0,
+      preferredBudgetMaxVnd: maxBudget,
+      limit
+    });
+    res.json({
+      labelVi: "G\u1EE3i \xFD k\u1EBFt h\u1EE3p",
+      recommendations: recs,
+      total: recs.length
+    });
+  });
+  app.get("/api/growth/overview", (_req, res) => {
+    const mode = resolveExperienceMode(process.env);
+    res.json({
+      mode,
+      edges: manualGraphEdges,
+      articles: CONTENT_COMMERCE_ARTICLES.map((a) => ({
+        id: a.id,
+        titleVi: a.titleVi,
+        category: a.category,
+        relatedCategories: a.relatedCategories
+      })),
+      experiments: [
+        { id: "exp-1", name: "Cross-sell n\u1EBFn & thi\u1EC7p tr\xEAn trang B\xE1nh sinh nh\u1EADt", status: "running", variantA: "Hi\u1EC3n th\u1ECB cu\u1ED1i trang", variantB: "Checklist ngay d\u01B0\u1EDBi n\xFAt mua", dataSource: "demo_preview" },
+        { id: "exp-2", name: "G\u1EE3i \xFD h\u1ED9p qu\xE0 V\xE0ng Kem trong gi\u1ECF h\xE0ng", status: "running", variantA: "1 g\u1EE3i \xFD g\u1ECDn", variantB: "2 g\u1EE3i \xFD k\xE8m gi\xE1 ch\xEAnh", dataSource: "demo_preview" }
+      ]
+    });
+  });
+  const CreateGraphRuleSchema = z.object({
+    fromType: z.enum(["Product", "Category", "Collection", "Occasion", "Article", "Bakery"]),
+    fromId: z.string().min(1).max(120),
+    relation: z.enum([
+      "RELATED_TO",
+      "SIMILAR_TO",
+      "COMPLEMENTS",
+      "UPGRADE_TO",
+      "BELONGS_TO",
+      "SUITABLE_FOR",
+      "PART_OF_BUNDLE",
+      "FEATURED_IN",
+      "SUBSCRIBE_TO",
+      "CUSTOMIZABLE_WITH"
+    ]),
+    toType: z.enum(["Product", "Category", "Collection", "Occasion", "Article", "Bundle", "Service", "Subscription", "CakeTemplate"]),
+    toId: z.string().min(1).max(120),
+    labelVi: z.string().min(2).max(80),
+    weight: z.number().int().min(1).max(100).default(80),
+    isSponsored: z.boolean().optional()
+  });
+  app.post("/api/growth/rules", optionalAuth, (req, res) => {
+    const mode = resolveExperienceMode(process.env);
+    if (mode === "PRODUCTION" && !req.dbUserId) {
+      res.status(401).json({ error: "Y\xEAu c\u1EA7u \u0111\u0103ng nh\u1EADp qu\u1EA3n tr\u1ECB." });
+      return;
+    }
+    const parsed = CreateGraphRuleSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "D\u1EEF li\u1EC7u li\xEAn k\u1EBFt kh\xF4ng h\u1EE3p l\u1EC7.", details: parsed.error.flatten() });
+      return;
+    }
+    const created = {
+      id: `edg-m-${Date.now().toString(36)}`,
+      ...parsed.data,
+      source: req.activeRole === "super_administrator" ? "admin_manual" : "vendor_manual",
+      status: "active",
+      validUntil: null,
+      displayRule: "Manual rule configured via Growth Workspace"
+    };
+    manualGraphEdges.unshift(created);
+    res.status(201).json({ edge: created });
+  });
+  app.get("/robots.txt", (_req, res) => {
+    const base = (process.env.APP_URL || "https://bakera-beta.vercel.app").replace(/\/$/, "");
+    res.type("text/plain").send(
+      `User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /workspace
+Disallow: /account
+Disallow: /experience
+Sitemap: ${base}/sitemap.xml
+`
+    );
+  });
+  app.get("/sitemap.xml", (_req, res) => {
+    const base = (process.env.APP_URL || "https://bakera-beta.vercel.app").replace(/\/$/, "");
+    const staticRoutes = [
+      "/",
+      "/market",
+      "/fresh",
+      "/moments",
+      "/party-planner",
+      "/office",
+      "/subscriptions",
+      "/map",
+      "/cake-studio",
+      "/services",
+      "/corporate-gifts",
+      "/promotions",
+      "/journal",
+      "/recipes",
+      "/academy"
+    ];
+    const occasionRoutes = MOMENT_OCCASIONS.map((o) => `/moments/${o.slug}`);
+    const catRoutes = MARKETPLACE_CATEGORIES.filter((c) => c.id !== "all" && !c.isB2B).map((c) => `/market/${encodeURIComponent(c.id)}`);
+    const allPaths = [...staticRoutes, ...occasionRoutes, ...catRoutes];
+    const langs = SUPPORTED_LOCALES;
+    const urlsXml = allPaths.map((p) => {
+      const loc = `${base}${p}`;
+      const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${loc}?lang=${l}"/>`).join("\n");
+      return `  <url>
+    <loc>${loc}</loc>
+    <changefreq>weekly</changefreq>
+${alts}
+  </url>`;
+    }).join("\n");
+    res.type("application/xml").send(
+      `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urlsXml}
+</urlset>`
+    );
+  });
+  app.use((err, _req, res, _next) => {
+    console.error("BAKERA Express unhandled route error:", err);
+    if (res.headersSent) return;
+    const isJsonSyntaxError = typeof err === "object" && err !== null && "type" in err && err.type === "entity.parse.failed";
+    if (isJsonSyntaxError) {
+      res.status(400).json({ error: "N\u1ED9i dung JSON kh\xF4ng h\u1EE3p l\u1EC7.", code: "INVALID_JSON" });
+      return;
+    }
+    res.status(500).json({ error: "\u0110\xE3 x\u1EA3y ra l\u1ED7i n\u1ED9i b\u1ED9 m\xE1y ch\u1EE7.", code: "INTERNAL_SERVER_ERROR" });
+  });
   return app;
 }
 export {

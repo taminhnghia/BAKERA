@@ -48,6 +48,8 @@ const WorkspaceRecipesPage = React.lazy(() => import('./pages/WorkspaceOperation
 const WorkspaceAnalyticsPage = React.lazy(() => import('./pages/WorkspaceEnterprisePages.tsx').then((m) => ({ default: m.WorkspaceAnalyticsPage })));
 const WorkspaceFinancePage = React.lazy(() => import('./pages/WorkspaceEnterprisePages.tsx').then((m) => ({ default: m.WorkspaceFinancePage })));
 const WorkspaceSettingsPage = React.lazy(() => import('./pages/WorkspaceEnterprisePages.tsx').then((m) => ({ default: m.WorkspaceSettingsPage })));
+const ExperienceCenterPage = React.lazy(() => import('./pages/ExperienceCenterPage.tsx').then((m) => ({ default: m.ExperienceCenterPage })));
+const GrowthWorkspacePage = React.lazy(() => import('./pages/GrowthWorkspacePage.tsx').then((m) => ({ default: m.GrowthWorkspacePage })));
 
 const RouteFallback: React.FC = () => (
   <div className="max-w-[1200px] mx-auto px-4 py-20 text-center text-sm text-[#543724]/65">
@@ -129,6 +131,7 @@ export default function App() {
               <Route path="/careers" element={<CareersPage />} />
               <Route path="/taxonomy" element={<TaxonomyExplorerPage />} />
               <Route path="/promotions" element={<PromotionsPage />} />
+              <Route path="/experience" element={<ExperienceCenterPage />} />
               <Route path="/passport/:code" element={<FoodPassportPublicPage />} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/account/*" element={<AccountPage />} />
@@ -145,6 +148,7 @@ export default function App() {
               <Route path="inventory" element={<WorkspaceInventoryPage />} />
               <Route path="quality" element={<WorkspaceQualityPage />} />
               <Route path="analytics" element={<WorkspaceAnalyticsPage />} />
+              <Route path="growth" element={<GrowthWorkspacePage />} />
               <Route path="finance" element={<WorkspaceFinancePage />} />
               <Route path="settings" element={<WorkspaceSettingsPage />} />
             </Route>

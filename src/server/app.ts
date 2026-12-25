@@ -81,6 +81,25 @@ import {
   getPromoPrograms,
   MOMENT_OCCASIONS,
 } from '../domain/consumerCollections.ts';
+import {
+  CONTENT_COMMERCE_ARTICLES,
+  DEFAULT_COMMERCE_GRAPH_EDGES,
+  getCategoryDiscovery360,
+  getRelatedArticles,
+  getSmartCrossSells,
+  getSmartUpsells,
+  recommendProducts,
+  type CommerceGraphEdge,
+} from '../domain/commerceGraph.ts';
+import {
+  buildSystemConfigStatus,
+  EXPERIENCE_ROLE_CARDS,
+  resolveExperienceMode,
+  runServiceSimulation,
+  UNLOCKED_EXPERIENCE_MODULES,
+  type SimulatedServiceName,
+  type SimulationOutcome,
+} from '../domain/experienceConfig.ts';
 import { runScaleSeed } from '../db/seedScale.ts';
 
 let activeSeedTask: Promise<Awaited<ReturnType<typeof runScaleSeed>>> | null = null;
@@ -3007,6 +3026,330 @@ export function createApp(): Express {
       }
     },
   );
+
+  // ============================================================
+  // EXPERIENCE MODE, SERVICE SIMULATION & CENTRALIZED CONFIG
+  // ============================================================
+  const manualGraphEdges: CommerceGraphEdge[] = [...DEFAULT_COMMERCE_GRAPH_EDGES];
+
+  app.get('/api/experience/config', (_req, res) => {
+    const mode = resolveExperienceMode(process.env);
+    res.json({
+      mode,
+      allFeaturesUnlocked: mode !== 'PRODUCTION',
+      allowDemoRoleSwitch: mode !== 'PRODUCTION',
+      unlockedModulesCount: UNLOCKED_EXPERIENCE_MODULES.length,
+      unlockedModules: UNLOCKED_EXPERIENCE_MODULES,
+      roleCards: EXPERIENCE_ROLE_CARDS,
+      noteVi:
+        mode === 'PRODUCTION'
+          ? 'Chế độ PRODUCTION đang bật — quyền quản trị và thanh toán được bảo vệ chặt chẽ.'
+          : 'Chế độ EXPERIENCE — toàn bộ tính năng được mở để trải nghiệm trên dữ liệu demo cô lập. Không phát sinh giao dịch thật.',
+    });
+  });
+
+  app.get('/api/admin/system-config', optionalAuth, (req: AuthRequest, res) => {
+    const mode = resolveExperienceMode(process.env);
+    const isAdmin = req.activeRole === 'super_administrator' || req.activeRole === 'bakery_owner';
+    if (mode === 'PRODUCTION' && !isAdmin) {
+      res.status(403).json({ error: 'Yêu cầu quyền quản trị hệ thống.', code: 'FORBIDDEN' });
+      return;
+    }
+    const items = buildSystemConfigStatus(process.env);
+    res.json({
+      mode,
+      totalServices: items.length,
+      configuredCount: items.filter((i) => i.status === 'configured').length,
+      simulatedCount: items.filter((i) => i.status === 'simulated').length,
+      missingCount: items.filter((i) => i.status === 'missing').length,
+      services: items,
+      secretsExposed: false,
+    });
+  });
+
+  const SimulateServiceSchema = z.object({
+    service: z.enum(['payment', 'email', 'sms', 'push', 'delivery', 'ai', 'invoice', 'webhook', 'storage']),
+    outcome: z.enum(['success', 'failure', 'timeout', 'cancel', 'refund']).default('success'),
+    amountVnd: z.number().int().min(0).max(500_000_000).optional(),
+  });
+
+  app.post('/api/simulate/service', (req, res) => {
+    const mode = resolveExperienceMode(process.env);
+    if (mode === 'PRODUCTION') {
+      res.status(403).json({
+        error: 'Trình mô phỏng dịch vụ bị tắt trong chế độ PRODUCTION.',
+        code: 'SIMULATION_DISABLED_IN_PROD',
+      });
+      return;
+    }
+    const parsed = SimulateServiceSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Tham số mô phỏng không hợp lệ.', details: parsed.error.flatten() });
+      return;
+    }
+    const result = runServiceSimulation(
+      parsed.data.service as SimulatedServiceName,
+      parsed.data.outcome as SimulationOutcome,
+      parsed.data.amountVnd ?? 350000,
+    );
+    res.json(result);
+  });
+
+  // ============================================================
+  // GLOBAL COMMERCE GRAPH, RECOMMENDATIONS & GROWTH WORKSPACE
+  // ============================================================
+  app.get('/api/commerce-graph/product/:slug', (req, res) => {
+    const catalog = getDemoFallbackCatalog();
+    const bakeries = getDemoFallbackBakeries();
+    const targetSlug = String(req.params.slug || '');
+    const product = catalog.find((p) => p.slug === targetSlug) || null;
+    const refCategory = String(req.query.category || product?.category || 'Celebration Cakes');
+    const refPrice = Number(req.query.priceVnd || product?.priceVnd || 280000);
+    const refName = String(req.query.name || product?.name || 'Bánh tươi');
+    const refServings = Number(req.query.servings || product?.servings || 6);
+
+    const syntheticSource: MarketplaceProductDTO = product || {
+      id: 0,
+      organizationId: Number(req.query.organizationId || 0),
+      slug: targetSlug,
+      sku: 'REF',
+      name: refName,
+      nameEn: refName,
+      category: refCategory,
+      subCategory: '',
+      description: '',
+      priceVnd: refPrice,
+      wholesalePriceVnd: Math.round(refPrice * 0.8),
+      moq: 1,
+      retailMoq: 1,
+      unit: 'phần',
+      servings: refServings,
+      stockQty: 10,
+      imageUrl: '/images/cake-celebration.jpg',
+      rating: 4.8,
+      isFeatured: false,
+      isActive: true,
+      isRescueEligible: false,
+      rescuePriceVnd: null,
+      rescuePickupWindow: null,
+      allergens: [],
+      dietary: [],
+      occasionTags: [],
+      variants: [],
+      bakeryName: '',
+      bakerySlug: '',
+      bakeryCity: String(req.query.city || ''),
+      bakeryDistrict: '',
+      sameDayEligible: true,
+      isDemoFallback: true,
+    };
+
+    const similar = recommendProducts(syntheticSource, catalog, {
+      city: String(req.query.city || ''),
+      limit: 6,
+    });
+    const samePrice = catalog
+      .filter(
+        (p) =>
+          p.isActive &&
+          !p.isB2B &&
+          p.slug !== targetSlug &&
+          p.priceVnd >= refPrice * 0.7 &&
+          p.priceVnd <= refPrice * 1.3,
+      )
+      .slice(0, 4);
+    const sameBakery = product
+      ? catalog.filter((p) => p.bakerySlug === product.bakerySlug && p.slug !== targetSlug).slice(0, 4)
+      : [];
+    const crossSells = getSmartCrossSells(syntheticSource, catalog, 4);
+    const upsells = getSmartUpsells(syntheticSource);
+    const articles = getRelatedArticles(refCategory, 3);
+    const similarBakeries = bakeries
+      .filter((b) => ['bakery', 'home_baker', 'franchise'].includes(b.businessType))
+      .slice(0, 4);
+    const relatedCombos = getOfficeCombos().slice(0, 3);
+    const activePromos = getPromoPrograms().slice(0, 3);
+
+    res.json({
+      source: 'commerce_graph_rule_engine',
+      labelVi: 'Gợi ý kết hợp',
+      isDemoRecommendation: true,
+      similar,
+      samePrice,
+      sameBakery,
+      crossSells,
+      upsells,
+      articles,
+      similarBakeries,
+      relatedCombos,
+      activePromos,
+      subscriptionHint: {
+        eligible: !syntheticSource.isB2B,
+        recommendedInterval: /cake/i.test(refCategory) ? 'monthly' : 'weekly',
+        targetPath: '/subscriptions',
+      },
+    });
+  });
+
+  app.get('/api/commerce-graph/category/:category', (req, res) => {
+    const cat = decodeURIComponent(String(req.params.category || 'all'));
+    const data = getCategoryDiscovery360(cat, getDemoFallbackCatalog(), getDemoFallbackBakeries());
+    res.json(data);
+  });
+
+  app.get('/api/commerce-graph/bakery/:slug', (req, res) => {
+    const slug = String(req.params.slug || '');
+    const bakeries = getDemoFallbackBakeries();
+    const catalog = getDemoFallbackCatalog();
+    const bakery = bakeries.find((b) => b.slug === slug);
+    const city = bakery?.city || String(req.query.city || 'TP. Hồ Chí Minh');
+    const similarBakeries = bakeries
+      .filter(
+        (b) =>
+          b.slug !== slug &&
+          ['bakery', 'home_baker', 'franchise'].includes(b.businessType) &&
+          b.city === city,
+      )
+      .slice(0, 4);
+    const signatureProducts = bakery ? catalog.filter((p) => p.bakerySlug === slug).slice(0, 6) : [];
+    res.json({
+      trustStatus: bakery ? 'demo_data' : 'reference_directory',
+      trustLabelVi: bakery ? 'Dữ liệu Demo Beta (tách biệt dữ liệu thương mại)' : 'Hồ sơ tham khảo',
+      similarBakeries: similarBakeries.length ? similarBakeries : bakeries.slice(0, 4),
+      signatureProducts,
+      promos: getPromoPrograms().slice(0, 3),
+      officeCombos: getOfficeCombos().slice(0, 2),
+      capabilitiesLinks: [
+        { label: 'Đặt bánh theo yêu cầu 3D', to: '/cake-studio' },
+        { label: 'Đặt tiệc & Combo', to: '/party-planner' },
+        { label: 'Đặt định kỳ', to: '/subscriptions' },
+      ],
+    });
+  });
+
+  app.get('/api/commerce-graph/recommendations', (req, res) => {
+    const catalog = getDemoFallbackCatalog();
+    const city = String(req.query.city || '');
+    const occasion = String(req.query.occasion || '');
+    const maxBudget = Number(req.query.maxPrice || 0) || undefined;
+    const limit = Math.min(Math.max(Number(req.query.limit || 8), 1), 24);
+    const recs = recommendProducts(null, catalog, {
+      city,
+      occasionSlug: occasion || undefined,
+      preferredBudgetMaxVnd: maxBudget,
+      limit,
+    });
+    res.json({
+      labelVi: 'Gợi ý kết hợp',
+      recommendations: recs,
+      total: recs.length,
+    });
+  });
+
+  app.get('/api/growth/overview', (_req, res) => {
+    const mode = resolveExperienceMode(process.env);
+    res.json({
+      mode,
+      edges: manualGraphEdges,
+      articles: CONTENT_COMMERCE_ARTICLES.map((a) => ({
+        id: a.id,
+        titleVi: a.titleVi,
+        category: a.category,
+        relatedCategories: a.relatedCategories,
+      })),
+      experiments: [
+        { id: 'exp-1', name: 'Cross-sell nến & thiệp trên trang Bánh sinh nhật', status: 'running', variantA: 'Hiển thị cuối trang', variantB: 'Checklist ngay dưới nút mua', dataSource: 'demo_preview' },
+        { id: 'exp-2', name: 'Gợi ý hộp quà Vàng Kem trong giỏ hàng', status: 'running', variantA: '1 gợi ý gọn', variantB: '2 gợi ý kèm giá chênh', dataSource: 'demo_preview' },
+      ],
+    });
+  });
+
+  const CreateGraphRuleSchema = z.object({
+    fromType: z.enum(['Product', 'Category', 'Collection', 'Occasion', 'Article', 'Bakery']),
+    fromId: z.string().min(1).max(120),
+    relation: z.enum([
+      'RELATED_TO', 'SIMILAR_TO', 'COMPLEMENTS', 'UPGRADE_TO', 'BELONGS_TO',
+      'SUITABLE_FOR', 'PART_OF_BUNDLE', 'FEATURED_IN', 'SUBSCRIBE_TO', 'CUSTOMIZABLE_WITH',
+    ]),
+    toType: z.enum(['Product', 'Category', 'Collection', 'Occasion', 'Article', 'Bundle', 'Service', 'Subscription', 'CakeTemplate']),
+    toId: z.string().min(1).max(120),
+    labelVi: z.string().min(2).max(80),
+    weight: z.number().int().min(1).max(100).default(80),
+    isSponsored: z.boolean().optional(),
+  });
+
+  app.post('/api/growth/rules', optionalAuth, (req: AuthRequest, res) => {
+    const mode = resolveExperienceMode(process.env);
+    if (mode === 'PRODUCTION' && !req.dbUserId) {
+      res.status(401).json({ error: 'Yêu cầu đăng nhập quản trị.' });
+      return;
+    }
+    const parsed = CreateGraphRuleSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Dữ liệu liên kết không hợp lệ.', details: parsed.error.flatten() });
+      return;
+    }
+    const created: CommerceGraphEdge = {
+      id: `edg-m-${Date.now().toString(36)}`,
+      ...parsed.data,
+      source: req.activeRole === 'super_administrator' ? 'admin_manual' : 'vendor_manual',
+      status: 'active',
+      validUntil: null,
+      displayRule: 'Manual rule configured via Growth Workspace',
+    };
+    manualGraphEdges.unshift(created);
+    res.status(201).json({ edge: created });
+  });
+
+  // ============================================================
+  // DYNAMIC XML SITEMAP & ROBOTS.TXT (SEO)
+  // ============================================================
+  app.get('/robots.txt', (_req, res) => {
+    const base = (process.env.APP_URL || 'https://bakera-beta.vercel.app').replace(/\/$/, '');
+    res.type('text/plain').send(
+      `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /workspace\nDisallow: /account\nDisallow: /experience\nSitemap: ${base}/sitemap.xml\n`,
+    );
+  });
+
+  app.get('/sitemap.xml', (_req, res) => {
+    const base = (process.env.APP_URL || 'https://bakera-beta.vercel.app').replace(/\/$/, '');
+    const staticRoutes = [
+      '/', '/market', '/fresh', '/moments', '/party-planner', '/office',
+      '/subscriptions', '/map', '/cake-studio', '/services', '/corporate-gifts',
+      '/promotions', '/journal', '/recipes', '/academy',
+    ];
+    const occasionRoutes = MOMENT_OCCASIONS.map((o) => `/moments/${o.slug}`);
+    const catRoutes = MARKETPLACE_CATEGORIES
+      .filter((c) => c.id !== 'all' && !c.isB2B)
+      .map((c) => `/market/${encodeURIComponent(c.id)}`);
+    const allPaths = [...staticRoutes, ...occasionRoutes, ...catRoutes];
+    const langs = SUPPORTED_LOCALES;
+    const urlsXml = allPaths
+      .map((p) => {
+        const loc = `${base}${p}`;
+        const alts = langs
+          .map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${loc}?lang=${l}"/>`)
+          .join('\n');
+        return `  <url>\n    <loc>${loc}</loc>\n    <changefreq>weekly</changefreq>\n${alts}\n  </url>`;
+      })
+      .join('\n');
+    res.type('application/xml').send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urlsXml}\n</urlset>`,
+    );
+  });
+
+  // Global Express error handler — ensures JSON response & prevents raw crashes
+  app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error('BAKERA Express unhandled route error:', err);
+    if (res.headersSent) return;
+    const isJsonSyntaxError =
+      typeof err === 'object' && err !== null && 'type' in err && (err as { type?: string }).type === 'entity.parse.failed';
+    if (isJsonSyntaxError) {
+      res.status(400).json({ error: 'Nội dung JSON không hợp lệ.', code: 'INVALID_JSON' });
+      return;
+    }
+    res.status(500).json({ error: 'Đã xảy ra lỗi nội bộ máy chủ.', code: 'INTERNAL_SERVER_ERROR' });
+  });
 
   return app;
 }

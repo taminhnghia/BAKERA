@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Calculator, Clock, Flame, Newspaper, Scale, Search } from 'lucide-react';
+import { BookOpen, Calculator, Clock, Flame, Newspaper, Scale, Search, ShoppingBag } from 'lucide-react';
+import { SafeImage } from '../components/SafeImage.tsx';
+import { SeoHead } from '../components/SeoHead.tsx';
 import { useApp } from '../context/AppContext.tsx';
+import { CONTENT_COMMERCE_ARTICLES } from '../domain/commerceGraph.ts';
+import { formatVnd } from '../domain/i18n.ts';
 
 interface PublicRecipe {
   id: number;
@@ -167,70 +171,39 @@ export const RecipeLibraryPage: React.FC = () => {
   );
 };
 
-// ============================================================
-// 2. BAKERY INDUSTRY JOURNAL (/journal)
-// ============================================================
-const JOURNAL_ARTICLES = [
-  {
-    id: 'art-sourdough-tropics',
-    category: 'Kỹ thuật lên men',
-    title: 'Kiểm soát nhiệt độ bột (DDT) và độ ẩm 80% khi làm Sourdough tại khí hậu Việt Nam',
-    readMinutes: 7,
-    author: 'Bếp trưởng Nguyễn Quốc Bảo · BAKERA Editorial',
-    date: '2026-12-18',
-    excerpt: 'Tại TP.HCM và Hà Nội mùa hè, nhiệt độ phòng 30–33°C khiến quá trình lên men tăng tốc gấp 2.4 lần. Cách tính nước đá theo công thức DDT giúp ổn định cấu trúc ruột bánh.',
-    body: [
-      'Khi nhiệt độ môi trường vượt 29°C, men tự nhiên (Levain) phát triển acid acetic và lactic nhanh hơn tốc độ thủy phân tinh bột, dễ gây tình trạng vỏ nhạt màu nhưng ruột quá chua.',
-      'Giải pháp chuẩn hóa trong xưởng BAKERA là cố định nhiệt độ bột mục tiêu (DDT) ở mức 24–25°C thông qua công thức 3 hệ số hoặc 4 hệ số (tính thêm nhiệt ma sát của máy trộn xoắn ốc).',
-      'Kết hợp tủ ủ lạnh Retarder-Proofer ở 4°C trong 14–16 giờ giúp tăng độ phức hợp hương vị và chủ động lịch nướng ca sáng 5:00 AM mà không cần nhân sự trực đêm.',
-    ],
-  },
-  {
-    id: 'art-cogs-margin',
-    category: 'Quản trị giá vốn',
-    title: 'Phân biệt Gross Margin và Markup: Vì sao nhiều tiệm bánh bán chạy nhưng cuối tháng vẫn lỗ?',
-    readMinutes: 6,
-    author: 'Lê Thảo Nguyên · Chuyên gia Tài chính F&B',
-    date: '2026-12-12',
-    excerpt: 'Nhầm lẫn giữa cộng thêm 60% giá vốn (Markup) với biên lợi nhuận gộp 60% (Gross Margin) có thể làm hụt hơn 22% dòng tiền ròng mỗi tháng.',
-    body: [
-      'Nếu giá vốn một ổ bánh là 100.000₫, cộng thêm 60% Markup cho ra giá bán 160.000₫ — tương đương biên gộp thực tế chỉ đạt 37.5%, không đủ bù chi phí mặt bằng, điện lò và hao hụt cuối ngày.',
-      'Để đạt đúng Gross Margin 60%, giá bán trước thuế phải bằng Giá vốn / (1 - 0.60) = 250.000₫ (tương đương 150% Markup).',
-      'Ngoài nguyên liệu trực tiếp, xưởng bánh chuyên nghiệp luôn hạch toán đủ 5 cấu phần: Nguyên liệu BOM, nhân công theo phút, điện lò/tủ lạnh, bao bì và tỷ lệ hao hụt dự phòng 4–8%.',
-    ],
-  },
-  {
-    id: 'art-fefo-food-passport',
-    category: 'An toàn thực phẩm',
-    title: 'Triển khai kho FEFO & Mã QR Food Passport giúp giảm 38% hủy nguyên liệu bơ sữa',
-    readMinutes: 5,
-    author: 'Đội ngũ QA/QC BAKERA',
-    date: '2026-12-05',
-    excerpt: 'Quản lý theo lô hạn sử dụng (FEFO) thay vì nhập trước xuất trước (FIFO) là chìa khóa bảo vệ chất lượng kem tươi và kích hoạt thu hồi lô trong chưa đầy 60 giây.',
-    body: [
-      'Hai lô Whipping Cream nhập cách nhau 1 ngày hoàn toàn có thể có hạn sử dụng lệch nhau tới 10 ngày tùy chuyến bay nhập khẩu. Xuất kho theo FIFO dễ bỏ sót lô hết hạn sớm.',
-      'Hệ thống kho FEFO tự động ưu tiên xuất lô có hạn gần nhất, đồng thời gắn mã lô nguyên liệu vào Food Passport QR của từng mẻ bánh thành phẩm.',
-      'Khi xảy ra sự cố chuỗi lạnh từ nhà cung cấp, tiệm bánh có thể khoanh vùng chính xác mẻ bánh bị ảnh hưởng và hiển thị cảnh báo thu hồi công khai ngay lập tức.',
-    ],
-  },
-];
+// JournalPage consumes CONTENT_COMMERCE_ARTICLES from src/domain/commerceGraph.ts
 
 export const JournalPage: React.FC = () => {
-  const { t } = useApp();
+  const { t, locale, addToCart } = useApp();
   const [activeCat, setActiveCat] = useState('all');
-  const [selectedId, setSelectedId] = useState(JOURNAL_ARTICLES[0].id);
+  const [selectedId, setSelectedId] = useState(CONTENT_COMMERCE_ARTICLES[0].id);
+  const [relatedProducts, setRelatedProducts] = useState<any[]>([]);
 
-  const cats = ['all', ...Array.from(new Set(JOURNAL_ARTICLES.map((a) => a.category)))];
-  const visible = activeCat === 'all' ? JOURNAL_ARTICLES : JOURNAL_ARTICLES.filter((a) => a.category === activeCat);
+  const cats = ['all', ...Array.from(new Set(CONTENT_COMMERCE_ARTICLES.map((a) => a.category)))];
+  const visible = activeCat === 'all' ? CONTENT_COMMERCE_ARTICLES : CONTENT_COMMERCE_ARTICLES.filter((a) => a.category === activeCat);
   const current = visible.find((a) => a.id === selectedId) ?? visible[0];
 
+  useEffect(() => {
+    if (!current) return;
+    const cat = current.relatedCategories[0] || '';
+    fetch(`/api/products?category=${encodeURIComponent(cat)}&limit=4&audience=consumer`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setRelatedProducts(d?.products || []))
+      .catch(() => setRelatedProducts([]));
+  }, [current]);
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8 pb-24">
+      <SeoHead
+        title="Tạp chí & Cẩm nang bánh — BAKERA Journal"
+        description="Cẩm nang chọn bánh sinh nhật, tổ chức Tea Break văn phòng, kỹ thuật làm bánh và truy xuất Food Passport QR gắn liền sản phẩm thật."
+        canonicalPath="/journal"
+      />
       <div className="border-b border-[#543724]/15 pb-6">
-        <div className="text-xs font-medium uppercase tracking-widest text-[#B98246]">BAKERA Industry Journal · Research & Craft</div>
+        <div className="text-xs font-medium uppercase tracking-widest text-[#B98246]">BAKERA Journal · Content Commerce</div>
         <h1 className="mt-2 font-serif text-3xl font-medium text-[#543724] sm:text-4xl">{t.journalTitle}</h1>
         <p className="mt-2 max-w-2xl text-sm text-[#543724]/75">
-          Chuyên san phân tích chuyên sâu về kỹ thuật làm bánh, quản trị tài chính xưởng bánh, chuỗi cung ứng lạnh và tiêu chuẩn an toàn thực phẩm.
+          Chuyên san kiến thức chọn bánh, tổ chức tiệc, kỹ thuật lên men và an toàn thực phẩm — kết nối trực tiếp tới sản phẩm, dịp lễ và công cụ nghề bánh.
         </p>
       </div>
 
@@ -256,7 +229,7 @@ export const JournalPage: React.FC = () => {
               key={a.id}
               type="button"
               onClick={() => setSelectedId(a.id)}
-              className={`block w-full rounded-sm border p-5 text-left transition cursor-pointer ${
+              className={`block w-full rounded-xl border p-5 text-left transition cursor-pointer ${
                 current?.id === a.id ? 'border-[#543724] bg-[#543724] text-[#FFFDF8]' : 'border-[#543724]/15 bg-[#FFFDF8] text-[#543724]'
               }`}
             >
@@ -264,19 +237,22 @@ export const JournalPage: React.FC = () => {
                 <span>{a.category}</span>
                 <span>{a.date} · {a.readMinutes} phút đọc</span>
               </div>
-              <h2 className="mt-2 font-serif text-lg font-medium">{a.title}</h2>
+              <h2 className="mt-2 font-serif text-lg font-medium">{a.titleVi}</h2>
               <p className="mt-2 text-xs opacity-80 line-clamp-2">{a.excerpt}</p>
             </button>
           ))}
         </div>
 
-        <article className="rounded-sm border border-[#543724]/15 bg-[#FFFDF8] p-7 space-y-5 lg:col-span-7">
+        <article className="rounded-xl border border-[#543724]/15 bg-[#FFFDF8] p-7 space-y-6 lg:col-span-7">
           {current && (
             <>
+              <div className="aspect-[16/9] rounded-xl overflow-hidden bg-[#F5EDE1]">
+                <SafeImage src={current.imageUrl} alt={current.titleVi} />
+              </div>
               <div className="inline-flex items-center gap-2 font-mono text-xs uppercase text-[#B98246]">
                 <Newspaper className="h-4 w-4" /> {current.category} · {current.date}
               </div>
-              <h2 className="font-serif text-2xl font-medium text-[#543724] sm:text-3xl">{current.title}</h2>
+              <h2 className="font-serif text-2xl font-medium text-[#543724] sm:text-3xl">{current.titleVi}</h2>
               <div className="text-xs text-[#543724]/65 border-b border-[#543724]/10 pb-4">
                 {current.author} · Thời gian đọc: {current.readMinutes} phút
               </div>
@@ -286,12 +262,69 @@ export const JournalPage: React.FC = () => {
                   <p key={idx}>{para}</p>
                 ))}
               </div>
-              <div className="flex flex-wrap gap-3 border-t border-[#543724]/10 pt-5 text-xs">
-                <Link to="/tools" className="inline-flex items-center gap-1.5 rounded-sm bg-[#543724] px-3.5 py-2 font-medium text-[#FFFDF8]">
-                  <BookOpen className="h-3.5 w-3.5" /> Thực hành ngay với 40 công cụ BAKERA
-                </Link>
-                <Link to="/community" className="rounded-sm border border-[#543724]/25 px-3.5 py-2 font-medium text-[#543724]">
-                  Thảo luận trong Cộng đồng
+
+              {/* Shop the Story: Related Products */}
+              {relatedProducts.length > 0 && (
+                <div className="pt-5 border-t border-[#543724]/12 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-serif text-lg font-semibold text-[#2A1C12]">Sản phẩm liên quan trong bài viết</h3>
+                    <Link
+                      to={`/market/${encodeURIComponent(current.relatedCategories[0] || '')}`}
+                      className="text-xs font-semibold text-[#8A5A19] underline"
+                    >
+                      Xem cả danh mục →
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {relatedProducts.map((p) => (
+                      <div key={p.slug} className="flex items-center gap-3 p-2.5 rounded-lg border border-[#543724]/12 bg-white">
+                        <Link to={`/products/${p.slug}`} className="w-16 h-16 rounded-lg overflow-hidden bg-[#F5EDE1] shrink-0">
+                          <SafeImage src={p.imageUrl} alt={p.name} />
+                        </Link>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <Link to={`/products/${p.slug}`} className="text-xs font-semibold text-[#2A1C12] line-clamp-1 hover:text-[#B88635]">
+                            {p.name}
+                          </Link>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-semibold text-[#543724]">{formatVnd(p.priceVnd, locale)}</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                addToCart({
+                                  productId: p.id,
+                                  organizationId: p.organizationId,
+                                  name: p.name,
+                                  bakeryName: p.bakeryName,
+                                  variantSummary: 'Từ bài viết Journal',
+                                  unitPriceVnd: p.priceVnd,
+                                  imageUrl: p.imageUrl,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#543724] text-white text-[11px] font-medium cursor-pointer"
+                            >
+                              <ShoppingBag className="w-3 h-3" /> Thêm
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2 border-t border-[#543724]/10 pt-5 text-xs">
+                {current.relatedOccasions.map((occ) => (
+                  <Link key={occ} to={`/moments/${occ}`} className="px-3 py-1.5 rounded-lg bg-[#FFF6E5] text-[#543724] font-medium">
+                    Dịp: {occ}
+                  </Link>
+                ))}
+                {current.relatedStudioTemplate && (
+                  <Link to={current.relatedStudioTemplate} className="px-3 py-1.5 rounded-lg bg-[#543724] text-[#FFFDF8] font-medium">
+                    Mở Cake Studio 3D
+                  </Link>
+                )}
+                <Link to={current.relatedToolsPath || '/tools'} className="inline-flex items-center gap-1.5 rounded-lg border border-[#543724]/25 px-3 py-1.5 font-medium text-[#543724]">
+                  <BookOpen className="h-3.5 w-3.5" /> Mở công cụ liên quan
                 </Link>
               </div>
             </>
