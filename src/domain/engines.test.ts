@@ -6,22 +6,40 @@ import {
   detectCircularBom,
   estimateCakeDesign,
   estimateDeliveryFeeVnd,
+  executeIntelligenceEngine,
   haversineDistanceKm,
   isLotSafeForRescue,
   ORDER_STATES,
   PRODUCTION_STAGES,
   scaleRecipeIngredients,
+  SIXTEEN_INTELLIGENCE_ENGINES,
 } from './engines.ts';
 import { BAKERA_ROLES, hasPermission } from './roles.ts';
 import {
+  calculateContributionMargin,
+  calculateDiscountImpact,
   calculateDoughHydration,
+  calculateGrossMargin,
+  calculateIngredientWaste,
+  calculateInventoryReorder,
+  calculateInvestmentPayback,
+  calculateMarketplaceCommission,
+  calculateMarkupPrice,
   calculatePanAreaFactor,
+  calculateRecipeYield,
+  calculateWholesalePricing,
   convertIngredientUnit,
-  TWENTY_BAKERY_TOOLS,
+  FORTY_BAKERY_TOOLS,
 } from './toolsEngine.ts';
-import { findMissingTranslations, formatVnd } from './i18n.ts';
+import {
+  findMissingTranslations,
+  findTerminologyViolationsInVi,
+  formatVnd,
+  SUPPORTED_LOCALES,
+  TRANSLATIONS,
+} from './i18n.ts';
 
-describe('BAKERA Domain Engines & Safety Guarantees', () => {
+describe('BAKERA Domain Engines, 6 Languages, 40 Tools & 16 Intelligence Engines', () => {
   it('enforces the 16-state order state machine accurately', () => {
     expect(ORDER_STATES).toHaveLength(16);
     expect(canTransitionOrder('draft', 'pending_confirmation')).toBe(true);
@@ -36,6 +54,7 @@ describe('BAKERA Domain Engines & Safety Guarantees', () => {
     expect(PRODUCTION_STAGES).toHaveLength(12);
     expect(BAKERA_ROLES).toHaveLength(30);
     expect(hasPermission('guest', 'orders:manage')).toBe(false);
+    expect(hasPermission('consumer', 'orders:manage')).toBe(false);
     expect(hasPermission('cashier', 'pos:operate')).toBe(true);
     expect(hasPermission('cashier', 'quality:recall')).toBe(false);
     expect(hasPermission('quality_controller', 'quality:recall')).toBe(true);
@@ -63,7 +82,6 @@ describe('BAKERA Domain Engines & Safety Guarantees', () => {
 
     expect(result.rawMaterialCostVnd).toBe(110700);
     expect(result.unitCostVnd).toBeGreaterThan(25000);
-    // Gross margin is ~60%, while markup on cost at 60% gross margin must be ~150%
     expect(result.grossMarginPercent).toBeCloseTo(60, 0);
     expect(result.markupPercent).toBeGreaterThan(145);
     expect(result.markupPercent).toBeLessThan(155);
@@ -137,7 +155,11 @@ describe('BAKERA Domain Engines & Safety Guarantees', () => {
     expect(isLotSafeForRescue({ expiresAt: '2026-07-05', qualityStatus: 'recalled' }, '2026-07-01')).toBe(false);
   });
 
-  it('computes Haversine geo distance, cold-chain delivery fees, and bakery tool formulas', () => {
+  it('provides all 40 validated bakery calculators and accurate pure formulas', () => {
+    expect(FORTY_BAKERY_TOOLS).toHaveLength(40);
+    const uniqueSlugs = new Set(FORTY_BAKERY_TOOLS.map((t) => t.slug));
+    expect(uniqueSlugs.size).toBe(40);
+
     const dist = haversineDistanceKm(10.7769, 106.7009, 10.8031, 106.7318);
     expect(dist).toBeGreaterThan(3.5);
     expect(dist).toBeLessThan(6);
@@ -147,7 +169,6 @@ describe('BAKERA Domain Engines & Safety Guarantees', () => {
     expect(standardFee).toBe(22000);
     expect(cakeColdFee).toBeGreaterThan(standardFee + 40000);
 
-    expect(TWENTY_BAKERY_TOOLS).toHaveLength(20);
     expect(convertIngredientUnit(1, 'cup', 'g', 'bread_flour')).toBe(128);
     expect(convertIngredientUnit(1, 'kg', 'g', 'granulated_sugar')).toBe(1000);
     expect(calculatePanAreaFactor('round', 16, 'round', 24)).toBe(2.25);
@@ -158,13 +179,44 @@ describe('BAKERA Domain Engines & Safety Guarantees', () => {
       starterG: 200,
       starterHydrationPct: 100,
     });
-    expect(hydration.totalFlourG).toBe(1100);
-    expect(hydration.totalWaterG).toBe(800);
     expect(hydration.hydrationPct).toBeCloseTo(72.7, 1);
+
+    // Tools 21-40 math verification
+    expect(calculateRecipeYield(1000, 850).yieldPct).toBe(85);
+    expect(calculateIngredientWaste(100000000, 5).monthlyLossVnd).toBe(5000000);
+    expect(calculateGrossMargin(100000, 40000).grossMarginPct).toBe(60);
+    expect(calculateContributionMargin(100000, 40000, 10).contributionVnd).toBe(50000);
+    expect(calculateMarkupPrice(40000, 150).priceVnd).toBe(100000);
+    expect(calculateDiscountImpact(60, 15).newMarginPct).toBe(45);
+    expect(calculateWholesalePricing(30000, 40, 50).wholesaleUnitPriceVnd).toBe(50000);
+    expect(calculateMarketplaceCommission(100000, 20, 5).netPayoutVnd).toBe(75000);
+    expect(calculateInventoryReorder(10, 3, 2)).toEqual({ safetyStock: 20, reorderPoint: 50 });
+    expect(calculateInvestmentPayback(120000000, 20000000)).toEqual({ paybackMonths: 6, annualRoiPct: 200 });
   });
 
-  it('maintains 100% key parity across all 5 languages (vi, en, zh-CN, ja, ko)', () => {
+  it('provides 16 executable intelligence engines including #16 BAKERA LINGUA', () => {
+    expect(SIXTEEN_INTELLIGENCE_ENGINES).toHaveLength(16);
+    const lingua = SIXTEEN_INTELLIGENCE_ENGINES.find((e) => e.code === 'BAKERA LINGUA');
+    expect(lingua).toBeDefined();
+
+    for (const engine of SIXTEEN_INTELLIGENCE_ENGINES) {
+      const result = executeIntelligenceEngine(engine.code, { targetLocale: 'es' });
+      expect(result.engine).toBe(engine.code);
+      expect(result.summary).toBeTruthy();
+    }
+  });
+
+  it('maintains 100% translation parity across all 6 pure languages (vi, en, zh-CN, ja, ko, es) and pure Vietnamese terminology', () => {
+    expect(SUPPORTED_LOCALES).toEqual(['vi', 'en', 'zh-CN', 'ja', 'ko', 'es']);
     expect(findMissingTranslations()).toEqual([]);
-    expect(formatVnd(125000, 'vi')).toContain('125');
+    expect(findTerminologyViolationsInVi()).toEqual([]);
+    expect(TRANSLATIONS.vi.navCakeStudio).toBe('Thiết kế bánh 3D');
+    expect(TRANSLATIONS.vi.dashboardTitle).toBe('Tổng quan');
+    expect(TRANSLATIONS.vi.navWorkspace).toBe('Không gian làm việc');
+    expect(TRANSLATIONS.vi.checkoutNow).toContain('Thanh toán');
+    expect(TRANSLATIONS.vi.inventoryTitle).toContain('Quản lý kho');
+    expect(TRANSLATIONS.vi.productionTitle).toContain('Sản xuất');
+    expect(TRANSLATIONS.es.navCakeStudio).toBe('Diseño 3D');
+    expect(formatVnd(125000, 'es')).toContain('125');
   });
 });

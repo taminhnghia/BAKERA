@@ -7,11 +7,12 @@ import {
   calculateDoughHydration,
   calculatePanAreaFactor,
   convertIngredientUnit,
+  FORTY_BAKERY_TOOLS,
   INGREDIENT_DENSITIES_G_PER_CUP,
-  TWENTY_BAKERY_TOOLS,
   type BakeryToolDefinition,
 } from '../domain/toolsEngine.ts';
 import { calculateRecipeCost, estimateDeliveryFeeVnd, scaleRecipeIngredients } from '../domain/engines.ts';
+import { ExtendedToolsWorkspace } from '../components/ExtendedToolsWorkspace.tsx';
 
 function CopyResetBar({
   onReset,
@@ -943,8 +944,7 @@ function ToolWorkspace({ tool }: { tool: BakeryToolDefinition }) {
         );
       }
 
-      case 'business-plan':
-      default: {
+      case 'business-plan': {
         const monthlyRevenue = t20.dailyOrders * t20.avgTicketVnd * t20.operatingDays;
         const cogs = Math.round(monthlyRevenue * (t20.cogsPct / 100));
         const grossProfit = monthlyRevenue - cogs;
@@ -984,22 +984,23 @@ function ToolWorkspace({ tool }: { tool: BakeryToolDefinition }) {
           </div>
         );
       }
+      default:
+        return <ExtendedToolsWorkspace toolId={tool.id} />;
     }
   };
+
+  const toolTitle = locale === 'vi' ? tool.nameVi : locale === 'es' ? tool.nameEs : tool.nameEn;
+  const toolDesc = locale === 'vi' ? tool.descriptionVi : locale === 'es' ? tool.descriptionEs : tool.descriptionEn;
 
   return (
     <div className="rounded-sm border border-[#543724]/15 bg-[#FFFDF8] p-6">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-[#543724]/10 pb-4">
         <div>
           <div className="font-mono text-xs uppercase tracking-wider text-[#B98246]">
-            Công cụ #{String(tool.number).padStart(2, '0')} · {tool.category}
+            Công cụ #{String(tool.number).padStart(2, '0')} / 40 · {tool.category}
           </div>
-          <h2 className="mt-1 font-serif text-2xl font-medium text-[#543724]">
-            {locale === 'vi' ? tool.nameVi : tool.nameEn}
-          </h2>
-          <p className="mt-1 text-sm text-[#543724]/75">
-            {locale === 'vi' ? tool.descriptionVi : tool.descriptionEn}
-          </p>
+          <h2 className="mt-1 font-serif text-2xl font-medium text-[#543724]">{toolTitle}</h2>
+          <p className="mt-1 text-sm text-[#543724]/75">{toolDesc}</p>
         </div>
       </div>
 
@@ -1020,18 +1021,19 @@ export const ToolsPage: React.FC = () => {
   const [category, setCategory] = useState<string>('all');
 
   const activeTool = useMemo(
-    () => TWENTY_BAKERY_TOOLS.find((tool) => tool.slug === slug) ?? TWENTY_BAKERY_TOOLS[0],
+    () => FORTY_BAKERY_TOOLS.find((tool) => tool.slug === slug) ?? FORTY_BAKERY_TOOLS[0],
     [slug],
   );
 
   const filteredTools = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return TWENTY_BAKERY_TOOLS.filter((tool) => {
+    return FORTY_BAKERY_TOOLS.filter((tool) => {
       if (category !== 'all' && tool.category !== category) return false;
       if (!q) return true;
       return (
         tool.nameVi.toLowerCase().includes(q) ||
         tool.nameEn.toLowerCase().includes(q) ||
+        tool.nameEs.toLowerCase().includes(q) ||
         tool.descriptionVi.toLowerCase().includes(q)
       );
     });
@@ -1042,11 +1044,11 @@ export const ToolsPage: React.FC = () => {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#543724]/15 pb-6">
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-[#B98246]">
-            <Calculator className="h-4 w-4" /> BAKERA Free Industry Suite
+            <Calculator className="h-4 w-4" /> BAKERA Free Industry Suite (40 Tools)
           </div>
           <h1 className="mt-2 font-serif text-3xl font-medium text-[#543724] sm:text-4xl">{t.toolsTitle}</h1>
           <p className="mt-2 max-w-2xl text-sm text-[#543724]/75">
-            Bộ 20 công cụ tính toán miễn phí cho nghệ nhân làm bánh, tiệm bánh thủ công và nhà máy — công thức minh bạch, hỗ trợ sao chép báo cáo nhanh.
+            Bộ 40 công cụ tính toán miễn phí cho nghệ nhân làm bánh, tiệm bánh thủ công và nhà máy — công thức minh bạch, hỗ trợ sao chép báo cáo nhanh.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -1056,7 +1058,7 @@ export const ToolsPage: React.FC = () => {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm nhanh trong 20 công cụ..."
+              placeholder="Tìm nhanh trong 40 công cụ..."
               className="w-60 rounded-sm border border-[#543724]/20 bg-[#FFFDF8] py-2 pl-9 pr-3 text-sm text-[#543724]"
             />
           </div>
@@ -1066,7 +1068,7 @@ export const ToolsPage: React.FC = () => {
       {/* Category tabs */}
       <div className="mb-6 flex flex-wrap gap-2 border-b border-[#543724]/10 pb-3 text-xs">
         {[
-          ['all', 'Tất cả (20)'],
+          ['all', 'Tất cả (40)'],
           ['costing', 'Giá vốn & Lợi nhuận'],
           ['baking', 'Công thức & Làm bánh'],
           ['operations', 'Vận hành & Lịch lò'],
@@ -1077,7 +1079,7 @@ export const ToolsPage: React.FC = () => {
             key={id}
             type="button"
             onClick={() => setCategory(id)}
-            className={`rounded-sm px-3 py-1.5 font-medium transition ${
+            className={`rounded-sm px-3 py-1.5 font-medium transition cursor-pointer ${
               category === id ? 'bg-[#543724] text-[#FFFDF8]' : 'text-[#543724]/75 hover:bg-[#F5EDE1]'
             }`}
           >
@@ -1096,7 +1098,7 @@ export const ToolsPage: React.FC = () => {
                 key={tool.id}
                 type="button"
                 onClick={() => navigate(`/tools/${tool.slug}`)}
-                className={`block w-full rounded-sm border px-3.5 py-2.5 text-left transition ${
+                className={`block w-full rounded-sm border px-3.5 py-2.5 text-left transition cursor-pointer ${
                   isSelected
                     ? 'border-[#543724] bg-[#543724] text-[#FFFDF8]'
                     : 'border-[#543724]/15 bg-[#FFFDF8] text-[#543724] hover:border-[#B98246]'
@@ -1106,7 +1108,9 @@ export const ToolsPage: React.FC = () => {
                   <span className="font-mono">#{String(tool.number).padStart(2, '0')}</span>
                   <span className="uppercase">{tool.category}</span>
                 </div>
-                <div className="mt-0.5 text-sm font-medium">{locale === 'vi' ? tool.nameVi : tool.nameEn}</div>
+                <div className="mt-0.5 text-sm font-medium">
+                  {locale === 'vi' ? tool.nameVi : locale === 'es' ? tool.nameEs : tool.nameEn}
+                </div>
               </button>
             );
           })}

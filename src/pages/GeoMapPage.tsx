@@ -1,8 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { MapPin, Navigation, ShieldCheck, Clock } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
+
+function hasWebGlSupport(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
 
 interface GeoOrg {
   id: number;
@@ -48,7 +60,7 @@ export const GeoMapPage: React.FC = () => {
   const [city, setCity] = useState('all');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [mapFailed, setMapFailed] = useState(false);
+  const [mapFailed, setMapFailed] = useState(() => !hasWebGlSupport());
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -70,11 +82,13 @@ export const GeoMapPage: React.FC = () => {
 
   useEffect(() => {
     if (!mapContainerRef.current || mapFailed) return;
+    let map: maplibregl.Map | null = null;
     try {
+      maplibregl.setWorkerUrl(maplibreWorkerUrl);
       const styleUrl =
         import.meta.env.VITE_MAP_STYLE_URL ||
         'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json';
-      const map = new maplibregl.Map({
+      map = new maplibregl.Map({
         container: mapContainerRef.current,
         style: styleUrl,
         center: [106.7009, 10.7769],
@@ -95,7 +109,11 @@ export const GeoMapPage: React.FC = () => {
       return () => {
         markersRef.current.forEach((m) => m.remove());
         markersRef.current = [];
-        map.remove();
+        try {
+          map?.remove();
+        } catch {
+          // Ignore teardown errors during fast unmount
+        }
         mapRef.current = null;
       };
     } catch {

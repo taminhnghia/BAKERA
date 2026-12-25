@@ -50,7 +50,7 @@ export const WorkspacePosPage: React.FC = () => {
   const loadPosData = () => {
     Promise.all([
       fetch('/api/products').then((r) => r.json()),
-      fetch('/api/pos/shifts').then((r) => r.json()),
+      authFetch('/api/pos/shifts').then((r) => (r.ok ? r.json() : { shifts: [] })),
     ]).then(([p, s]) => {
       setProducts(p.products ?? []);
       setShifts(s.shifts ?? []);

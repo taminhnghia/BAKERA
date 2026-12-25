@@ -40,8 +40,8 @@ export const WorkspaceOrdersPage: React.FC = () => {
 
   const loadOrders = () => {
     const qs = channel === 'all' ? '' : `?channel=${encodeURIComponent(channel)}`;
-    fetch(`/api/orders${qs}`)
-      .then((r) => r.json())
+    authFetch(`/api/orders${qs}`)
+      .then((r) => (r.ok ? r.json() : { orders: [] }))
       .then((d) => {
         const list = d.orders ?? [];
         setOrders(list);
@@ -59,7 +59,6 @@ export const WorkspaceOrdersPage: React.FC = () => {
   const transition = async (orderId: number, status: string) => {
     const res = await authFetch(`/api/orders/${orderId}/transition`, {
       method: 'PATCH',
-      headers: { 'x-bakera-role': activeRole },
       body: JSON.stringify({ status, note: `Chuyển trạng thái sang ${status} bởi ${activeRole}` }),
     });
     const json = await res.json();
@@ -230,8 +229,8 @@ export const WorkspaceProductionPage: React.FC = () => {
   const [equipment, setEquipment] = useState<EquipmentRow[]>([]);
 
   const loadData = () => {
-    fetch('/api/manufacturing')
-      .then((r) => r.json())
+    authFetch('/api/manufacturing')
+      .then((r) => (r.ok ? r.json() : { manufacturingOrders: [], equipment: [] }))
       .then((d) => {
         setMos(d.manufacturingOrders ?? []);
         setEquipment(d.equipment ?? []);
@@ -386,8 +385,8 @@ export const WorkspaceRecipesPage: React.FC = () => {
   const [creating, setCreating] = useState(false);
 
   const loadRecipes = () => {
-    fetch('/api/recipes')
-      .then((r) => r.json())
+    authFetch('/api/recipes')
+      .then((r) => (r.ok ? r.json() : { recipes: [] }))
       .then((d) => {
         const list = d.recipes ?? [];
         setRecipes(list);
@@ -626,8 +625,8 @@ export const WorkspaceInventoryPage: React.FC = () => {
   const [reason, setReason] = useState('Xuất kho ca nướng sáng');
 
   const loadInventory = () => {
-    fetch('/api/inventory')
-      .then((r) => r.json())
+    authFetch('/api/inventory')
+      .then((r) => (r.ok ? r.json() : { lots: [], movements: [] }))
       .then((d) => {
         const list = d.lots ?? [];
         setLots(list);
@@ -801,8 +800,8 @@ export const WorkspaceQualityPage: React.FC = () => {
   const [reasonById, setReasonById] = useState<Record<number, string>>({});
 
   const loadPassports = () => {
-    fetch('/api/food-passports')
-      .then((r) => r.json())
+    authFetch('/api/food-passports')
+      .then((r) => (r.ok ? r.json() : { passports: [] }))
       .then((d) => setPassports(d.passports ?? []));
   };
 
@@ -911,19 +910,45 @@ export const WorkspaceQualityPage: React.FC = () => {
 // ============================================================
 // 6. PLATFORM ADMINISTRATION, 30-ROLE MATRIX & AUDIT LOGS
 // ============================================================
+interface AdminOverviewResponse {
+  users: Array<{ id: number; email: string; fullName: string; activeRole: string; preferredLang: string }>;
+  organizations: Array<{ id: number; name: string; businessType: string; city: string; verified: boolean; rating: number }>;
+  auditLogs: Array<{ id: number; actorEmail: string; actorRole: string; action: string; resourceType: string; resourceId: string; createdAt: string }>;
+  emailHistory: Array<{ id: string; to: string; event: string; locale: string; status: string; subject: string; createdAt: string }>;
+  systemHealth: {
+    database: { engine: string; port: number; sslEnabled: boolean; poolMax: number; mode: string };
+    payos: { configured: boolean; liveEnabled: boolean; mode: string };
+    email: { provider: string; configured: boolean; liveEnabled: boolean; mode: string };
+    demoMode: boolean;
+  };
+}
+
 export const AdminPage: React.FC = () => {
-  const [auditLogs, setAuditLogs] = useState<Array<{ id: number; actorEmail: string; actorRole: string; action: string; resourceType: string; resourceId: string; createdAt: string }>>([]);
-  const [orgs, setOrgs] = useState<Array<{ id: number; name: string; businessType: string; city: string; verified: boolean; rating: number }>>([]);
+  const [adminData, setAdminData] = useState<AdminOverviewResponse | null>(null);
+  const [forbiddenMsg, setForbiddenMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([
-      fetch('/api/analytics/overview').then((r) => r.json()),
-      fetch('/api/organizations').then((r) => r.json()),
-    ]).then(([a, o]) => {
-      setAuditLogs(a.auditLogs ?? []);
-      setOrgs(o.organizations ?? []);
+    authFetch('/api/admin/overview').then(async (r) => {
+      if (r.status === 403 || r.status === 401) {
+        const err = await r.json().catch(() => ({}));
+        setForbiddenMsg(err.error || 'Tài khoản hiện tại không có quyền quản trị hệ thống (admin.audit).');
+        return;
+      }
+      if (r.ok) {
+        setAdminData(await r.json());
+      }
     });
   }, []);
+
+  if (forbiddenMsg) {
+    return (
+      <div className="rounded-sm border border-[#9E3C26]/30 bg-[#FFFDF8] p-8 text-center space-y-2">
+        <ShieldAlert className="mx-auto h-7 w-7 text-[#9E3C26]" />
+        <h2 className="font-serif text-xl font-medium text-[#543724]">Truy cập bị từ chối (403 RBAC)</h2>
+        <p className="text-xs text-[#543724]/75">{forbiddenMsg}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -933,6 +958,48 @@ export const AdminPage: React.FC = () => {
         </div>
         <h1 className="mt-1 font-serif text-2xl font-medium text-[#543724]">Quản trị nền tảng, Ma trận 30 vai trò & Nhật ký kiểm toán</h1>
       </div>
+
+      {/* System Health */}
+      {adminData?.systemHealth && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+          <div className="rounded-sm border border-[#543724]/15 bg-[#FFFDF8] p-4">
+            <div className="text-[#543724]/60">Database Pool</div>
+            <div className="mt-1 font-mono text-sm font-semibold text-[#543724]">
+              PG :{adminData.systemHealth.database.port} · max {adminData.systemHealth.database.poolMax}
+            </div>
+            <div className="mt-1 text-[11px] text-[#543724]/70">
+              TLS: {adminData.systemHealth.database.sslEnabled ? 'Enabled' : 'Local/Off'} · {adminData.systemHealth.database.mode}
+            </div>
+          </div>
+          <div className="rounded-sm border border-[#543724]/15 bg-[#FFFDF8] p-4">
+            <div className="text-[#543724]/60">PayOS Adapter</div>
+            <div className="mt-1 font-mono text-sm font-semibold text-[#543724] uppercase">
+              {adminData.systemHealth.payos.mode}
+            </div>
+            <div className="mt-1 text-[11px] text-[#543724]/70">
+              Configured: {adminData.systemHealth.payos.configured ? 'Yes' : 'No'}
+            </div>
+          </div>
+          <div className="rounded-sm border border-[#543724]/15 bg-[#FFFDF8] p-4">
+            <div className="text-[#543724]/60">Resend Email (6 Lang)</div>
+            <div className="mt-1 font-mono text-sm font-semibold text-[#543724] uppercase">
+              {adminData.systemHealth.email.mode}
+            </div>
+            <div className="mt-1 text-[11px] text-[#543724]/70">
+              Configured: {adminData.systemHealth.email.configured ? 'Yes' : 'No'}
+            </div>
+          </div>
+          <div className="rounded-sm border border-[#543724]/15 bg-[#FFFDF8] p-4">
+            <div className="text-[#543724]/60">Demo Sandbox Flag</div>
+            <div className="mt-1 font-mono text-sm font-semibold text-[#543724]">
+              {adminData.systemHealth.demoMode ? 'DEMO_MODE=true' : 'PRODUCTION STRICT'}
+            </div>
+            <div className="mt-1 text-[11px] text-[#543724]/70">
+              Users: {adminData.users.length} · Orgs: {adminData.organizations.length}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Audit Logs */}
       <div className="rounded-sm border border-[#543724]/15 bg-[#FFFDF8] p-5 overflow-x-auto">
@@ -947,7 +1014,7 @@ export const AdminPage: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {auditLogs.map((log) => (
+            {(adminData?.auditLogs ?? []).map((log) => (
               <tr key={log.id} className="border-b border-[#543724]/10">
                 <td className="py-2 font-mono font-semibold text-[#543724]">{log.action}</td>
                 <td className="py-2 font-mono text-[#543724]/80">{log.resourceType}:{log.resourceId}</td>
@@ -959,29 +1026,51 @@ export const AdminPage: React.FC = () => {
         </table>
       </div>
 
-      {/* Verified Organizations */}
-      <div className="rounded-sm border border-[#543724]/15 bg-[#FFFDF8] p-5 overflow-x-auto">
-        <h2 className="mb-3 font-serif text-lg font-medium text-[#543724]">Tổ chức & Đối tác đang hoạt động ({orgs.length})</h2>
-        <table className="w-full text-xs">
-          <thead>
-            <tr className="border-b border-[#543724]/15 text-left text-[#543724]/60">
-              <th className="py-2">Tên tổ chức</th>
-              <th className="py-2">Loại hình</th>
-              <th className="py-2">Thành phố</th>
-              <th className="py-2 text-right">Xác minh</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orgs.map((o) => (
-              <tr key={o.id} className="border-b border-[#543724]/10">
-                <td className="py-2 font-medium text-[#543724]">{o.name}</td>
-                <td className="py-2 font-mono uppercase">{o.businessType}</td>
-                <td className="py-2">{o.city}</td>
-                <td className="py-2 text-right font-mono text-[#35483D]">{o.verified ? 'VERIFIED' : 'PENDING'}</td>
+      {/* Users & Organizations */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-sm border border-[#543724]/15 bg-[#FFFDF8] p-5 overflow-x-auto">
+          <h2 className="mb-3 font-serif text-lg font-medium text-[#543724]">Tài khoản người dùng ({adminData?.users.length ?? 0})</h2>
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-[#543724]/15 text-left text-[#543724]/60">
+                <th className="py-2">Email</th>
+                <th className="py-2">Vai trò</th>
+                <th className="py-2 text-right">Ngôn ngữ</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(adminData?.users ?? []).map((u) => (
+                <tr key={u.id} className="border-b border-[#543724]/10">
+                  <td className="py-2 font-medium text-[#543724]">{u.email}</td>
+                  <td className="py-2 font-mono text-[#B98246]">{u.activeRole}</td>
+                  <td className="py-2 text-right font-mono uppercase">{u.preferredLang}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="rounded-sm border border-[#543724]/15 bg-[#FFFDF8] p-5 overflow-x-auto">
+          <h2 className="mb-3 font-serif text-lg font-medium text-[#543724]">Tổ chức & Đối tác ({adminData?.organizations.length ?? 0})</h2>
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-[#543724]/15 text-left text-[#543724]/60">
+                <th className="py-2">Tên tổ chức</th>
+                <th className="py-2">Loại hình</th>
+                <th className="py-2 text-right">Xác minh</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(adminData?.organizations ?? []).map((o) => (
+                <tr key={o.id} className="border-b border-[#543724]/10">
+                  <td className="py-2 font-medium text-[#543724]">{o.name}</td>
+                  <td className="py-2 font-mono uppercase">{o.businessType}</td>
+                  <td className="py-2 text-right font-mono text-[#35483D]">{o.verified ? 'VERIFIED' : 'PENDING'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* 30-Role RBAC Matrix */}

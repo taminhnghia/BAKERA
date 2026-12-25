@@ -16,6 +16,8 @@ import { CakeStudioPage } from './pages/CakeStudioPage.tsx';
 import { CakeRequestPage } from './pages/CakeRequestPage.tsx';
 import { ToolsPage } from './pages/ToolsPage.tsx';
 import { AcademyPage, AccountPage, CommunityPage, PricingPage } from './pages/EcosystemPages.tsx';
+import { EquipmentPage, FactoriesPage, FranchisePage, SuppliersPage } from './pages/B2BDomainPages.tsx';
+import { JournalPage, RecipeLibraryPage } from './pages/EditorialPages.tsx';
 import { WorkspaceDashboardPage } from './pages/WorkspaceDashboardPage.tsx';
 import { WorkspacePosPage } from './pages/WorkspacePosPage.tsx';
 import {
@@ -26,6 +28,11 @@ import {
   WorkspaceQualityPage,
   WorkspaceRecipesPage,
 } from './pages/WorkspaceOperationsPages.tsx';
+import {
+  WorkspaceAnalyticsPage,
+  WorkspaceFinancePage,
+  WorkspaceSettingsPage,
+} from './pages/WorkspaceEnterprisePages.tsx';
 
 const PublicShell: React.FC = () => (
   <PublicLayout>
@@ -46,22 +53,25 @@ export default function App() {
             <Route path="/market/:category" element={<MarketplacePage mode="market" />} />
             <Route path="/fresh" element={<MarketplacePage mode="fresh" />} />
             <Route path="/wholesale" element={<MarketplacePage mode="wholesale" />} />
-            <Route path="/suppliers" element={<MarketplacePage mode="wholesale" />} />
-            <Route path="/equipment" element={<MarketplacePage mode="wholesale" />} />
-            <Route path="/factories" element={<MarketplacePage mode="wholesale" />} />
-            <Route path="/franchise" element={<MarketplacePage mode="wholesale" />} />
+            <Route path="/suppliers" element={<SuppliersPage />} />
+            <Route path="/equipment" element={<EquipmentPage />} />
+            <Route path="/factories" element={<FactoriesPage />} />
+            <Route path="/franchise" element={<FranchisePage />} />
             <Route path="/product/:slug" element={<ProductDetailPage />} />
+            <Route path="/products/:slug" element={<ProductDetailPage />} />
             <Route path="/bakery/:slug" element={<BakeryProfilePage />} />
+            <Route path="/bakeries/:slug" element={<BakeryProfilePage />} />
             <Route path="/map" element={<GeoMapPage />} />
             <Route path="/cake-studio" element={<CakeStudioPage />} />
+            <Route path="/cake-request" element={<CakeRequestPage />} />
             <Route path="/cake-requests" element={<CakeRequestPage />} />
             <Route path="/tools" element={<ToolsPage />} />
             <Route path="/tools/:slug" element={<ToolsPage />} />
             <Route path="/academy" element={<AcademyPage />} />
             <Route path="/workshops" element={<AcademyPage />} />
             <Route path="/community" element={<CommunityPage />} />
-            <Route path="/recipes" element={<CommunityPage />} />
-            <Route path="/journal" element={<CommunityPage />} />
+            <Route path="/recipes" element={<RecipeLibraryPage />} />
+            <Route path="/journal" element={<JournalPage />} />
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/passport/:code" element={<FoodPassportPublicPage />} />
             <Route path="/account" element={<AccountPage />} />
@@ -71,14 +81,16 @@ export default function App() {
           {/* Unified Business ERP & Platform Admin Shell */}
           <Route path="/workspace" element={<WorkspaceLayout />}>
             <Route index element={<WorkspaceDashboardPage />} />
+            <Route path="dashboard" element={<WorkspaceDashboardPage />} />
             <Route path="pos" element={<WorkspacePosPage />} />
             <Route path="orders" element={<WorkspaceOrdersPage />} />
             <Route path="production" element={<WorkspaceProductionPage />} />
             <Route path="recipes" element={<WorkspaceRecipesPage />} />
             <Route path="inventory" element={<WorkspaceInventoryPage />} />
             <Route path="quality" element={<WorkspaceQualityPage />} />
-            <Route path="analytics" element={<WorkspaceDashboardPage />} />
-            <Route path="finance" element={<WorkspaceDashboardPage />} />
+            <Route path="analytics" element={<WorkspaceAnalyticsPage />} />
+            <Route path="finance" element={<WorkspaceFinancePage />} />
+            <Route path="settings" element={<WorkspaceSettingsPage />} />
           </Route>
 
           <Route path="/admin" element={<WorkspaceLayout />}>

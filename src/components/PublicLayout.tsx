@@ -190,43 +190,47 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
           </div>
 
           <div className="space-y-2.5 text-sm">
-            <h3 className="font-semibold text-[#FFFDF8] mb-3">Marketplace & Discovery</h3>
+            <h3 className="font-semibold text-[#FFFDF8] mb-3">{t.navMarket}</h3>
             <ul className="space-y-2 text-[#F5EDE1]/75">
               <li><Link to="/market" className="hover:text-[#FFFDF8]">{t.navMarket}</Link></li>
               <li><Link to="/map" className="hover:text-[#FFFDF8]">{t.navMap}</Link></li>
               <li><Link to="/cake-studio" className="hover:text-[#FFFDF8]">{t.navCakeStudio}</Link></li>
-              <li><Link to="/cake-request" className="hover:text-[#FFFDF8]">Cake Request Hub</Link></li>
-              <li><Link to="/fresh" className="hover:text-[#FFFDF8]">BAKERA Fresh & Rescue</Link></li>
-              <li><Link to="/account" className="hover:text-[#FFFDF8]">Customer Account</Link></li>
+              <li><Link to="/cake-request" className="hover:text-[#FFFDF8]">{t.cakeRequestTitle}</Link></li>
+              <li><Link to="/fresh" className="hover:text-[#FFFDF8]">{t.freshRescueTitle}</Link></li>
+              <li><Link to="/account" className="hover:text-[#FFFDF8]">Tài khoản</Link></li>
             </ul>
           </div>
 
           <div className="space-y-2.5 text-sm">
-            <h3 className="font-semibold text-[#FFFDF8] mb-3">Business & Supply Chain</h3>
+            <h3 className="font-semibold text-[#FFFDF8] mb-3">{t.navWorkspace} & B2B</h3>
             <ul className="space-y-2 text-[#F5EDE1]/75">
-              <li><Link to="/workspace/dashboard" className="hover:text-[#FFFDF8]">Business ERP</Link></li>
-              <li><Link to="/workspace/pos" className="hover:text-[#FFFDF8]">Bakery POS</Link></li>
-              <li><Link to="/workspace/production" className="hover:text-[#FFFDF8]">Smart Factory</Link></li>
-              <li><Link to="/wholesale" className="hover:text-[#FFFDF8]">B2B Wholesale & OEM</Link></li>
+              <li><Link to="/workspace/dashboard" className="hover:text-[#FFFDF8]">{t.dashboardTitle}</Link></li>
+              <li><Link to="/workspace/pos" className="hover:text-[#FFFDF8]">{t.posTitle}</Link></li>
+              <li><Link to="/suppliers" className="hover:text-[#FFFDF8]">{t.suppliersTitle}</Link></li>
+              <li><Link to="/equipment" className="hover:text-[#FFFDF8]">{t.equipmentTitle}</Link></li>
+              <li><Link to="/factories" className="hover:text-[#FFFDF8]">{t.factoriesTitle}</Link></li>
+              <li><Link to="/franchise" className="hover:text-[#FFFDF8]">{t.franchiseTitle}</Link></li>
               <li><Link to="/passport/FP-SGL-261225-01" className="hover:text-[#FFFDF8]">Food Passport QR</Link></li>
-              <li><Link to="/admin" className="hover:text-[#FFFDF8]">Platform Admin</Link></li>
+              <li><Link to="/admin" className="hover:text-[#FFFDF8]">{t.adminTitle}</Link></li>
             </ul>
           </div>
 
           <div className="space-y-2.5 text-sm">
-            <h3 className="font-semibold text-[#FFFDF8] mb-3">Knowledge & Tools</h3>
+            <h3 className="font-semibold text-[#FFFDF8] mb-3">{t.academyTitle} & {t.navTools}</h3>
             <ul className="space-y-2 text-[#F5EDE1]/75">
-              <li><Link to="/tools" className="hover:text-[#FFFDF8]">20 Free Bakery Tools</Link></li>
-              <li><Link to="/academy" className="hover:text-[#FFFDF8]">BAKERA Academy</Link></li>
-              <li><Link to="/community" className="hover:text-[#FFFDF8]">Artisan Community</Link></li>
-              <li><Link to="/pricing" className="hover:text-[#FFFDF8]">Subscription Plans</Link></li>
+              <li><Link to="/tools" className="hover:text-[#FFFDF8]">{t.toolsTitle}</Link></li>
+              <li><Link to="/recipes" className="hover:text-[#FFFDF8]">{t.recipeLibraryTitle}</Link></li>
+              <li><Link to="/journal" className="hover:text-[#FFFDF8]">{t.journalTitle}</Link></li>
+              <li><Link to="/academy" className="hover:text-[#FFFDF8]">{t.academyTitle}</Link></li>
+              <li><Link to="/community" className="hover:text-[#FFFDF8]">{t.communityTitle}</Link></li>
+              <li><Link to="/pricing" className="hover:text-[#FFFDF8]">{t.pricingTitle}</Link></li>
             </ul>
           </div>
         </div>
         <div className="border-t border-white/10 py-5 text-xs text-[#F5EDE1]/60">
           <div className="max-w-[1320px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between gap-2">
             <span>© 2026 BAKERA — Global Bakery Industry Ecosystem.</span>
-            <span>Timezone: Asia/Ho_Chi_Minh · Currency: VND · Demo Dataset Clearly Labeled</span>
+            <span>Asia/Ho_Chi_Minh · VND · 6 Languages (VI / EN / 中文 / 日本語 / 한국어 / ES)</span>
           </div>
         </div>
       </footer>
@@ -238,9 +242,9 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       >
         <Link to="/market" className="px-2 py-1">{t.navMarket}</Link>
         <Link to="/map" className="px-2 py-1">{t.navMap}</Link>
-        <Link to="/cake-studio" className="px-2 py-1">3D Studio</Link>
-        <Link to="/tools" className="px-2 py-1">Tools</Link>
-        <Link to="/workspace/dashboard" className="px-2 py-1">ERP</Link>
+        <Link to="/cake-studio" className="px-2 py-1">{t.navCakeStudio}</Link>
+        <Link to="/tools" className="px-2 py-1">{t.navTools}</Link>
+        <Link to="/workspace/dashboard" className="px-2 py-1">{t.navWorkspace}</Link>
       </nav>
 
       {/* Slide-Over Cart & Checkout Drawer */}

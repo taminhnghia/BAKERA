@@ -52,9 +52,11 @@ export const WorkspaceDashboardPage: React.FC = () => {
 
   const loadAnalytics = () => {
     setLoading(true);
-    fetch('/api/analytics/overview')
-      .then((r) => r.json())
-      .then((d) => setData(d))
+    authFetch('/api/analytics/overview')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) setData(d);
+      })
       .finally(() => setLoading(false));
   };
 
@@ -231,14 +233,19 @@ export const WorkspaceDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 15 Intelligence Engines Grid */}
+      {/* 16 Intelligence Engines Grid */}
       <div className="rounded-sm border border-[#543724]/15 bg-[#FFFDF8] p-5">
-        <div className="mb-4 flex items-center gap-2">
-          <Cpu className="h-5 w-5 text-[#B98246]" />
-          <div>
-            <h2 className="font-serif text-lg font-medium text-[#543724]">15 Động cơ trí tuệ BAKERA Intelligence</h2>
-            <p className="text-xs text-[#543724]/65">Mỗi động cơ ghi rõ cơ chế vận hành thực tế (thuật toán xác định hoặc AI server-side có dự phòng)</p>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Cpu className="h-5 w-5 text-[#B98246]" />
+            <div>
+              <h2 className="font-serif text-lg font-medium text-[#543724]">16 Động cơ trí tuệ BAKERA Intelligence (bao gồm BAKERA LINGUA)</h2>
+              <p className="text-xs text-[#543724]/65">Mỗi động cơ ghi rõ cơ chế vận hành thực tế (thuật toán xác định hoặc AI server-side có dự phòng)</p>
+            </div>
           </div>
+          <Link to="/workspace/analytics" className="text-xs font-medium text-[#B98246] underline">
+            Chạy thử động cơ →
+          </Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data.intelligenceEngines.map((eng) => (

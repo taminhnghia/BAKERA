@@ -1,24 +1,17 @@
-# BAKERA Implementation Tracker
+# BAKERA Implementation Tracker (SMP01 → SMP03)
 
-Status legend: **Implemented & Verified** (real DB/API/UI working), **Demo / Simulated** (explicitly labeled non-production external adapter), **Future Phase** (not yet activated for live billing/external webhooks).
-
-| Module | Status | Notes |
+| Area | Status | Notes |
 | --- | --- | --- |
-| Brand System (5 Colors, Zero-Gradient Logos, 5 Languages) | Implemented & Verified | VI default; 100% key parity verified across `vi`, `en`, `zh-CN`, `ja`, `ko` |
-| Cloud SQL PostgreSQL (21 Tables) & Idempotent Seed | Implemented & Verified | Provisioned in `asia-southeast1`, schema pushed & verified |
-| Firebase Auth + 30-Role RBAC Matrix | Implemented & Verified | Google Sign-In via Firebase + Demo Role Switcher in workspace |
-| Consumer Marketplace, Fresh Rescue & B2B Wholesale | Implemented & Verified | Live PostgreSQL catalog, search, filters, cart & checkout |
-| BAKERA GEO Map (MapLibre GL JS + Haversine) | Implemented & Verified | Home Baker privacy masking enforced server-side |
-| BAKERA AI 3D Cake Studio (Three.js + Gemini) | Implemented & Verified | Interactive 3D cake, live structural quote, Gemini concept + fallback |
-| Custom Cake Quotation Hub | Implemented & Verified | Confidential quotes + 1-click accept creating Order + Manufacturing Order |
-| 20 Free Bakery Business Tools | Implemented & Verified | All 20 calculators functional with reset, copy report & disclaimers |
-| Touch Counter POS & Shift Reconciliation | Implemented & Verified | Live stock deduction, shift cash totals, printable receipt |
-| 16-State Order Management | Implemented & Verified | Server-enforced transition matrix & `order_events` timeline |
-| Smart Factory (12 Stages) & Equipment Assets | Implemented & Verified | Live stage progression and oven utilization dashboard |
-| Recipes, BOM, Costing & Scaling | Implemented & Verified | Gross Margin vs Markup, Baker's %, waste, circular BOM guard |
-| Multi-Warehouse FEFO Inventory & Ledger | Implemented & Verified | Blocks negative available stock; immutable `stock_movements` |
-| Food Passport QR & Recall Management | Implemented & Verified | Public `/passport/:code` synced live with Recall trigger/closure |
-| Live BI Analytics, 15 Intelligence Engines & AI Copilot | Implemented & Verified | Live PostgreSQL aggregations + server-side Gemini Copilot |
-| Academy, Community & 7-Plan Pricing | Implemented & Verified | DB-backed courses/posts; pricing plans clearly labeled Demo Mode |
-| PayOS Live Payments & External Partner Webhooks | Demo / Simulated | Demo checkout only; requires merchant API keys & webhook verification |
-| Resend Live Transactional Email | Future Phase | Documented in `.env.example`; not sending real external emails |
+| P0: API Auth & RBAC (`requireAuth`, `requirePermission`, `requireOrganizationMembership`) | Done | All private ERP & Admin routes return 401/403 without valid auth/role/org membership |
+| P0: Demo vs Production Role Separation | Done | Guests default to `guest`; new users get `consumer`; `PATCH /api/me/preferences` blocks escalation; `x-bakera-demo-role` disabled unless `DEMO_MODE=true` in non-prod |
+| P0: PostgreSQL Pool Hardening (`SQL_PORT`, TLS, timeouts, serverless cap) | Done | `src/db/index.ts` supports discrete `SQL_*` vars and `DATABASE_URL` fallback |
+| P0: Transactional Integrity (`db.transaction`, server prices, stock guard, idempotency) | Done | Orders, quote acceptance, inventory adjustment, recalls, PayOS webhooks |
+| P0: Vercel Serverless Compatibility (`api/index.ts`, `vercel.json`, `createApp`) | Done | Preserves local `server.ts` on port 3000 and Vite SPA routing |
+| P1: Six Pure Languages (`vi`, `en`, `zh-CN`, `ja`, `ko`, `es`) & VN Terminology | Done | `Thiết kế bánh 3D`, `Tổng quan`, `Không gian làm việc`, `Thanh toán`, `Quản lý kho`, `Sản xuất` |
+| P1: Complete Firebase Auth (Google + Email/Password + Verify + Reset + Org Reg) | Done | `src/lib/firebase.ts`, `src/context/AppContext.tsx`, `AccountPage` |
+| P1: Dedicated Domain Pages (Replace Aliases) | Done | `/suppliers`, `/equipment`, `/factories`, `/franchise`, `/recipes`, `/journal`, `/workspace/finance`, `/workspace/analytics`, `/workspace/settings` |
+| P1: 40 Free Bakery Tools | Done | All 40 tools interactive (`ToolsPage.tsx` + `ExtendedToolsWorkspace.tsx` + `toolsEngine.ts`) |
+| P1: 16 Intelligence Engines (incl. #16 `BAKERA LINGUA`) | Done | Executable via `POST /api/intelligence/run` and `/workspace/analytics` |
+| P1: PayOS v2 HMAC Adapter & Resend 6-Language Email Adapter | Done | Strict Demo/Live separation (`PAYOS_LIVE_ENABLED`, `ALLOW_LIVE_EMAILS`) |
+| P1: Deterministic Stage A/B Demo Seeder (Blocked in Prod) | Done | `src/db/seedScale.ts` |
+| P1: GitHub Actions CI (`bun.lock`) & External Services Setup Docs | Done | `.github/workflows/ci.yml`, `EXTERNAL_SERVICES_SETUP.md` |

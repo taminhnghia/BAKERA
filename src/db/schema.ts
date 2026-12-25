@@ -17,7 +17,7 @@ export const users = pgTable('users', {
   preferredLang: text('preferred_lang').notNull().default('vi'),
   loyaltyPoints: integer('loyalty_points').notNull().default(250),
   membershipTier: text('membership_tier').notNull().default('Artisan'),
-  activeRole: text('active_role').notNull().default('bakery_owner'),
+  activeRole: text('active_role').notNull().default('consumer'),
   activeOrgId: integer('active_org_id'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
