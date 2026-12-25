@@ -14,6 +14,27 @@ import {
 } from '../lib/firebase.ts';
 import { TRANSLATIONS, type SupportedLocale, type TranslationDictionary } from '../domain/i18n.ts';
 import type { BakeraRoleId } from '../domain/roles.ts';
+import { trackEvent } from '../lib/analytics.ts';
+
+export interface SavedProductRef {
+  id: number;
+  organizationId: number;
+  slug: string;
+  name: string;
+  bakeryName: string;
+  category: string;
+  priceVnd: number;
+  unit: string;
+  imageUrl: string;
+  bakeryCity?: string;
+}
+
+export interface FollowedBakeryRef {
+  slug: string;
+  name: string;
+  city: string;
+  coverImage?: string;
+}
 
 export interface CartItem {
   productId: number;
@@ -71,6 +92,23 @@ interface AppContextValue {
   addToCart: (item: Omit<CartItem, 'quantity'>, qty?: number) => void;
   updateCartQty: (productId: number, variantSummary: string, qty: number) => void;
   clearCart: () => void;
+  deliveryCity: string;
+  setDeliveryCity: (city: string) => void;
+  deliveryAddress: string;
+  setDeliveryAddress: (addr: string) => void;
+  favorites: SavedProductRef[];
+  toggleFavorite: (item: SavedProductRef) => void;
+  isFavorite: (slug: string) => boolean;
+  followedBakeries: FollowedBakeryRef[];
+  toggleFollowBakery: (b: FollowedBakeryRef) => void;
+  isFollowingBakery: (slug: string) => boolean;
+  recentlyViewed: SavedProductRef[];
+  recordRecentlyViewed: (item: SavedProductRef) => void;
+  searchHistory: string[];
+  recordSearchQuery: (query: string) => void;
+  clearSearchHistory: () => void;
+  personalizationOptIn: boolean;
+  setPersonalizationOptIn: (val: boolean) => void;
   toast: { message: string; tone: 'success' | 'error' | 'info' } | null;
   showToast: (message: string, tone?: 'success' | 'error' | 'info') => void;
 }
@@ -108,6 +146,60 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [cartOpen, setCartOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' | 'info' } | null>(null);
 
+  const [deliveryCity, setDeliveryCityState] = useState<string>(() => {
+    try {
+      return localStorage.getItem('bakera_delivery_city') || 'TP. Hồ Chí Minh';
+    } catch {
+      return 'TP. Hồ Chí Minh';
+    }
+  });
+  const [deliveryAddress, setDeliveryAddressState] = useState<string>(() => {
+    try {
+      return localStorage.getItem('bakera_delivery_address') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [favorites, setFavorites] = useState<SavedProductRef[]>(() => {
+    try {
+      const raw = localStorage.getItem('bakera_favorites');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [followedBakeries, setFollowedBakeries] = useState<FollowedBakeryRef[]>(() => {
+    try {
+      const raw = localStorage.getItem('bakera_followed_bakeries');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [recentlyViewed, setRecentlyViewed] = useState<SavedProductRef[]>(() => {
+    try {
+      const raw = localStorage.getItem('bakera_recently_viewed');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [searchHistory, setSearchHistory] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('bakera_search_history');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [personalizationOptIn, setPersonalizationOptInState] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('bakera_personalization_opt_in') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
   const showToast = useCallback((message: string, tone: 'success' | 'error' | 'info' = 'success') => {
     setToast({ message, tone });
     window.setTimeout(() => {
@@ -123,6 +215,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     document.documentElement.lang = locale;
     localStorage.setItem('bakera_locale', locale);
   }, [locale]);
+
+  useEffect(() => {
+    localStorage.setItem('bakera_delivery_city', deliveryCity);
+  }, [deliveryCity]);
+
+  useEffect(() => {
+    localStorage.setItem('bakera_delivery_address', deliveryAddress);
+  }, [deliveryAddress]);
+
+  useEffect(() => {
+    localStorage.setItem('bakera_favorites', JSON.stringify(favorites));
+  }, [favorites]);
+
+  useEffect(() => {
+    localStorage.setItem('bakera_followed_bakeries', JSON.stringify(followedBakeries));
+  }, [followedBakeries]);
+
+  useEffect(() => {
+    localStorage.setItem('bakera_recently_viewed', JSON.stringify(recentlyViewed));
+  }, [recentlyViewed]);
+
+  useEffect(() => {
+    localStorage.setItem('bakera_search_history', JSON.stringify(searchHistory));
+  }, [searchHistory]);
+
+  useEffect(() => {
+    localStorage.setItem('bakera_personalization_opt_in', String(personalizationOptIn));
+  }, [personalizationOptIn]);
 
   const refreshProfile = useCallback(async () => {
     try {
@@ -320,6 +440,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       return [...prev, { ...item, quantity: qty }];
     });
+    trackEvent('add_to_cart', { productId: item.productId, orgId: item.organizationId, qty });
     showToast(`Đã thêm "${item.name}" vào giỏ hàng`, 'success');
   };
 
@@ -334,6 +455,54 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const clearCart = () => setCart([]);
+
+  const setDeliveryCity = (city: string) => setDeliveryCityState(city);
+  const setDeliveryAddress = (addr: string) => setDeliveryAddressState(addr);
+  const setPersonalizationOptIn = (val: boolean) => setPersonalizationOptInState(val);
+
+  const toggleFavorite = useCallback((item: SavedProductRef) => {
+    setFavorites((prev) => {
+      const exists = prev.some((f) => f.slug === item.slug);
+      trackEvent('favorite_toggle', { slug: item.slug, saved: !exists });
+      if (exists) {
+        showToast(`Đã bỏ lưu "${item.name}"`, 'info');
+        return prev.filter((f) => f.slug !== item.slug);
+      }
+      showToast(`Đã lưu "${item.name}" vào Yêu thích`, 'success');
+      return [item, ...prev].slice(0, 60);
+    });
+  }, [showToast]);
+
+  const isFavorite = useCallback((slug: string) => favorites.some((f) => f.slug === slug), [favorites]);
+
+  const toggleFollowBakery = useCallback((b: FollowedBakeryRef) => {
+    setFollowedBakeries((prev) => {
+      const exists = prev.some((x) => x.slug === b.slug);
+      if (exists) {
+        showToast(`Đã bỏ theo dõi ${b.name}`, 'info');
+        return prev.filter((x) => x.slug !== b.slug);
+      }
+      showToast(`Đang theo dõi ${b.name}`, 'success');
+      return [b, ...prev].slice(0, 40);
+    });
+  }, [showToast]);
+
+  const isFollowingBakery = useCallback((slug: string) => followedBakeries.some((x) => x.slug === slug), [followedBakeries]);
+
+  const recordRecentlyViewed = useCallback((item: SavedProductRef) => {
+    if (!personalizationOptIn) return;
+    setRecentlyViewed((prev) => [item, ...prev.filter((x) => x.slug !== item.slug)].slice(0, 16));
+  }, [personalizationOptIn]);
+
+  const recordSearchQuery = useCallback((query: string) => {
+    const clean = query.trim();
+    if (!clean) return;
+    trackEvent('search', { query: clean });
+    if (!personalizationOptIn) return;
+    setSearchHistory((prev) => [clean, ...prev.filter((q) => q.toLowerCase() !== clean.toLowerCase())].slice(0, 12));
+  }, [personalizationOptIn]);
+
+  const clearSearchHistory = useCallback(() => setSearchHistory([]), []);
 
   return (
     <AppContext.Provider
@@ -363,6 +532,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addToCart,
         updateCartQty,
         clearCart,
+        deliveryCity,
+        setDeliveryCity,
+        deliveryAddress,
+        setDeliveryAddress,
+        favorites,
+        toggleFavorite,
+        isFavorite,
+        followedBakeries,
+        toggleFollowBakery,
+        isFollowingBakery,
+        recentlyViewed,
+        recordRecentlyViewed,
+        searchHistory,
+        recordSearchQuery,
+        clearSearchHistory,
+        personalizationOptIn,
+        setPersonalizationOptIn,
         toast,
         showToast,
       }}

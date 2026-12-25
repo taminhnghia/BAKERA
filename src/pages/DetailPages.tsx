@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ShieldCheck, AlertTriangle, MapPin, Clock, ArrowLeft, QrCode } from 'lucide-react';
+import { ShieldCheck, AlertTriangle, MapPin, Clock, ArrowLeft, QrCode, Heart } from 'lucide-react';
 import { SafeImage } from '../components/SafeImage.tsx';
 import { useApp } from '../context/AppContext.tsx';
 import { formatVnd } from '../domain/i18n.ts';
+import { trackEvent } from '../lib/analytics.ts';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams();
-  const { locale, addToCart, t } = useApp();
+  const { locale, addToCart, t, isFavorite, toggleFavorite, recordRecentlyViewed } = useApp();
   const [data, setData] = useState<any>(null);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [qty, setQty] = useState(1);
@@ -15,9 +16,26 @@ export const ProductDetailPage: React.FC = () => {
   useEffect(() => {
     fetch(`/api/products/${slug}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then(setData)
+      .then((d) => {
+        setData(d);
+        if (d?.product) {
+          trackEvent('product_view', { slug: d.product.slug, category: d.product.category });
+          recordRecentlyViewed({
+            id: d.product.id,
+            organizationId: d.product.organizationId,
+            slug: d.product.slug,
+            name: d.product.name,
+            bakeryName: d.organization?.name || 'BAKERA Partner',
+            category: d.product.category,
+            priceVnd: d.product.priceVnd,
+            unit: d.product.unit || 'phần',
+            imageUrl: d.product.imageUrl,
+            bakeryCity: d.organization?.city,
+          });
+        }
+      })
       .catch(() => setData(null));
-  }, [slug]);
+  }, [slug, recordRecentlyViewed]);
 
   if (!data?.product) {
     return (
@@ -128,6 +146,31 @@ export const ProductDetailPage: React.FC = () => {
             >
               {t.addToCart} — {formatVnd(unitPrice * qty, locale)}
             </button>
+            <button
+              type="button"
+              onClick={() =>
+                toggleFavorite({
+                  id: product.id,
+                  organizationId: product.organizationId,
+                  slug: product.slug,
+                  name: product.name,
+                  bakeryName: organization?.name || 'BAKERA Partner',
+                  category: product.category,
+                  priceVnd: product.priceVnd,
+                  unit: product.unit || 'phần',
+                  imageUrl: product.imageUrl,
+                  bakeryCity: organization?.city,
+                })
+              }
+              aria-label="Lưu vào yêu thích"
+              className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                isFavorite(product.slug)
+                  ? 'border-[#B88635] bg-[#FFF6E5] text-[#B88635]'
+                  : 'border-[#543724]/20 bg-white text-[#543724] hover:border-[#B88635]'
+              }`}
+            >
+              <Heart className={`w-5 h-5 ${isFavorite(product.slug) ? 'fill-[#B88635]' : ''}`} />
+            </button>
           </div>
 
           {/* Product Specifications */}
@@ -165,13 +208,16 @@ export const ProductDetailPage: React.FC = () => {
 
 export const BakeryProfilePage: React.FC = () => {
   const { slug } = useParams();
-  const { locale, addToCart } = useApp();
+  const { locale, addToCart, isFollowingBakery, toggleFollowBakery } = useApp();
   const [data, setData] = useState<any>(null);
 
   useEffect(() => {
     fetch(`/api/organizations/${slug}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then(setData)
+      .then((d) => {
+        setData(d);
+        if (d?.organization) trackEvent('store_view', { slug: d.organization.slug, city: d.organization.city });
+      })
       .catch(() => setData(null));
   }, [slug]);
 
@@ -200,6 +246,27 @@ export const BakeryProfilePage: React.FC = () => {
           <div className="pt-2 space-y-1 text-xs">
             <p><span className="font-semibold text-[#543724]">Chứng nhận:</span> {(org.certifications || []).join(' · ')}</p>
             <p><span className="font-semibold text-[#543724]">Năng lực sản xuất:</span> {(org.capabilities || []).join(' · ')}</p>
+          </div>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() =>
+                toggleFollowBakery({
+                  slug: org.slug,
+                  name: org.name,
+                  city: org.city,
+                  coverImage: org.coverImage,
+                })
+              }
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                isFollowingBakery(org.slug)
+                  ? 'bg-[#35483D] text-[#FFFDF8]'
+                  : 'border border-[#543724]/25 bg-white text-[#543724] hover:border-[#B88635]'
+              }`}
+            >
+              <Heart className={`w-3.5 h-3.5 ${isFollowingBakery(org.slug) ? 'fill-current' : ''}`} />
+              {isFollowingBakery(org.slug) ? 'Đang theo dõi tiệm' : 'Theo dõi tiệm bánh'}
+            </button>
           </div>
         </div>
       </div>

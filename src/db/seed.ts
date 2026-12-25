@@ -23,12 +23,12 @@ import {
 } from './schema.ts';
 import { calculateRecipeCost } from '../domain/engines.ts';
 
-const IMG_HERO = '/src/assets/images/hero_artisan_bakery_1798177944529.jpg';
-const IMG_CAKE = '/src/assets/images/product_celebration_cake_1798177944958.jpg';
-const IMG_CROISSANT = '/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg';
-const IMG_SOURDOUGH = '/src/assets/images/product_sourdough_artisan_1798177945194.jpg';
-const IMG_MOUSSE = '/src/assets/images/product_mousse_pastry_1798177947044.jpg';
-const IMG_KITCHEN = '/src/assets/images/bakery_workshop_kitchen_1798177946578.jpg';
+const IMG_HERO = '/images/hero-bakery.jpg';
+const IMG_CAKE = '/images/cake-celebration.jpg';
+const IMG_CROISSANT = '/images/croissant-butter.jpg';
+const IMG_SOURDOUGH = '/images/sourdough-loaf.jpg';
+const IMG_MOUSSE = '/images/mousse-pastry.jpg';
+const IMG_KITCHEN = '/images/workshop-kitchen.jpg';
 
 let seedPromise: Promise<void> | null = null;
 

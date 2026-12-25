@@ -45,8 +45,8 @@ function signTestJwt(
 }
 
 describe('SMP04.1 / SMP04 Ecosystem Data & Taxonomy Integrity', () => {
-  it('provides 18 real marketplace categories plus "all"', () => {
-    expect(MARKETPLACE_CATEGORIES.length).toBe(19);
+  it('provides 19 real marketplace categories plus "all"', () => {
+    expect(MARKETPLACE_CATEGORIES.length).toBe(20);
     expect(MARKETPLACE_CATEGORIES[0].id).toBe('all');
   });
 
@@ -68,12 +68,12 @@ describe('SMP04.1 / SMP04 Ecosystem Data & Taxonomy Integrity', () => {
     expect(codes.size).toBe(34);
   });
 
-  it('generates 540 deterministic beta demo products across all 18 categories', () => {
+  it('generates 3,000 deterministic beta demo products across all 19 categories', () => {
     const catalog = getDemoFallbackCatalog();
-    expect(catalog.length).toBe(540);
+    expect(catalog.length).toBe(3000);
     expect(catalog.every((p) => p.isDemoFallback === true)).toBe(true);
     const cats = new Set(catalog.map((p) => p.category));
-    expect(cats.size).toBe(18);
+    expect(cats.size).toBe(19);
   });
 
   it('normalizes Vietnamese diacritics and đ/Đ for accent-insensitive search', () => {

@@ -58,16 +58,29 @@ import { generateCakeConceptWithGemini, runBakeraCopilot } from './gemini.ts';
 import { createPayosPaymentLink, getPayosConfigStatus, verifyPayosWebhookSignature } from './payos.ts';
 import { getEmailProviderStatus, getNotificationHistory, sendTransactionalEmail } from './email.ts';
 import {
+  ALL_SUBCATEGORIES_160,
   MARKETPLACE_CATEGORIES,
+  MARKETPLACE_GROUPS_32,
   PRODUCT_TAXONOMY,
+  resolveProvinceCoords,
   SERVICE_DEFINITIONS,
   VIETNAM_PROVINCES_34,
 } from '../domain/taxonomy.ts';
 import {
+  getDemoFallbackBakeries,
   getDemoFallbackCatalog,
   normalizeSearchText,
   type MarketplaceProductDTO,
 } from '../domain/demoCatalog.ts';
+import {
+  evaluatePromoCode,
+  expandDiscoveryQuery,
+  getCakeDesignTemplates,
+  getOccasionCollections,
+  getOfficeCombos,
+  getPromoPrograms,
+  MOMENT_OCCASIONS,
+} from '../domain/consumerCollections.ts';
 import { runScaleSeed } from '../db/seedScale.ts';
 
 let activeSeedTask: Promise<Awaited<ReturnType<typeof runScaleSeed>>> | null = null;
@@ -89,6 +102,10 @@ function applyMarketplaceFilters(
   const rescue = query.rescue === 'true';
   const featured = query.featured === 'true';
   const wholesale = query.wholesale === 'true';
+  const sameDay = query.sameDay === 'true';
+  const occasion = typeof query.occasion === 'string' ? query.occasion.trim() : '';
+  const audience = typeof query.audience === 'string' ? query.audience.trim() : '';
+  const groupId = typeof query.groupId === 'string' ? query.groupId.trim() : '';
   const minPrice = query.minPrice !== undefined && query.minPrice !== '' ? Number(query.minPrice) : null;
   const maxPrice = query.maxPrice !== undefined && query.maxPrice !== '' ? Number(query.maxPrice) : null;
   const sort = typeof query.sort === 'string' ? query.sort : 'featured';
@@ -99,37 +116,54 @@ function applyMarketplaceFilters(
 
   let list = [...sourceList];
 
+  if (audience === 'consumer') {
+    const b2bCats = new Set(['Frozen Bakery Products', 'Flour', 'Dairy & Chocolate', 'Packaging', 'Bakery Equipment']);
+    list = list.filter((p) => !p.isB2B && !b2bCats.has(p.category));
+  } else if (audience === 'b2b') {
+    const b2bCats = new Set(['Frozen Bakery Products', 'Flour', 'Dairy & Chocolate', 'Packaging', 'Bakery Equipment']);
+    list = list.filter((p) => p.isB2B || b2bCats.has(p.category) || p.moq >= 2);
+  }
+  if (groupId && groupId !== 'all') {
+    list = list.filter((p) => p.groupId === groupId);
+  }
   if (category && category !== 'all') {
     const catNorm = normalizeSearchText(category);
     list = list.filter(
       (p) =>
         normalizeSearchText(p.category) === catNorm ||
-        normalizeSearchText(p.subCategory) === catNorm,
+        normalizeSearchText(p.subCategory) === catNorm ||
+        normalizeSearchText(p.groupId || '') === catNorm,
     );
   }
   if (subCategory && subCategory !== 'all') {
     const subNorm = normalizeSearchText(subCategory);
     list = list.filter((p) => normalizeSearchText(p.subCategory).includes(subNorm));
   }
+  if (occasion && occasion !== 'all') {
+    const occNorm = normalizeSearchText(occasion);
+    list = list.filter((p) =>
+      (p.occasionTags || []).some((t) => normalizeSearchText(t) === occNorm) ||
+      normalizeSearchText(p.name).includes(occNorm) ||
+      normalizeSearchText(p.category).includes(occNorm),
+    );
+  }
   if (city && city !== 'all') {
     const cityNorm = normalizeSearchText(city);
-    list = list.filter((p) => normalizeSearchText(p.bakeryCity) === cityNorm);
+    list = list.filter((p) => normalizeSearchText(p.bakeryCity).includes(cityNorm) || cityNorm.includes(normalizeSearchText(p.bakeryCity)));
   }
   if (search) {
-    const q = normalizeSearchText(search);
-    list = list.filter(
-      (p) =>
-        normalizeSearchText(p.name).includes(q) ||
-        normalizeSearchText(p.nameEn).includes(q) ||
-        normalizeSearchText(p.category).includes(q) ||
-        normalizeSearchText(p.subCategory).includes(q) ||
-        normalizeSearchText(p.bakeryName).includes(q) ||
-        normalizeSearchText(p.description).includes(q),
-    );
+    const expandedTerms = expandDiscoveryQuery(search);
+    list = list.filter((p) => {
+      const haystack = normalizeSearchText(
+        `${p.name} ${p.nameEn} ${p.category} ${p.subCategory} ${p.bakeryName} ${p.description} ${(p.occasionTags || []).join(' ')} ${(p.dietary || []).join(' ')}`,
+      );
+      return expandedTerms.some((term) => haystack.includes(term));
+    });
   }
   if (rescue) list = list.filter((p) => p.isRescueEligible && p.stockQty > 0 && p.rescuePriceVnd);
   if (featured) list = list.filter((p) => p.isFeatured);
   if (wholesale) list = list.filter((p) => p.moq >= 2);
+  if (sameDay) list = list.filter((p) => p.sameDayEligible);
   if (minPrice !== null && Number.isFinite(minPrice) && minPrice >= 0) {
     list = list.filter((p) => (rescue && p.rescuePriceVnd ? p.rescuePriceVnd : wholesale ? p.wholesalePriceVnd : p.priceVnd) >= minPrice);
   }
@@ -385,6 +419,12 @@ export function createApp(): Express {
       }
 
       const d = parsed.data;
+      const provinceGeo = resolveProvinceCoords(d.city);
+      const bodyLat = typeof req.body?.lat === 'number' && Number.isFinite(req.body.lat) && req.body.lat >= 8 && req.body.lat <= 24 ? req.body.lat : null;
+      const bodyLng = typeof req.body?.lng === 'number' && Number.isFinite(req.body.lng) && req.body.lng >= 102 && req.body.lng <= 110 ? req.body.lng : null;
+      const finalLat = bodyLat ?? provinceGeo.lat;
+      const finalLng = bodyLng ?? provinceGeo.lng;
+
       const slug = `${d.name
         .toLowerCase()
         .normalize('NFD')
@@ -399,15 +439,15 @@ export function createApp(): Express {
             slug,
             name: d.name,
             businessType: d.businessType,
-            city: d.city,
+            city: provinceGeo.normalizedCity,
             district: d.district,
             address: d.address,
             hideExactAddress: d.businessType === 'home_baker' ? true : d.hideExactAddress,
-            lat: 10.7769,
-            lng: 106.7009,
+            lat: finalLat,
+            lng: finalLng,
             verified: false,
             subscriptionPlan: d.businessType === 'home_baker' ? 'home_baker' : 'starter_bakery',
-            coverImage: '/src/assets/images/hero_artisan_bakery_1798177944529.jpg',
+            coverImage: '/images/hero-bakery.jpg',
             description: d.description,
           })
           .returning();
@@ -433,11 +473,11 @@ export function createApp(): Express {
           organizationId: org.id,
           name: `${d.name} — Chi nhánh chính`,
           code: `BR-${org.id}-01`,
-          city: d.city,
+          city: provinceGeo.normalizedCity,
           district: d.district,
           address: d.address,
-          lat: 10.7769,
-          lng: 106.7009,
+          lat: finalLat,
+          lng: finalLng,
         });
 
         await tx
@@ -493,54 +533,132 @@ export function createApp(): Express {
   // PUBLIC ORGANIZATIONS, GEO ENGINE, PRODUCTS & RECIPES LIBRARY
   // ============================================================
   app.get('/api/organizations', async (req, res) => {
-    try {
-      const type = typeof req.query.type === 'string' ? req.query.type : '';
-      const city = typeof req.query.city === 'string' ? req.query.city : '';
-      const search = typeof req.query.search === 'string' ? req.query.search.trim().toLowerCase() : '';
-      const lat = req.query.lat ? Number(req.query.lat) : null;
-      const lng = req.query.lng ? Number(req.query.lng) : null;
-      const maxDistanceKm = req.query.maxDistanceKm ? Number(req.query.maxDistanceKm) : null;
+    const dbSummary = getDatabaseConfigSummary();
+    const type = typeof req.query.type === 'string' ? req.query.type : '';
+    const mode = typeof req.query.mode === 'string' ? req.query.mode : 'all'; // consumer | ecosystem | all
+    const city = typeof req.query.city === 'string' ? req.query.city : '';
+    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+    const sameDay = req.query.sameDay === 'true';
+    const verified = req.query.verified === 'true';
+    const hasPromo = req.query.hasPromo === 'true';
+    const cakeType = typeof req.query.cakeType === 'string' ? req.query.cakeType.trim() : '';
+    const lat = req.query.lat ? Number(req.query.lat) : null;
+    const lng = req.query.lng ? Number(req.query.lng) : null;
+    const maxDistanceKm = req.query.maxDistanceKm ? Number(req.query.maxDistanceKm) : null;
+    const rawLimit = Number(req.query.limit);
+    const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(500, Math.floor(rawLimit)) : 120;
 
-      const rows = await withSeed(() => db.select().from(organizations).orderBy(desc(organizations.rating)));
-      let filtered = rows.map(sanitizeOrgForPublic);
+    const filterAndFormat = (rawList: any[], isDemoFallback: boolean) => {
+      let filtered = rawList
+        .map(sanitizeOrgForPublic)
+        .filter((o) => Number.isFinite(o.lat) && Number.isFinite(o.lng) && o.lat >= 8 && o.lat <= 24 && o.lng >= 102 && o.lng <= 110);
 
+      if (mode === 'consumer') {
+        filtered = filtered.filter((o) => ['bakery', 'home_baker', 'franchise'].includes(o.businessType));
+      } else if (mode === 'ecosystem') {
+        filtered = filtered.filter((o) => !['bakery', 'home_baker', 'franchise'].includes(o.businessType));
+      }
       if (type && type !== 'all') filtered = filtered.filter((o) => o.businessType === type);
-      if (city && city !== 'all') filtered = filtered.filter((o) => o.city === city);
+      if (city && city !== 'all') {
+        const cityNorm = normalizeSearchText(city);
+        filtered = filtered.filter((o) => normalizeSearchText(o.city).includes(cityNorm) || cityNorm.includes(normalizeSearchText(o.city)));
+      }
+      if (sameDay) filtered = filtered.filter((o) => Boolean(o.sameDayEligible));
+      if (verified) filtered = filtered.filter((o) => Boolean(o.verified));
+      if (hasPromo) filtered = filtered.filter((o) => Boolean(o.hasPromo ?? isDemoFallback));
+      if (cakeType && cakeType !== 'all') {
+        const ctNorm = normalizeSearchText(cakeType);
+        filtered = filtered.filter((o) => {
+          const hay = normalizeSearchText(`${(o.specialties || []).join(' ')} ${o.description} ${o.name}`);
+          return hay.includes(ctNorm);
+        });
+      }
       if (search) {
-        filtered = filtered.filter(
-          (o) =>
-            o.name.toLowerCase().includes(search) ||
-            o.city.toLowerCase().includes(search) ||
-            o.district.toLowerCase().includes(search) ||
-            o.description.toLowerCase().includes(search),
+        const q = normalizeSearchText(search);
+        filtered = filtered.filter((o) =>
+          normalizeSearchText(`${o.name} ${o.city} ${o.district} ${o.description} ${o.address}`).includes(q),
         );
       }
 
       let enriched = filtered.map((o) => ({
         ...o,
-        certifications: JSON.parse(o.certificationsJson || '[]') as string[],
-        capabilities: JSON.parse(o.capabilitiesJson || '[]') as string[],
-        distanceKm: lat !== null && lng !== null ? haversineDistanceKm(lat, lng, o.lat, o.lng) : null,
+        certifications: Array.isArray(o.certifications) ? o.certifications : JSON.parse(o.certificationsJson || '[]') as string[],
+        capabilities: Array.isArray(o.capabilities) ? o.capabilities : JSON.parse(o.capabilitiesJson || '[]') as string[],
+        distanceKm: lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng)
+          ? haversineDistanceKm(lat, lng, o.lat, o.lng)
+          : null,
+        isDemoFallback,
       }));
 
       if (maxDistanceKm !== null && Number.isFinite(maxDistanceKm) && lat !== null && lng !== null) {
         enriched = enriched.filter((o) => (o.distanceKm ?? 999) <= maxDistanceKm);
       }
-
-      if (lat !== null && lng !== null) {
+      if (lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng)) {
         enriched.sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
       }
 
-      res.json({ organizations: enriched, total: enriched.length });
+      return {
+        organizations: enriched.slice(0, limit),
+        total: enriched.length,
+        source: isDemoFallback ? 'demo_fallback' : 'postgresql',
+        isDemoFallback,
+      };
+    };
+
+    if (dbSummary.host === 'unconfigured') {
+      if (isBetaFallbackAllowed()) {
+        res.json({
+          ...filterAndFormat(getDemoFallbackBakeries(), true),
+          notice: 'Đang hiển thị bản đồ 500 tiệm bánh & đối tác Beta Demo (chưa cấu hình DATABASE_URL).',
+        });
+        return;
+      }
+      res.status(503).json({
+        error: 'Cơ sở dữ liệu bản đồ chưa được cấu hình trên máy chủ.',
+        code: 'DATABASE_NOT_CONFIGURED',
+        organizations: [],
+        total: 0,
+      });
+      return;
+    }
+
+    try {
+      const rows = await withSeed(() => db.select().from(organizations).orderBy(desc(organizations.rating)));
+      res.json(filterAndFormat(rows, false));
     } catch (error) {
       console.error('GET /api/organizations failed:', error);
-      res.status(500).json({ error: 'Failed to load organizations.' });
+      if (process.env['ALLOW_BETA_DEMO_FALLBACK'] === 'true') {
+        res.json({
+          ...filterAndFormat(getDemoFallbackBakeries(), true),
+          notice: 'Kết nối DB tạm gián đoạn — đang hiển thị dữ liệu bản đồ Beta Demo.',
+        });
+        return;
+      }
+      res.status(503).json({
+        error: 'Không thể tải dữ liệu bản đồ từ cơ sở dữ liệu. Vui lòng thử lại.',
+        code: 'DATABASE_UNAVAILABLE',
+        organizations: [],
+        total: 0,
+      });
     }
   });
 
   app.get('/api/organizations/:slug', async (req, res) => {
+    const slug = req.params.slug;
+    const dbSummary = getDatabaseConfigSummary();
+
+    if (dbSummary.host === 'unconfigured' && isBetaFallbackAllowed()) {
+      const demoOrg = getDemoFallbackBakeries().find((o) => o.slug === slug);
+      if (!demoOrg) {
+        res.status(404).json({ error: 'Bakery organization not found.' });
+        return;
+      }
+      const demoProducts = getDemoFallbackCatalog().filter((p) => p.bakerySlug === slug).slice(0, 12);
+      res.json({ organization: demoOrg, branches: [], products: demoProducts, source: 'demo_fallback', isDemoFallback: true });
+      return;
+    }
+
     try {
-      const slug = req.params.slug;
       const [org] = await withSeed(() =>
         db.select().from(organizations).where(eq(organizations.slug, slug)).limit(1),
       );
@@ -558,11 +676,92 @@ export function createApp(): Express {
         },
         branches: orgBranches,
         products: orgProducts,
+        source: 'postgresql',
+        isDemoFallback: false,
       });
     } catch (error) {
       console.error('GET /api/organizations/:slug failed:', error);
-      res.status(500).json({ error: 'Failed to load bakery profile.' });
+      res.status(503).json({ error: 'Failed to load bakery profile.' });
     }
+  });
+
+  // ============================================================
+  // CONSUMER-FIRST DISCOVERY, MOMENTS, OFFICE, TEMPLATES & PROMOS
+  // ============================================================
+  app.get('/api/public/taxonomy/groups', (_req, res) => {
+    res.json({
+      groups: MARKETPLACE_GROUPS_32,
+      subCategoriesCount: ALL_SUBCATEGORIES_160.length,
+      categories: MARKETPLACE_CATEGORIES,
+    });
+  });
+
+  app.get('/api/public/moments', (req, res) => {
+    const occasion = typeof req.query.occasion === 'string' ? req.query.occasion : '';
+    const collections = getOccasionCollections();
+    const filteredCols = occasion
+      ? collections.filter((c) => c.occasionSlug === occasion)
+      : collections;
+    res.json({
+      occasions: MOMENT_OCCASIONS,
+      collections: filteredCols,
+      totalCollections: filteredCols.length,
+    });
+  });
+
+  app.get('/api/public/office-combos', (req, res) => {
+    const guests = req.query.guests ? Number(req.query.guests) : null;
+    const type = typeof req.query.type === 'string' ? req.query.type : '';
+    let combos = getOfficeCombos();
+    if (guests && Number.isFinite(guests)) combos = combos.filter((c) => c.guestCount === guests);
+    if (type && type !== 'all') combos = combos.filter((c) => c.occasionType === type);
+    res.json({ combos, total: combos.length });
+  });
+
+  app.get('/api/public/cake-templates', (req, res) => {
+    const occasion = typeof req.query.occasion === 'string' ? req.query.occasion : '';
+    const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 24));
+    let templates = getCakeDesignTemplates();
+    if (occasion && occasion !== 'all') templates = templates.filter((t) => t.occasion === occasion);
+    res.json({ templates: templates.slice(0, limit), total: templates.length });
+  });
+
+  app.get('/api/public/promotions', (_req, res) => {
+    const promos = getPromoPrograms();
+    res.json({ promotions: promos, total: promos.length });
+  });
+
+  app.post('/api/public/promotions/validate', (req, res) => {
+    const code = typeof req.body?.code === 'string' ? req.body.code : '';
+    const subtotalVnd = Math.max(0, Number(req.body?.subtotalVnd) || 0);
+    const deliveryFeeVnd = Math.max(0, Number(req.body?.deliveryFeeVnd) || 0);
+    res.json(evaluatePromoCode(code, subtotalVnd, deliveryFeeVnd));
+  });
+
+  app.get('/api/public/discovery/suggestions', (req, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    if (!q) {
+      res.json({
+        suggestions: ['Bánh sinh nhật ít ngọt', 'Croissant bơ Pháp', 'Bánh mì Sourdough', 'Combo Tea Break văn phòng', 'Hộp quà Trung thu', 'Nến & topper sinh nhật'],
+        expandedTerms: [],
+      });
+      return;
+    }
+    const expanded = expandDiscoveryQuery(q);
+    const matchedGroups = MARKETPLACE_GROUPS_32.filter((g) => {
+      const hay = normalizeSearchText(`${g.labelVi} ${g.labelEn} ${g.subCategories.map((s) => s.nameVi).join(' ')}`);
+      return expanded.some((term) => hay.includes(term));
+    }).slice(0, 6);
+    const matchedOccasions = MOMENT_OCCASIONS.filter((o) =>
+      expanded.some((term) => normalizeSearchText(`${o.labelVi} ${o.summary}`).includes(term)),
+    ).slice(0, 4);
+
+    res.json({
+      suggestions: matchedGroups.map((g) => g.labelVi),
+      groups: matchedGroups.map((g) => ({ id: g.id, labelVi: g.labelVi, category: g.marketplaceCategory })),
+      occasions: matchedOccasions.map((o) => ({ slug: o.slug, labelVi: o.labelVi })),
+      expandedTerms: expanded,
+    });
   });
 
   app.get('/api/products', async (req, res) => {
@@ -1279,6 +1478,240 @@ export function createApp(): Express {
       .min(1),
   });
 
+  // Multi-Vendor Checkout: splits cart items cleanly by vendor/organizationId inside ONE transaction
+  const MultiVendorOrderSchema = z.object({
+    customerName: z.string().min(2).max(120),
+    customerPhone: z.string().min(8).max(25),
+    fulfillmentType: z.enum(['delivery', 'pickup']).default('delivery'),
+    deliveryAddress: z.string().max(300).default(''),
+    paymentMethod: z.enum(['qr_payos_demo', 'cash', 'card_demo']).default('qr_payos_demo'),
+    voucherCode: z.string().max(40).optional(),
+    notes: z.string().max(400).optional(),
+    groups: z
+      .array(
+        z.object({
+          organizationId: z.number().int().positive(),
+          bakeryName: z.string().optional(),
+          channel: z.enum(['marketplace', 'rescue', 'wholesale']).default('marketplace'),
+          items: z
+            .array(
+              z.object({
+                productId: z.number().int().optional(),
+                productName: z.string().min(1),
+                variantSummary: z.string().default('Tiêu chuẩn'),
+                quantity: z.number().int().min(1).max(1000),
+                unitPriceVnd: z.number().int().min(0),
+              }),
+            )
+            .min(1),
+        }),
+      )
+      .min(1),
+  });
+
+  app.post('/api/orders/multi-vendor', optionalAuth, async (req: AuthRequest, res) => {
+    try {
+      const idempotencyKey = typeof req.headers['idempotency-key'] === 'string' ? req.headers['idempotency-key'] : undefined;
+      const cached = checkIdempotency(idempotencyKey);
+      if (cached) {
+        res.status(cached.statusCode).json(cached.body);
+        return;
+      }
+
+      const dbSummary = getDatabaseConfigSummary();
+      if (dbSummary.host === 'unconfigured') {
+        res.status(503).json({
+          error: 'Thanh toán chưa khả dụng vì cơ sở dữ liệu PostgreSQL chưa được cấu hình trên môi trường này.',
+          code: 'DATABASE_NOT_CONFIGURED',
+        });
+        return;
+      }
+
+      await ensureSeeded();
+      const parsed = MultiVendorOrderSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: 'Thông tin đặt hàng chưa hợp lệ.', details: parsed.error.flatten() });
+        return;
+      }
+
+      const d = parsed.data;
+      const batchCode = `BKM-${Date.now().toString().slice(-6)}`;
+
+      const createdOrders = await db.transaction(async (tx) => {
+        const outOrders: Array<{
+          orderId: number;
+          orderNumber: string;
+          organizationId: number;
+          bakeryName: string;
+          subtotalVnd: number;
+          deliveryFeeVnd: number;
+          taxVnd: number;
+          discountVnd: number;
+          totalVnd: number;
+        }> = [];
+
+        let combinedSubtotal = 0;
+        const verifiedGroups: Array<{
+          organizationId: number;
+          bakeryName: string;
+          channel: 'marketplace' | 'rescue' | 'wholesale';
+          subtotalVnd: number;
+          deliveryFeeVnd: number;
+          items: Array<{ productId: number | null; productName: string; variantSummary: string; quantity: number; unitPriceVnd: number }>;
+        }> = [];
+
+        for (const group of d.groups) {
+          const verifiedItems: Array<{ productId: number | null; productName: string; variantSummary: string; quantity: number; unitPriceVnd: number }> = [];
+          for (const item of group.items) {
+            if (item.productId) {
+              const [prod] = await tx.select().from(products).where(eq(products.id, item.productId)).limit(1);
+              if (!prod || !prod.isActive) {
+                throw { status: 404, message: `Sản phẩm #${item.productId} không tồn tại hoặc đã ngừng bán.` };
+              }
+              const updatedRows = await tx
+                .update(products)
+                .set({ stockQty: sql`${products.stockQty} - ${item.quantity}` })
+                .where(and(eq(products.id, item.productId), sql`${products.stockQty} >= ${item.quantity}`))
+                .returning({ id: products.id });
+              if (updatedRows.length === 0) {
+                throw { status: 409, message: `Không đủ tồn kho cho "${prod.name}" (Còn ${prod.stockQty}, yêu cầu ${item.quantity}).` };
+              }
+              const authoritativePrice =
+                group.channel === 'rescue' && prod.isRescueEligible && prod.rescuePriceVnd
+                  ? prod.rescuePriceVnd
+                  : group.channel === 'wholesale' && item.quantity >= prod.moq
+                    ? prod.wholesalePriceVnd
+                    : prod.priceVnd;
+              verifiedItems.push({
+                productId: prod.id,
+                productName: prod.name,
+                variantSummary: item.variantSummary,
+                quantity: item.quantity,
+                unitPriceVnd: authoritativePrice,
+              });
+            } else {
+              verifiedItems.push({
+                productId: null,
+                productName: item.productName,
+                variantSummary: item.variantSummary,
+                quantity: item.quantity,
+                unitPriceVnd: item.unitPriceVnd,
+              });
+            }
+          }
+          const grpSub = verifiedItems.reduce((s, i) => s + i.quantity * i.unitPriceVnd, 0);
+          const grpFee = d.fulfillmentType === 'delivery' ? estimateDeliveryFeeVnd(4.5, false, true) : 0;
+          combinedSubtotal += grpSub;
+          verifiedGroups.push({
+            organizationId: group.organizationId,
+            bakeryName: group.bakeryName || `Tiệm bánh #${group.organizationId}`,
+            channel: group.channel,
+            subtotalVnd: grpSub,
+            deliveryFeeVnd: grpFee,
+            items: verifiedItems,
+          });
+        }
+
+        const totalDelivery = verifiedGroups.reduce((s, g) => s + g.deliveryFeeVnd, 0);
+        const promoEval = d.voucherCode ? evaluatePromoCode(d.voucherCode, combinedSubtotal, totalDelivery) : { valid: false, discountVnd: 0 };
+        let remainingDiscount = promoEval.valid ? promoEval.discountVnd : 0;
+
+        for (let idx = 0; idx < verifiedGroups.length; idx++) {
+          const g = verifiedGroups[idx];
+          const isLast = idx === verifiedGroups.length - 1;
+          const share = combinedSubtotal > 0 ? g.subtotalVnd / combinedSubtotal : 0;
+          const grpDiscount = isLast ? remainingDiscount : Math.min(remainingDiscount, Math.round((promoEval.valid ? promoEval.discountVnd : 0) * share));
+          remainingDiscount = Math.max(0, remainingDiscount - grpDiscount);
+
+          const discounted = Math.max(0, g.subtotalVnd - grpDiscount);
+          const taxVnd = Math.round(discounted * 0.08);
+          const totalVnd = discounted + g.deliveryFeeVnd + taxVnd;
+          const orderNumber = `${batchCode}-${idx + 1}`;
+
+          const [created] = await tx
+            .insert(orders)
+            .values({
+              orderNumber,
+              organizationId: g.organizationId,
+              userId: req.dbUserId ?? null,
+              customerName: d.customerName,
+              customerPhone: d.customerPhone,
+              channel: g.channel,
+              status: 'confirmed',
+              paymentStatus: 'paid',
+              paymentMethod: d.paymentMethod,
+              subtotalVnd: g.subtotalVnd,
+              discountVnd: grpDiscount,
+              deliveryFeeVnd: g.deliveryFeeVnd,
+              taxVnd,
+              totalVnd,
+              depositVnd: 0,
+              paidVnd: totalVnd,
+              fulfillmentType: d.fulfillmentType,
+              deliveryAddress: d.fulfillmentType === 'delivery' ? d.deliveryAddress : 'Nhận tại cửa hàng',
+              scheduledAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+              notes: `[Multi-vendor ${batchCode}] ${d.notes || ''}`.trim(),
+              isDemoPayment: true,
+            })
+            .returning();
+
+          for (const it of g.items) {
+            await tx.insert(orderItems).values({
+              orderId: created.id,
+              productId: it.productId,
+              productName: it.productName,
+              variantSummary: it.variantSummary,
+              quantity: it.quantity,
+              unitPriceVnd: it.unitPriceVnd,
+              lineTotalVnd: it.quantity * it.unitPriceVnd,
+            });
+          }
+
+          await tx.insert(orderEvents).values({
+            orderId: created.id,
+            fromStatus: 'draft',
+            toStatus: created.status,
+            actorUid: req.user?.uid ?? 'guest',
+            actorRole: req.activeRole ?? 'consumer',
+            note: `Tạo đơn con ${idx + 1}/${verifiedGroups.length} thuộc lô đa cửa hàng ${batchCode}`,
+          });
+
+          outOrders.push({
+            orderId: created.id,
+            orderNumber: created.orderNumber,
+            organizationId: g.organizationId,
+            bakeryName: g.bakeryName,
+            subtotalVnd: g.subtotalVnd,
+            deliveryFeeVnd: g.deliveryFeeVnd,
+            taxVnd,
+            discountVnd: grpDiscount,
+            totalVnd,
+          });
+        }
+
+        return outOrders;
+      });
+
+      const grandTotalVnd = createdOrders.reduce((s, o) => s + o.totalVnd, 0);
+      const responseBody = {
+        batchCode,
+        orders: createdOrders,
+        orderCount: createdOrders.length,
+        grandTotalVnd,
+        voucherApplied: d.voucherCode ? d.voucherCode.toUpperCase() : null,
+      };
+      saveIdempotency(idempotencyKey, 201, responseBody);
+      res.status(201).json(responseBody);
+    } catch (error: any) {
+      if (error?.status) {
+        res.status(error.status).json({ error: error.message });
+        return;
+      }
+      console.error('POST /api/orders/multi-vendor failed:', error);
+      res.status(500).json({ error: 'Không thể khởi tạo đơn hàng đa cửa hàng.' });
+    }
+  });
+
   app.post('/api/orders', optionalAuth, async (req: AuthRequest, res) => {
     try {
       const idempotencyKey = typeof req.headers['idempotency-key'] === 'string' ? req.headers['idempotency-key'] : undefined;
@@ -1981,7 +2414,7 @@ export function createApp(): Express {
             costVnd: d.costVnd || Math.round(d.priceVnd * 0.38),
             stockQty: d.stockQty,
             moq: d.moq,
-            imageUrl: '/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg',
+            imageUrl: '/images/croissant-butter.jpg',
           })
           .returning();
         res.status(201).json({ product: created });

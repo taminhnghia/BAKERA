@@ -776,12 +776,12 @@ var INTEGRATION_ADAPTERS = [
 ];
 
 // src/db/seed.ts
-var IMG_HERO = "/src/assets/images/hero_artisan_bakery_1798177944529.jpg";
-var IMG_CAKE = "/src/assets/images/product_celebration_cake_1798177944958.jpg";
-var IMG_CROISSANT = "/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg";
-var IMG_SOURDOUGH = "/src/assets/images/product_sourdough_artisan_1798177945194.jpg";
-var IMG_MOUSSE = "/src/assets/images/product_mousse_pastry_1798177947044.jpg";
-var IMG_KITCHEN = "/src/assets/images/bakery_workshop_kitchen_1798177946578.jpg";
+var IMG_HERO = "/images/hero-bakery.jpg";
+var IMG_CAKE = "/images/cake-celebration.jpg";
+var IMG_CROISSANT = "/images/croissant-butter.jpg";
+var IMG_SOURDOUGH = "/images/sourdough-loaf.jpg";
+var IMG_MOUSSE = "/images/mousse-pastry.jpg";
+var IMG_KITCHEN = "/images/workshop-kitchen.jpg";
 var seedPromise = null;
 async function ensureSeeded() {
   if (!seedPromise) {
@@ -2685,27 +2685,99 @@ BAKERA \u2014 A New Era of Baking`
 }
 
 // src/domain/taxonomy.ts
+var MARKETPLACE_GROUPS_32 = [
+  { id: "birthday-cakes", code: "GRP-01", labelVi: "B\xE1nh sinh nh\u1EADt", labelEn: "Birthday Cakes", audience: "consumer", marketplaceCategory: "Celebration Cakes", imageUrl: "/images/cake-celebration.jpg", subCategories: [{ code: "SC-001", nameVi: "B\xE1nh kem t\u01B0\u01A1i hoa qu\u1EA3", nameEn: "Fresh Fruit Cream" }, { code: "SC-002", nameVi: "B\xE1nh H\xE0n Qu\u1ED1c t\u1ED1i gi\u1EA3n", nameEn: "Korean Minimalist" }, { code: "SC-003", nameVi: "B\xE1nh in \u1EA3nh \u0103n \u0111\u01B0\u1EE3c", nameEn: "Edible Photo Cake" }, { code: "SC-004", nameVi: "B\xE1nh sinh nh\u1EADt tr\u1EBB em", nameEn: "Kids Theme Cake" }, { code: "SC-005", nameVi: "B\xE1nh sinh nh\u1EADt \xEDt ng\u1ECDt", nameEn: "Low-Sugar Birthday" }] },
+  { id: "wedding-cakes", code: "GRP-02", labelVi: "B\xE1nh c\u01B0\u1EDBi & \u0110\xEDnh h\xF4n", labelEn: "Wedding Cakes", audience: "consumer", marketplaceCategory: "Celebration Cakes", imageUrl: "/images/cake-celebration.jpg", subCategories: [{ code: "SC-006", nameVi: "B\xE1nh c\u01B0\u1EDBi 2 t\u1EA7ng", nameEn: "2-Tier Wedding" }, { code: "SC-007", nameVi: "B\xE1nh c\u01B0\u1EDBi 3 t\u1EA7ng", nameEn: "3-Tier Wedding" }, { code: "SC-008", nameVi: "B\xE1nh hoa fondant th\u1EE7 c\xF4ng", nameEn: "Fondant Floral" }, { code: "SC-009", nameVi: "Th\xE1p cupcake c\u01B0\u1EDBi", nameEn: "Wedding Cupcake Tower" }, { code: "SC-010", nameVi: "B\xE1nh \u0111\xEDnh h\xF4n minimalist", nameEn: "Engagement Minimal" }] },
+  { id: "bento-cakes", code: "GRP-03", labelVi: "B\xE1nh Bento & Mini", labelEn: "Bento Cakes", audience: "consumer", marketplaceCategory: "Celebration Cakes", imageUrl: "/images/mousse-pastry.jpg", subCategories: [{ code: "SC-011", nameVi: "Bento 10cm h\u1ED9p b\xE3 m\xEDa", nameEn: "10cm Box Bento" }, { code: "SC-012", nameVi: "Bento v\u1EBD tay theo y\xEAu c\u1EA7u", nameEn: "Hand-Painted Bento" }, { code: "SC-013", nameVi: "Set 2 b\xE1nh Bento \u0111\xF4i", nameEn: "Couple Bento Duo" }, { code: "SC-014", nameVi: "B\xE1nh mini \u0103n ngay", nameEn: "Individual Mini Cake" }, { code: "SC-015", nameVi: "Bento vi\u1EBFt l\u1EDDi ch\xFAc", nameEn: "Message Bento" }] },
+  { id: "mousse-entremet", code: "GRP-04", labelVi: "Mousse & Entremet", labelEn: "Mousse & Entremet", audience: "consumer", marketplaceCategory: "Mousse Cakes", imageUrl: "/images/mousse-pastry.jpg", subCategories: [{ code: "SC-016", nameVi: "Entremet tr\xE1ng g\u01B0\u01A1ng", nameEn: "Mirror Glaze Entremet" }, { code: "SC-017", nameVi: "Mousse xo\xE0i chanh d\xE2y", nameEn: "Mango Passion Mousse" }, { code: "SC-018", nameVi: "Mousse socola 70%", nameEn: "Dark Choc Mousse" }, { code: "SC-019", nameVi: "Mousse matcha Uji", nameEn: "Uji Matcha Mousse" }, { code: "SC-020", nameVi: "Mousse d\xE2u \u0110\xE0 L\u1EA1t", nameEn: "Dalat Berry Mousse" }] },
+  { id: "cheesecake", code: "GRP-05", labelVi: "Cheesecake & Tiramisu", labelEn: "Cheesecake & Tiramisu", audience: "consumer", marketplaceCategory: "Mousse Cakes", imageUrl: "/images/fruit-tart.jpg", subCategories: [{ code: "SC-021", nameVi: "Basque Burnt Cheesecake", nameEn: "Basque Burnt Cheesecake" }, { code: "SC-022", nameVi: "New York Cheesecake", nameEn: "New York Cheesecake" }, { code: "SC-023", nameVi: "Cheesecake l\u1EA1nh vi\u1EC7t qu\u1EA5t", nameEn: "No-Bake Blueberry" }, { code: "SC-024", nameVi: "Tiramisu espresso \xDD", nameEn: "Classic Tiramisu" }, { code: "SC-025", nameVi: "Tiramisu matcha h\u0169", nameEn: "Matcha Tiramisu Jar" }] },
+  { id: "croissant-viennoiserie", code: "GRP-06", labelVi: "Croissant & Ng\xE0n l\u1EDBp", labelEn: "Croissants", audience: "consumer", marketplaceCategory: "Croissants", imageUrl: "/images/croissant-butter.jpg", subCategories: [{ code: "SC-026", nameVi: "Croissant b\u01A1 Ph\xE1p AOP", nameEn: "French AOP Croissant" }, { code: "SC-027", nameVi: "Pain au Chocolat", nameEn: "Pain au Chocolat" }, { code: "SC-028", nameVi: "Croissant h\u1EA1nh nh\xE2n", nameEn: "Almond Croissant" }, { code: "SC-029", nameVi: "Kouign-Amann caramel", nameEn: "Kouign-Amann" }, { code: "SC-030", nameVi: "Cruffin kem tr\u1EE9ng mu\u1ED1i", nameEn: "Salted Egg Cruffin" }] },
+  { id: "danish-puff", code: "GRP-07", labelVi: "Danish & Puff Pastry", labelEn: "Danish & Puff", audience: "consumer", marketplaceCategory: "Croissants", imageUrl: "/images/croissant-butter.jpg", subCategories: [{ code: "SC-031", nameVi: "Danish tr\xE1i c\xE2y t\u01B0\u01A1i", nameEn: "Fruit Danish" }, { code: "SC-032", nameVi: "Palmier c\xE1nh b\u01B0\u1EDBm", nameEn: "Butter Palmier" }, { code: "SC-033", nameVi: "Puff t\xE1o qu\u1EBF", nameEn: "Apple Turnover" }, { code: "SC-034", nameVi: "Su kem gi\xF2n v\u1ECF", nameEn: "Craquelin Choux" }, { code: "SC-035", nameVi: "Mille-Feuille vani", nameEn: "Vanilla Mille-Feuille" }] },
+  { id: "sourdough", code: "GRP-08", labelVi: "B\xE1nh m\xEC Sourdough", labelEn: "Sourdough", audience: "consumer", marketplaceCategory: "Sourdough", imageUrl: "/images/sourdough-loaf.jpg", subCategories: [{ code: "SC-036", nameVi: "Country Loaf c\u1ED5 \u0111i\u1EC3n", nameEn: "Country Loaf" }, { code: "SC-037", nameVi: "Sourdough nguy\xEAn c\xE1m", nameEn: "Whole Wheat Sourdough" }, { code: "SC-038", nameVi: "Sourdough \xF3c ch\xF3 m\u1EADt ong", nameEn: "Walnut Honey Loaf" }, { code: "SC-039", nameVi: "Sourdough \xF4 liu h\u01B0\u01A1ng th\u1EA3o", nameEn: "Olive Rosemary Loaf" }, { code: "SC-040", nameVi: "Sourdough vi\u1EC7t qu\u1EA5t h\u1EA1t b\xED", nameEn: "Cranberry Seed Loaf" }] },
+  { id: "baguette-rolls", code: "GRP-09", labelVi: "Baguette & B\xE1nh m\xEC gi\xF2n", labelEn: "Baguettes & Rolls", audience: "consumer", marketplaceCategory: "Baguettes", imageUrl: "/images/sourdough-loaf.jpg", subCategories: [{ code: "SC-041", nameVi: "Baguette T65 l\xF2 \u0111\xE1", nameEn: "Stone-Baked Baguette" }, { code: "SC-042", nameVi: "Ciabatta \xDD t\u1ED5 ong", nameEn: "Artisan Ciabatta" }, { code: "SC-043", nameVi: "Focaccia c\xE0 chua bi", nameEn: "Cherry Tomato Focaccia" }, { code: "SC-044", nameVi: "B\xE1nh m\xEC b\u01A1 t\u1ECFi gi\xF2n", nameEn: "Garlic Butter Baguette" }, { code: "SC-045", nameVi: "Kaiser Roll m\xE8 tr\u1EAFng", nameEn: "Sesame Kaiser Roll" }] },
+  { id: "fruit-tarts", code: "GRP-10", labelVi: "Tart tr\xE1i c\xE2y & Pie", labelEn: "Fruit Tarts & Pies", audience: "consumer", marketplaceCategory: "Tarts", imageUrl: "/images/fruit-tart.jpg", subCategories: [{ code: "SC-046", nameVi: "Tart d\xE2u t\xE2y custard", nameEn: "Strawberry Custard Tart" }, { code: "SC-047", nameVi: "Tart chanh v\xE0ng meringue", nameEn: "Lemon Meringue Tart" }, { code: "SC-048", nameVi: "Tart tr\u1EE9ng B\u1ED3 \u0110\xE0o Nha", nameEn: "Portuguese Egg Tart" }, { code: "SC-049", nameVi: "Apple Pie qu\u1EBF n\u01B0\u1EDBng", nameEn: "Cinnamon Apple Pie" }, { code: "SC-050", nameVi: "Tart socola mu\u1ED1i bi\u1EC3n", nameEn: "Salted Choc Tart" }] },
+  { id: "savory-quiche", code: "GRP-11", labelVi: "Quiche & B\xE1nh m\u1EB7n", labelEn: "Savory & Quiche", audience: "consumer", marketplaceCategory: "Savory Bakery", imageUrl: "/images/office-teabreak.jpg", subCategories: [{ code: "SC-051", nameVi: "Quiche c\u1EA3i b\xF3 x\xF4i bacon", nameEn: "Spinach Bacon Quiche" }, { code: "SC-052", nameVi: "B\xE1nh m\xEC ph\xF4 mai t\u1ECFi", nameEn: "Garlic Cream Cheese Bread" }, { code: "SC-053", nameVi: "B\xE1nh x\xFAc x\xEDch \u0110\u1EE9c cu\u1ED9n", nameEn: "German Sausage Roll" }, { code: "SC-054", nameVi: "Ch\xE0 b\xF4ng ph\xF4 mai cay", nameEn: "Spicy Floss Bun" }, { code: "SC-055", nameVi: "Pizza t\u01B0\u01A1i \u0111\u1EBF m\u1ECFng", nameEn: "Artisan Pizza Base" }] },
+  { id: "cupcakes-muffins", code: "GRP-12", labelVi: "Cupcake & Muffin", labelEn: "Cupcakes & Muffins", audience: "consumer", marketplaceCategory: "Celebration Cakes", imageUrl: "/images/party-accessories.jpg", subCategories: [{ code: "SC-056", nameVi: "Cupcake kem b\u01A1 vani", nameEn: "Vanilla Buttercream" }, { code: "SC-057", nameVi: "Cupcake Red Velvet", nameEn: "Red Velvet Cupcake" }, { code: "SC-058", nameVi: "H\u1ED9p 6 cupcake sinh nh\u1EADt", nameEn: "6-Box Party Cupcakes" }, { code: "SC-059", nameVi: "Muffin vi\u1EC7t qu\u1EA5t y\u1EBFn m\u1EA1ch", nameEn: "Blueberry Oat Muffin" }, { code: "SC-060", nameVi: "Muffin double chocolate", nameEn: "Double Choc Muffin" }] },
+  { id: "cookies-biscotti", code: "GRP-13", labelVi: "Cookies & Biscotti", labelEn: "Cookies & Biscotti", audience: "consumer", marketplaceCategory: "Cookies", imageUrl: "/images/gift-box.jpg", subCategories: [{ code: "SC-061", nameVi: "Soft Cookie socola mu\u1ED1i", nameEn: "Sea Salt Soft Cookie" }, { code: "SC-062", nameVi: "Biscotti nguy\xEAn c\xE1m h\u1EA1t", nameEn: "Wholewheat Biscotti" }, { code: "SC-063", nameVi: "B\xE1nh quy b\u01A1 Ph\xE1p Sabl\xE9", nameEn: "French Butter Sabl\xE9" }, { code: "SC-064", nameVi: "Macaron h\u1ED9p qu\xE0 6 v\u1ECB", nameEn: "6-Flavor Macaron Box" }, { code: "SC-065", nameVi: "Madeleine chanh v\xE0ng", nameEn: "Lemon Madeleine" }] },
+  { id: "vietnamese-bakery", code: "GRP-14", labelVi: "B\xE1nh Vi\u1EC7t truy\u1EC1n th\u1ED1ng", labelEn: "Vietnamese Bakery", audience: "consumer", marketplaceCategory: "Vietnamese Bakery", imageUrl: "/images/hero-bakery.jpg", subCategories: [{ code: "SC-066", nameVi: "B\xE1nh m\xEC Vi\u1EC7t l\xF2 c\u1EE7i", nameEn: "Classic Banh Mi" }, { code: "SC-067", nameVi: "B\xF4ng lan tr\u1EE9ng mu\u1ED1i", nameEn: "Salted Egg Sponge" }, { code: "SC-068", nameVi: "B\xE1nh p\xEDa s\u1EA7u ri\xEAng Ri6", nameEn: "Ri6 Durian Pia" }, { code: "SC-069", nameVi: "B\xE1nh chu\u1ED1i d\u1EEBa n\u01B0\u1EDBng", nameEn: "Baked Banana Coconut" }, { code: "SC-070", nameVi: "B\xE1nh b\xF2 r\u1EC5 tre l\xE1 d\u1EE9a", nameEn: "Pandan Honeycomb Cake" }] },
+  { id: "mooncakes", code: "GRP-15", labelVi: "B\xE1nh Trung thu", labelEn: "Mooncakes", audience: "consumer", marketplaceCategory: "Seasonal Specials", imageUrl: "/images/gift-box.jpg", subCategories: [{ code: "SC-071", nameVi: "Trung thu n\u01B0\u1EDBng th\u1EADp c\u1EA9m", nameEn: "Baked Assorted Mooncake" }, { code: "SC-072", nameVi: "Trung thu \u0111\u1EADu xanh l\xE1 d\u1EE9a", nameEn: "Mung Bean Pandan" }, { code: "SC-073", nameVi: "Trung thu lava tr\u1EE9ng mu\u1ED1i", nameEn: "Lava Custard Mooncake" }, { code: "SC-074", nameVi: "Trung thu \xEDt \u0111\u01B0\u1EDDng Healthy", nameEn: "Low-Sugar Mooncake" }, { code: "SC-075", nameVi: "H\u1ED9p 4 b\xE1nh qu\xE0 bi\u1EBFu", nameEn: "4-Piece Gift Tin" }] },
+  { id: "healthy-vegan", code: "GRP-16", labelVi: "Healthy, Keto & Vegan", labelEn: "Healthy & Vegan", audience: "consumer", marketplaceCategory: "Healthy & Vegan", imageUrl: "/images/sourdough-loaf.jpg", subCategories: [{ code: "SC-076", nameVi: "B\xE1nh m\xEC Keto h\u1EA1nh nh\xE2n", nameEn: "Keto Almond Bread" }, { code: "SC-077", nameVi: "B\xE1nh kem thu\u1EA7n chay", nameEn: "Vegan Celebration Cake" }, { code: "SC-078", nameVi: "B\xE1nh kh\xF4ng gluten", nameEn: "Gluten-Free Pastry" }, { code: "SC-079", nameVi: "Granola & thanh n\u0103ng l\u01B0\u1EE3ng", nameEn: "Granola Energy Bars" }, { code: "SC-080", nameVi: "B\xE1nh m\xEC \u0103n ki\xEAng Low-GI", nameEn: "Low-GI Diet Loaf" }] },
+  { id: "office-teabreak", code: "GRP-17", labelVi: "Combo Tea Break v\u0103n ph\xF2ng", labelEn: "Office Tea Break", audience: "consumer", marketplaceCategory: "Coffee Pairing", imageUrl: "/images/office-teabreak.jpg", subCategories: [{ code: "SC-081", nameVi: "Khay b\xE1nh 10 kh\xE1ch", nameEn: "10-Guest Tray" }, { code: "SC-082", nameVi: "Khay b\xE1nh 20 kh\xE1ch", nameEn: "20-Guest Tray" }, { code: "SC-083", nameVi: "Set b\xE1nh s\xE1ng c\xF4ng ty", nameEn: "Morning Office Box" }, { code: "SC-084", nameVi: "B\xE1nh sinh nh\u1EADt \u0111\u1ED3ng nghi\u1EC7p", nameEn: "Team Birthday Bundle" }, { code: "SC-085", nameVi: "Tea Break h\u1ED9i ngh\u1ECB 50+", nameEn: "Conference Spread 50+" }] },
+  { id: "gift-boxes", code: "GRP-18", labelVi: "H\u1ED9p qu\xE0 & Hamper", labelEn: "Gift Boxes & Hampers", audience: "consumer", marketplaceCategory: "Gift Boxes", imageUrl: "/images/gift-box.jpg", subCategories: [{ code: "SC-086", nameVi: "H\u1ED9p qu\xE0 V\xE0ng Kem 6 v\u1ECB", nameEn: "Champagne 6-Piece" }, { code: "SC-087", nameVi: "H\u1ED9p qu\xE0 sinh nh\u1EADt k\xE8m n\u1EBFn", nameEn: "Birthday Gift Box" }, { code: "SC-088", nameVi: "Qu\xE0 c\u1EA3m \u01A1n & tri \xE2n", nameEn: "Thank You Pastry Box" }, { code: "SC-089", nameVi: "Hamper T\u1EBFt doanh nghi\u1EC7p", nameEn: "Tet Luxury Hamper" }, { code: "SC-090", nameVi: "H\u1ED9p qu\xE0 k\xE8m tr\xE0 \xF4 long", nameEn: "Tea & Cookie Pairing" }] },
+  { id: "seasonal-specials", code: "GRP-19", labelVi: "B\xE1nh l\u1EC5 h\u1ED9i & M\xF9a v\u1EE5", labelEn: "Seasonal Specials", audience: "consumer", marketplaceCategory: "Seasonal Specials", imageUrl: "/images/cake-celebration.jpg", subCategories: [{ code: "SC-091", nameVi: "Kh\xFAc c\xE2y Gi\xE1ng sinh Yule", nameEn: "Yule Log Cake" }, { code: "SC-092", nameVi: "Stollen tr\xE1i c\xE2y kh\xF4 \u0110\u1EE9c", nameEn: "German Stollen" }, { code: "SC-093", nameVi: "B\xE1nh Valentine tim \u0111\xF4i", nameEn: "Valentine Heart Cake" }, { code: "SC-094", nameVi: "B\xE1nh 8/3 & 20/10 hoa kem", nameEn: "Floral Tribute Cake" }, { code: "SC-095", nameVi: "Set b\xE1nh Halloween vui nh\u1ED9n", nameEn: "Halloween Treat Box" }] },
+  { id: "fresh-rescue", code: "GRP-20", labelVi: "Gi\u1EA3i c\u1EE9u b\xE1nh t\u01B0\u01A1i", labelEn: "Fresh Rescue", audience: "consumer", marketplaceCategory: "Coffee Pairing", imageUrl: "/images/croissant-butter.jpg", subCategories: [{ code: "SC-096", nameVi: "T\xFAi b\xE1nh b\xED m\u1EADt chi\u1EC1u nay", nameEn: "Surprise Evening Bag" }, { code: "SC-097", nameVi: "H\u1ED9p croissant cu\u1ED1i ng\xE0y", nameEn: "Evening Croissant Box" }, { code: "SC-098", nameVi: "\u1ED4 b\xE1nh m\xEC s\xE1ng n\u01B0\u1EDBng d\u01B0", nameEn: "Surplus Bread Loaf" }, { code: "SC-099", nameVi: "B\xE1nh ng\u1ECDt gi\u1EA3m 45%", nameEn: "45% Off Pastry Box" }, { code: "SC-100", nameVi: "Combo gia \u0111\xECnh ti\u1EBFt ki\u1EC7m", nameEn: "Family Saver Bundle" }] },
+  { id: "breakfast-sets", code: "GRP-21", labelVi: "B\xE1nh \u0103n s\xE1ng h\u1EB1ng ng\xE0y", labelEn: "Daily Breakfast", audience: "consumer", marketplaceCategory: "Baguettes", imageUrl: "/images/office-teabreak.jpg", subCategories: [{ code: "SC-101", nameVi: "B\xE1nh m\xEC g\u1ED1i s\u1EEFa Hokkaido", nameEn: "Hokkaido Milk Shokupan" }, { code: "SC-102", nameVi: "Brioche b\u01A1 m\u1EC1m bu\u1ED5i s\xE1ng", nameEn: "Soft Butter Brioche" }, { code: "SC-103", nameVi: "Bagel m\xE8 \u0111en & kem ph\xF4 mai", nameEn: "Sesame Bagel Set" }, { code: "SC-104", nameVi: "Combo s\xE1ng b\xE1nh + c\xE0 ph\xEA", nameEn: "Breakfast Pairing" }, { code: "SC-105", nameVi: "G\xF3i giao b\xE1nh s\xE1ng tu\u1EA7n", nameEn: "Weekly Morning Pack" }] },
+  { id: "coffee-pairing", code: "GRP-22", labelVi: "B\xE1nh gh\xE9p c\xE0 ph\xEA & tr\xE0", labelEn: "Coffee Pairing", audience: "consumer", marketplaceCategory: "Coffee Pairing", imageUrl: "/images/croissant-butter.jpg", subCategories: [{ code: "SC-106", nameVi: "Canele Bordeaux v\u1ECF gi\xF2n", nameEn: "Bordeaux Canele" }, { code: "SC-107", nameVi: "Financier b\u01A1 n\xE2u h\u1EA1nh nh\xE2n", nameEn: "Brown Butter Financier" }, { code: "SC-108", nameVi: "Brownie \xF3c ch\xF3 \u0111\u1EADm v\u1ECB", nameEn: "Walnut Fudge Brownie" }, { code: "SC-109", nameVi: "Cinnamon Roll s\u1ED1t kem", nameEn: "Cream Cinnamon Roll" }, { code: "SC-110", nameVi: "Scone m\u1EE9t d\xE2u Anh", nameEn: "English Jam Scone" }] },
+  { id: "party-accessories", code: "GRP-23", labelVi: "Ph\u1EE5 ki\u1EC7n ti\u1EC7c & N\u1EBFn b\xE1nh", labelEn: "Party Accessories", audience: "consumer", marketplaceCategory: "Party Accessories", imageUrl: "/images/party-accessories.jpg", subCategories: [{ code: "SC-111", nameVi: "N\u1EBFn s\u1ED1 & n\u1EBFn \xE1nh v\xE0ng", nameEn: "Gold Number Candles" }, { code: "SC-112", nameVi: "Topper mica ch\xFAc m\u1EEBng", nameEn: "Acrylic Cake Toppers" }, { code: "SC-113", nameVi: "Thi\u1EC7p vi\u1EBFt tay cao c\u1EA5p", nameEn: "Greeting Cards" }, { code: "SC-114", nameVi: "B\u1ED9 dao d\u0129a g\u1ED7 sinh nh\u1EADt", nameEn: "Eco Party Cutlery" }, { code: "SC-115", nameVi: "B\xF3ng bay & d\xE2y c\u1EDD trang tr\xED", nameEn: "Balloons & Banners" }] },
+  { id: "cake-flowers", code: "GRP-24", labelVi: "Hoa t\u01B0\u01A1i & K\xE8m qu\xE0", labelEn: "Flowers & Add-ons", audience: "consumer", marketplaceCategory: "Party Accessories", imageUrl: "/images/party-accessories.jpg", subCategories: [{ code: "SC-116", nameVi: "B\xF3 hoa nh\u1ECF k\xE8m b\xE1nh kem", nameEn: "Mini Bouquet Add-on" }, { code: "SC-117", nameVi: "Hoa \u0103n \u0111\u01B0\u1EE3c trang tr\xED b\xE1nh", nameEn: "Edible Flower Pack" }, { code: "SC-118", nameVi: "Ruy b\u0103ng l\u1EE5a in l\u1EDDi ch\xFAc", nameEn: "Custom Satin Ribbon" }, { code: "SC-119", nameVi: "T\xFAi gi\u1EEF nhi\u1EC7t giao qu\xE0", nameEn: "Insulated Gift Bag" }, { code: "SC-120", nameVi: "Th\xFA b\xF4ng & socola k\xE8m", nameEn: "Plush & Choc Bundle" }] },
+  { id: "drinks-pairings", code: "GRP-25", labelVi: "Tr\xE0, C\xE0 ph\xEA & \u0110\u1ED3 u\u1ED1ng k\xE8m", labelEn: "Drinks & Pairings", audience: "consumer", marketplaceCategory: "Coffee Pairing", imageUrl: "/images/office-teabreak.jpg", subCategories: [{ code: "SC-121", nameVi: "C\xE0 ph\xEA l\u1EA1nh Cold Brew chai", nameEn: "Bottled Cold Brew" }, { code: "SC-122", nameVi: "Tr\xE0 \xF4 long hoa qu\u1EA3 h\u1ED9p", nameEn: "Fruit Oolong Tea" }, { code: "SC-123", nameVi: "Cacao n\xF3ng nguy\xEAn ch\u1EA5t", nameEn: "Artisan Hot Cacao" }, { code: "SC-124", nameVi: "N\u01B0\u1EDBc \xE9p tr\xE1i c\xE2y ti\u1EC7c", nameEn: "Party Fruit Juice" }, { code: "SC-125", nameVi: "Matcha latte \u0111\xF3ng chai", nameEn: "Bottled Matcha Latte" }] },
+  { id: "kids-school", code: "GRP-26", labelVi: "B\xE1nh cho b\xE9 & Tr\u01B0\u1EDDng h\u1ECDc", labelEn: "Kids & School Packs", audience: "consumer", marketplaceCategory: "Celebration Cakes", imageUrl: "/images/cake-celebration.jpg", subCategories: [{ code: "SC-126", nameVi: "B\xE1nh sinh nh\u1EADt l\u1EDBp 30 b\xE9", nameEn: "Classroom 30-Pack" }, { code: "SC-127", nameVi: "B\xE1nh g\u1EA5u m\u1EC1m s\u1EEFa t\u01B0\u01A1i", nameEn: "Soft Milk Bear Buns" }, { code: "SC-128", nameVi: "Cupcake kh\xF4ng h\u1EA1t an to\xE0n", nameEn: "Nut-Free Cupcakes" }, { code: "SC-129", nameVi: "B\xE1nh quy h\u1ECDc \u0111\u01B0\u1EDDng \xEDt \u0111\u01B0\u1EDDng", nameEn: "Low-Sugar Kids Cookies" }, { code: "SC-130", nameVi: "Kit t\u1EF1 trang tr\xED t\u1EA1i nh\xE0", nameEn: "DIY Decorating Kit" }] },
+  { id: "frozen-oem", code: "GRP-27", labelVi: "B\xE1nh \u0111\xF4ng l\u1EA1nh OEM", labelEn: "Frozen Bakery OEM", audience: "b2b", marketplaceCategory: "Frozen Bakery Products", imageUrl: "/images/workshop-kitchen.jpg", subCategories: [{ code: "SC-131", nameVi: "Croissant c\u1EA5p \u0111\xF4ng IQF", nameEn: "IQF Frozen Croissant" }, { code: "SC-132", nameVi: "B\xE1nh m\xEC n\u01B0\u1EDBng d\u1EDF par-baked", nameEn: "Par-Baked Bread" }, { code: "SC-133", nameVi: "C\u1ED1t b\xE1nh b\xF4ng lan c\xF4ng nghi\u1EC7p", nameEn: "Industrial Sponge Sheet" }, { code: "SC-134", nameVi: "B\xE1nh s\u1EC9 cho chu\u1ED7i caf\xE9", nameEn: "Cafe Chain Bulk Pastry" }, { code: "SC-135", nameVi: "Gia c\xF4ng nh\xE3n h\xE0ng ri\xEAng", nameEn: "Private Label Bakery" }] },
+  { id: "flour-grains", code: "GRP-28", labelVi: "B\u1ED9t m\xEC & H\u1EA1t ng\u0169 c\u1ED1c (B2B)", labelEn: "Flour & Grains (B2B)", audience: "b2b", marketplaceCategory: "Flour", imageUrl: "/images/workshop-kitchen.jpg", subCategories: [{ code: "SC-136", nameVi: "B\u1ED9t m\xEC Ph\xE1p T55/T65 bao 25kg", nameEn: "French T55/T65 25kg" }, { code: "SC-137", nameVi: "B\u1ED9t nguy\xEAn c\xE1m h\u1EEFu c\u01A1", nameEn: "Organic Whole Wheat" }, { code: "SC-138", nameVi: "B\u1ED9t h\u1EA1nh nh\xE2n m\u1ECBn", nameEn: "Blanched Almond Flour" }, { code: "SC-139", nameVi: "Men kh\xF4 & men t\u01B0\u01A1i", nameEn: "Pro Baker Yeast" }, { code: "SC-140", nameVi: "H\u1EA1t dinh d\u01B0\u1EE1ng gi\xE1 s\u1EC9", nameEn: "Bulk Baking Nuts" }] },
+  { id: "dairy-chocolate", code: "GRP-29", labelVi: "B\u01A1 s\u1EEFa & Socola (B2B)", labelEn: "Dairy & Chocolate (B2B)", audience: "b2b", marketplaceCategory: "Dairy & Chocolate", imageUrl: "/images/mousse-pastry.jpg", subCategories: [{ code: "SC-141", nameVi: "B\u01A1 c\xE1n t\u1EA5m Ph\xE1p 84%", nameEn: "Laminating Butter 84%" }, { code: "SC-142", nameVi: "Whipping cream th\xF9ng", nameEn: "Bulk Whipping Cream" }, { code: "SC-143", nameVi: "Socola couverture B\u1EC9", nameEn: "Belgian Couverture" }, { code: "SC-144", nameVi: "Ph\xF4 mai Mascarpone/Cream", nameEn: "Mascarpone & Cream Cheese" }, { code: "SC-145", nameVi: "S\u1EEFa t\u01B0\u01A1i thanh tr\xF9ng s\u1EC9", nameEn: "Bulk Fresh Milk" }] },
+  { id: "packaging-b2b", code: "GRP-30", labelVi: "Bao b\xEC & H\u1ED9p b\xE1nh (B2B)", labelEn: "Packaging (B2B)", audience: "b2b", marketplaceCategory: "Packaging", imageUrl: "/images/gift-box.jpg", subCategories: [{ code: "SC-146", nameVi: "H\u1ED9p b\xE1nh kem c\u1EEDa s\u1ED5 k\xEDnh", nameEn: "Window Cake Boxes" }, { code: "SC-147", nameVi: "T\xFAi kraft c\xF3 quai gi\u1EA5y", nameEn: "Kraft Carry Bags" }, { code: "SC-148", nameVi: "\u0110\u1EBF b\xE1nh carton \xE9p v\xE0ng", nameEn: "Gold Cake Boards" }, { code: "SC-149", nameVi: "H\u1ED9p cupcake 4/6/12 \xF4", nameEn: "Cupcake Insert Boxes" }, { code: "SC-150", nameVi: "Tem nh\xE3n & ni\xEAm phong", nameEn: "Tamper Seals & Labels" }] },
+  { id: "equipment-b2b", code: "GRP-31", labelVi: "M\xE1y m\xF3c & L\xF2 n\u01B0\u1EDBng (B2B)", labelEn: "Equipment & Ovens (B2B)", audience: "b2b", marketplaceCategory: "Bakery Equipment", imageUrl: "/images/workshop-kitchen.jpg", subCategories: [{ code: "SC-151", nameVi: "L\xF2 n\u01B0\u1EDBng s\xE0n \u0111\xE1 c\xF4ng nghi\u1EC7p", nameEn: "Stone Deck Oven" }, { code: "SC-152", nameVi: "L\xF2 \u0111\u1ED1i l\u01B0u phun \u1EA9m", nameEn: "Convection Steam Oven" }, { code: "SC-153", nameVi: "M\xE1y nh\u1ED3i b\u1ED9t xo\u1EAFn \u1ED1c", nameEn: "Spiral Dough Mixer" }, { code: "SC-154", nameVi: "M\xE1y c\xE1n b\u1ED9t & c\xE1n b\u01A1", nameEn: "Dough Sheeter" }, { code: "SC-155", nameVi: "T\u1EE7 \u1EE7 & t\u1EE7 tr\u01B0ng b\xE0y k\xEDnh", nameEn: "Proofer & Display Chiller" }] },
+  { id: "bakery-tools-b2b", code: "GRP-32", labelVi: "Khu\xF4n & D\u1EE5ng c\u1EE5 b\u1EBFp (B2B)", labelEn: "Bakeware & Tools (B2B)", audience: "b2b", marketplaceCategory: "Bakery Equipment", imageUrl: "/images/workshop-kitchen.jpg", subCategories: [{ code: "SC-156", nameVi: "Khu\xF4n b\xE1nh inox/nh\xF4m \u0111\xFAc", nameEn: "Anodized Cake Pans" }, { code: "SC-157", nameVi: "\u0110ui b\u1EAFt kem & t\xFAi b\u1EAFt kem", nameEn: "Piping Tips & Bags" }, { code: "SC-158", nameVi: "B\xE0n xoay nh\xF4m c\xE2n b\u1EB1ng", nameEn: "Cake Turntable" }, { code: "SC-159", nameVi: "C\xE2n ti\u1EC3u ly & nhi\u1EC7t k\u1EBF l\xF2", nameEn: "Scales & Thermometers" }, { code: "SC-160", nameVi: "R\u1ED5 m\xE2y \u1EE7 sourdough banneton", nameEn: "Banneton Proofing Basket" }] }
+];
+var ALL_SUBCATEGORIES_160 = MARKETPLACE_GROUPS_32.flatMap(
+  (g) => g.subCategories.map((sc) => ({ ...sc, groupId: g.id, groupLabelVi: g.labelVi, audience: g.audience, marketplaceCategory: g.marketplaceCategory }))
+);
 var MARKETPLACE_CATEGORIES = [
-  { id: "all", labelVi: "T\u1EA5t c\u1EA3 danh m\u1EE5c", labelEn: "All Categories", family: "All", description: "To\xE0n b\u1ED9 s\u1EA3n ph\u1EA9m b\xE1nh t\u01B0\u01A1i, nguy\xEAn li\u1EC7u, thi\u1EBFt b\u1ECB v\xE0 OEM." },
-  { id: "Celebration Cakes", labelVi: "B\xE1nh kem & Ti\u1EC7c", labelEn: "Celebration Cakes", family: "Cakes", description: "B\xE1nh sinh nh\u1EADt, b\xE1nh c\u01B0\u1EDBi, b\xE1nh s\u1EF1 ki\u1EC7n thi\u1EBFt k\u1EBF theo y\xEAu c\u1EA7u." },
-  { id: "Croissants", labelVi: "Croissant & Viennoiserie", labelEn: "Croissants & Viennoiserie", family: "Viennoiserie", description: "Croissant b\u01A1 Ph\xE1p, pain au chocolat, kouign-amann ng\xE0n l\u1EDBp." },
+  { id: "all", labelVi: "T\u1EA5t c\u1EA3 danh m\u1EE5c", labelEn: "All Categories", family: "All", description: "To\xE0n b\u1ED9 b\xE1nh t\u01B0\u01A1i, ph\u1EE5 ki\u1EC7n ti\u1EC7c, qu\xE0 t\u1EB7ng v\xE0 cung \u1EE9ng ng\xE0nh b\xE1nh." },
+  { id: "Celebration Cakes", labelVi: "B\xE1nh kem & Sinh nh\u1EADt", labelEn: "Celebration Cakes", family: "Cakes", description: "B\xE1nh sinh nh\u1EADt, b\xE1nh c\u01B0\u1EDBi, b\xE1nh bento v\xE0 cupcake s\u1EF1 ki\u1EC7n." },
+  { id: "Croissants", labelVi: "Croissant & Ng\xE0n l\u1EDBp", labelEn: "Croissants & Viennoiserie", family: "Viennoiserie", description: "Croissant b\u01A1 Ph\xE1p, pain au chocolat, kouign-amann ng\xE0n l\u1EDBp." },
   { id: "Sourdough", labelVi: "B\xE1nh m\xEC Sourdough", labelEn: "Sourdough Bread", family: "Artisan Bread", description: "B\xE1nh m\xEC men t\u1EF1 nhi\xEAn \u1EE7 l\u1EA1nh 24\u201348 gi\u1EDD v\u1ECF gi\xF2n ru\u1ED9t dai." },
-  { id: "Mousse Cakes", labelVi: "Mousse & Entremet", labelEn: "Mousse & Entremet", family: "Patisserie", description: "B\xE1nh l\u1EA1nh nhi\u1EC1u t\u1EA7ng, tr\xE1ng g\u01B0\u01A1ng b\xF3ng ki\u1EC3u Ph\xE1p." },
+  { id: "Mousse Cakes", labelVi: "Mousse & Entremet", labelEn: "Mousse & Entremet", family: "Patisserie", description: "B\xE1nh l\u1EA1nh nhi\u1EC1u t\u1EA7ng, cheesecake v\xE0 tiramisu." },
   { id: "Tarts", labelVi: "Tart & Quiche", labelEn: "Tarts & Quiche", family: "Patisserie", description: "Tart tr\xE1i c\xE2y t\u01B0\u01A1i, lemon curd, tart tr\u1EE9ng v\xE0 quiche m\u1EB7n." },
-  { id: "Baguettes", labelVi: "Baguette & B\xE1nh m\xEC gi\xF2n", labelEn: "Baguettes", family: "Artisan Bread", description: "Baguette truy\u1EC1n th\u1ED1ng Ph\xE1p, b\xE1nh m\xEC v\u1ECF gi\xF2n n\u01B0\u1EDBng l\xF2 \u0111\xE1." },
-  { id: "Vietnamese Bakery", labelVi: "B\xE1nh Vi\u1EC7t truy\u1EC1n th\u1ED1ng", labelEn: "Vietnamese Bakery", family: "Heritage", description: "B\xE1nh trung thu, b\xE1nh p\xEDa, b\xE1nh m\xEC Vi\u1EC7t, b\xE1nh chu\u1ED1i n\u01B0\u1EDBng." },
-  { id: "Cookies", labelVi: "Cookies & Biscotti", labelEn: "Cookies & Biscotti", family: "Dry Bakery", description: "B\xE1nh quy b\u01A1, socola chip, biscotti nguy\xEAn c\xE1m v\xE0 sabl\xE9." },
+  { id: "Baguettes", labelVi: "Baguette & B\xE1nh m\xEC s\xE1ng", labelEn: "Baguettes", family: "Artisan Bread", description: "Baguette truy\u1EC1n th\u1ED1ng, shokupan, brioche \u0103n s\xE1ng." },
+  { id: "Vietnamese Bakery", labelVi: "B\xE1nh Vi\u1EC7t truy\u1EC1n th\u1ED1ng", labelEn: "Vietnamese Bakery", family: "Heritage", description: "B\xE1nh trung thu, b\xE1nh p\xEDa, b\xE1nh m\xEC Vi\u1EC7t, b\xF4ng lan tr\u1EE9ng mu\u1ED1i." },
+  { id: "Cookies", labelVi: "Cookies & Biscotti", labelEn: "Cookies & Biscotti", family: "Dry Bakery", description: "B\xE1nh quy b\u01A1, socola chip, macaron, biscotti v\xE0 sabl\xE9." },
   { id: "Savory Bakery", labelVi: "B\xE1nh m\u1EB7n & Pizza", labelEn: "Savory Bakery", family: "Savory", description: "B\xE1nh m\xEC ph\xF4 mai, focaccia, brioche m\u1EB7n v\xE0 \u0111\u1EBF pizza t\u01B0\u01A1i." },
   { id: "Healthy & Vegan", labelVi: "Healthy, Keto & Vegan", labelEn: "Healthy & Vegan", family: "Specialty Diet", description: "\xCDt \u0111\u01B0\u1EDDng, kh\xF4ng gluten, thu\u1EA7n chay, gi\xE0u ch\u1EA5t x\u01A1." },
-  { id: "Gift Boxes", labelVi: "H\u1ED9p qu\xE0 doanh nghi\u1EC7p", labelEn: "Gift Boxes", family: "Corporate Gifting", description: "Set qu\xE0 T\u1EBFt, Trung thu, h\u1ED9i ngh\u1ECB in logo doanh nghi\u1EC7p." },
+  { id: "Gift Boxes", labelVi: "H\u1ED9p qu\xE0 & Hamper", labelEn: "Gift Boxes", family: "Corporate Gifting", description: "Set qu\xE0 T\u1EBFt, Trung thu, h\u1ED9i ngh\u1ECB v\xE0 qu\xE0 t\u1EB7ng doanh nghi\u1EC7p." },
   { id: "Seasonal Specials", labelVi: "B\u1ED9 s\u01B0u t\u1EADp theo m\xF9a", labelEn: "Seasonal Specials", family: "Seasonal", description: "B\xE1nh Gi\xE1ng sinh, Trung thu, Valentine, T\u1EBFt Nguy\xEAn \u0110\xE1n." },
-  { id: "Frozen Bakery Products", labelVi: "B\xE1nh \u0111\xF4ng l\u1EA1nh OEM", labelEn: "Frozen Bakery OEM", family: "OEM / ODM", description: "B\u1ED9t ng\xE0n l\u1EDBp c\u1EA5p \u0111\xF4ng, b\xE1nh n\u01B0\u1EDBng d\u1EDF par-baked cho qu\xE1n caf\xE9." },
-  { id: "Flour", labelVi: "B\u1ED9t m\xEC & H\u1EA1t ng\u0169 c\u1ED1c", labelEn: "Flour & Grains", family: "Ingredients", description: "B\u1ED9t T55, T65, b\u1ED9t nguy\xEAn c\xE1m, b\u1ED9t h\u1EA1nh nh\xE2n v\xE0 y\u1EBFn m\u1EA1ch." },
-  { id: "Dairy & Chocolate", labelVi: "B\u01A1 s\u1EEFa & Socola", labelEn: "Dairy & Chocolate", family: "Ingredients", description: "B\u01A1 l\u1EA1t AOP, whipping cream, ph\xF4 mai mascarpone, couverture." },
-  { id: "Packaging", labelVi: "Bao b\xEC & H\u1ED9p b\xE1nh", labelEn: "Packaging", family: "Supplies", description: "H\u1ED9p kraft, ruy b\u0103ng, khay b\xE1nh gi\u1EA5y th\u1EF1c ph\u1EA9m v\xE0 t\xFAi gi\u1EEF nhi\u1EC7t." },
-  { id: "Bakery Equipment", labelVi: "M\xE1y m\xF3c & D\u1EE5ng c\u1EE5", labelEn: "Bakery Equipment", family: "Equipment", description: "L\xF2 n\u01B0\u1EDBng s\xE0n, m\xE1y nh\u1ED3i b\u1ED9t, t\u1EE7 \u1EE7, khu\xF4n inox v\xE0 nhi\u1EC7t k\u1EBF." },
-  { id: "Coffee Pairing", labelVi: "B\xE1nh gh\xE9p c\xE0 ph\xEA", labelEn: "Coffee Pairing", family: "HoReCa", description: "D\xF2ng b\xE1nh chuy\xEAn ph\u1EE5c v\u1EE5 chu\u1ED7i qu\xE1n c\xE0 ph\xEA v\xE0 kh\xE1ch s\u1EA1n." }
+  { id: "Coffee Pairing", labelVi: "Tea Break & C\xE0 ph\xEA", labelEn: "Coffee Pairing", family: "HoReCa", description: "Combo b\xE1nh gh\xE9p c\xE0 ph\xEA, tea break v\u0103n ph\xF2ng v\xE0 gi\u1EA3i c\u1EE9u b\xE1nh." },
+  { id: "Party Accessories", labelVi: "Ph\u1EE5 ki\u1EC7n ti\u1EC7c & N\u1EBFn", labelEn: "Party Accessories", family: "Accessories", description: "N\u1EBFn \xE1nh v\xE0ng, topper, thi\u1EC7p vi\u1EBFt tay, hoa t\u01B0\u01A1i v\xE0 b\u1ED9 dao d\u0129a." },
+  { id: "Frozen Bakery Products", labelVi: "B\xE1nh \u0111\xF4ng l\u1EA1nh OEM", labelEn: "Frozen Bakery OEM", family: "OEM / ODM", description: "B\u1ED9t ng\xE0n l\u1EDBp c\u1EA5p \u0111\xF4ng, b\xE1nh n\u01B0\u1EDBng d\u1EDF par-baked cho qu\xE1n caf\xE9.", isB2B: true },
+  { id: "Flour", labelVi: "B\u1ED9t m\xEC & H\u1EA1t (B2B)", labelEn: "Flour & Grains", family: "Ingredients", description: "B\u1ED9t T55, T65, b\u1ED9t nguy\xEAn c\xE1m, b\u1ED9t h\u1EA1nh nh\xE2n v\xE0 men.", isB2B: true },
+  { id: "Dairy & Chocolate", labelVi: "B\u01A1 s\u1EEFa & Socola (B2B)", labelEn: "Dairy & Chocolate", family: "Ingredients", description: "B\u01A1 l\u1EA1t AOP, whipping cream, ph\xF4 mai mascarpone, couverture.", isB2B: true },
+  { id: "Packaging", labelVi: "Bao b\xEC & H\u1ED9p b\xE1nh (B2B)", labelEn: "Packaging", family: "Supplies", description: "H\u1ED9p kraft, ruy b\u0103ng, khay b\xE1nh gi\u1EA5y th\u1EF1c ph\u1EA9m v\xE0 t\xFAi gi\u1EEF nhi\u1EC7t.", isB2B: true },
+  { id: "Bakery Equipment", labelVi: "M\xE1y m\xF3c & D\u1EE5ng c\u1EE5 (B2B)", labelEn: "Bakery Equipment", family: "Equipment", description: "L\xF2 n\u01B0\u1EDBng s\xE0n, m\xE1y nh\u1ED3i b\u1ED9t, t\u1EE7 \u1EE7, khu\xF4n inox v\xE0 nhi\u1EC7t k\u1EBF.", isB2B: true }
 ];
+function resolveProvinceCoords(cityName) {
+  if (!cityName) {
+    return { lat: 10.7769, lng: 106.7009, provinceCode: "VN-HCM", normalizedCity: "TP. H\u1ED3 Ch\xED Minh" };
+  }
+  const clean = cityName.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const aliasMap = {
+    "sai gon": "VN-HCM",
+    "saigon": "VN-HCM",
+    "hcm": "VN-HCM",
+    "tp hcm": "VN-HCM",
+    "ho chi minh": "VN-HCM",
+    "da lat": "VN-LD",
+    "dalat": "VN-LD",
+    "nha trang": "VN-KH",
+    "vung tau": "VN-HCM",
+    "binh duong": "VN-HCM",
+    "quy nhon": "VN-GL",
+    "buon ma thuot": "VN-DL"
+  };
+  const aliasCode = aliasMap[clean];
+  if (aliasCode) {
+    const found = VIETNAM_PROVINCES_34.find((p) => p.code === aliasCode);
+    if (found) return { lat: found.lat, lng: found.lng, provinceCode: found.code, normalizedCity: found.nameVi };
+  }
+  const match = VIETNAM_PROVINCES_34.find((p) => {
+    const vi = p.nameVi.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const en = p.nameEn.toLowerCase();
+    return vi.includes(clean) || clean.includes(vi) || en.includes(clean) || p.code.toLowerCase() === clean;
+  });
+  if (match) {
+    return { lat: match.lat, lng: match.lng, provinceCode: match.code, normalizedCity: match.nameVi };
+  }
+  return { lat: 10.7769, lng: 106.7009, provinceCode: "VN-HCM", normalizedCity: cityName };
+}
 var FAMILY_SEEDS = [
   {
     family: "Artisan Bread & Sourdough",
@@ -3042,34 +3114,6 @@ var VIETNAM_PROVINCES_34 = [
 function normalizeSearchText(input) {
   return (input || "").toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]+/g, " ").replace(/\s+/g, " ").trim();
 }
-var IMAGE_BY_CATEGORY = {
-  "Celebration Cakes": ["/src/assets/images/product_celebration_cake_1798177944958.jpg", "/src/assets/images/product_mousse_pastry_1798177947044.jpg"],
-  "Croissants": ["/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg", "/brand/bakera-thumbnail.jpg"],
-  "Sourdough": ["/src/assets/images/product_sourdough_artisan_1798177945194.jpg", "/src/assets/images/hero_artisan_bakery_1798177944529.jpg"],
-  "Mousse Cakes": ["/src/assets/images/product_mousse_pastry_1798177947044.jpg", "/src/assets/images/product_celebration_cake_1798177944958.jpg"],
-  "Tarts": ["/src/assets/images/product_mousse_pastry_1798177947044.jpg", "/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg"],
-  "Baguettes": ["/src/assets/images/product_sourdough_artisan_1798177945194.jpg", "/src/assets/images/bakery_workshop_kitchen_1798177946578.jpg"],
-  "Vietnamese Bakery": ["/src/assets/images/hero_artisan_bakery_1798177944529.jpg", "/src/assets/images/product_sourdough_artisan_1798177945194.jpg"],
-  "Cookies": ["/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg", "/src/assets/images/hero_artisan_bakery_1798177944529.jpg"],
-  "Savory Bakery": ["/src/assets/images/product_sourdough_artisan_1798177945194.jpg", "/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg"],
-  "Healthy & Vegan": ["/src/assets/images/product_sourdough_artisan_1798177945194.jpg", "/src/assets/images/product_mousse_pastry_1798177947044.jpg"],
-  "Gift Boxes": ["/brand/bakera-thumbnail.jpg", "/src/assets/images/product_celebration_cake_1798177944958.jpg"],
-  "Seasonal Specials": ["/src/assets/images/product_celebration_cake_1798177944958.jpg", "/brand/bakera-thumbnail.jpg"],
-  "Frozen Bakery Products": ["/src/assets/images/bakery_workshop_kitchen_1798177946578.jpg", "/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg"],
-  "Flour": ["/src/assets/images/bakery_workshop_kitchen_1798177946578.jpg", "/src/assets/images/product_sourdough_artisan_1798177945194.jpg"],
-  "Dairy & Chocolate": ["/src/assets/images/product_mousse_pastry_1798177947044.jpg", "/src/assets/images/bakery_workshop_kitchen_1798177946578.jpg"],
-  "Packaging": ["/brand/bakera-logo-cream.jpg", "/brand/bakera-thumbnail.jpg"],
-  "Bakery Equipment": ["/src/assets/images/bakery_workshop_kitchen_1798177946578.jpg", "/src/assets/images/hero_artisan_bakery_1798177944529.jpg"],
-  "Coffee Pairing": ["/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg", "/src/assets/images/hero_artisan_bakery_1798177944529.jpg"]
-};
-var DEMO_PARTNERS = [
-  { id: 901, name: "Maison Dor\xE9e Artisan (Demo)", slug: "maison-doree-demo", district: "Qu\u1EADn 1" },
-  { id: 902, name: "L\xF2 Men T\u1EF1 Nhi\xEAn Saigon (Demo)", slug: "lo-men-tu-nhien-demo", district: "Th\u1EA3o \u0110i\u1EC1n" },
-  { id: 903, name: "Ti\u1EC7m B\xE1nh M\xF9a Thu H\xE0 N\u1ED9i (Demo)", slug: "tiem-banh-mua-thu-demo", district: "T\xE2y H\u1ED3" },
-  { id: 904, name: "\u0110\xE0 L\u1EA1t Patisserie Studio (Demo)", slug: "da-lat-patisserie-demo", district: "Ph\u01B0\u1EDDng 1" },
-  { id: 905, name: "BAKERA Supply & OEM Hub (Demo)", slug: "bakera-oem-hub-demo", district: "B\xECnh Th\u1EA1nh" },
-  { id: 906, name: "B\u1EBFp B\xE1nh H\u1EA1nh Ph\xFAc \u0110\xE0 N\u1EB5ng (Demo)", slug: "bep-banh-hanh-phuc-demo", district: "H\u1EA3i Ch\xE2u" }
-];
 var FLAVOR_MODIFIERS = [
   ["B\u01A1 Ph\xE1p AOP", "French AOP Butter", 0],
   ["Vani Madagascar", "Madagascar Vanilla", 15e3],
@@ -3082,86 +3126,457 @@ var FLAVOR_MODIFIERS = [
   ["H\u1EA1nh nh\xE2n N\u01B0\u1EDBng", "Toasted Almond", 22e3],
   ["Nguy\xEAn c\xE1m M\u1EADt ong", "Wholewheat Honey", 1e4]
 ];
-var PRICE_BASE_BY_CAT = {
-  "Celebration Cakes": { price: 48e4, unit: "\u1ED5", moq: 2, allergens: ["Gluten", "Dairy", "Eggs"] },
-  "Croissants": { price: 58e3, unit: "chi\u1EBFc", moq: 12, allergens: ["Gluten", "Dairy", "Eggs"] },
-  "Sourdough": { price: 115e3, unit: "\u1ED5 750g", moq: 6, allergens: ["Gluten"] },
-  "Mousse Cakes": { price: 145e3, unit: "ph\u1EA7n", moq: 8, allergens: ["Gluten", "Dairy", "Eggs"] },
-  "Tarts": { price: 95e3, unit: "chi\u1EBFc", moq: 10, allergens: ["Gluten", "Dairy", "Eggs"] },
-  "Baguettes": { price: 42e3, unit: "\u1ED5", moq: 15, allergens: ["Gluten"] },
-  "Vietnamese Bakery": { price: 68e3, unit: "h\u1ED9p", moq: 10, allergens: ["Gluten", "Eggs"] },
-  "Cookies": { price: 85e3, unit: "h\u1ED9p 180g", moq: 12, allergens: ["Gluten", "Dairy", "Nuts"] },
-  "Savory Bakery": { price: 52e3, unit: "chi\u1EBFc", moq: 15, allergens: ["Gluten", "Dairy"] },
-  "Healthy & Vegan": { price: 125e3, unit: "\u1ED5 500g", moq: 8, allergens: ["Nuts"] },
-  "Gift Boxes": { price: 42e4, unit: "h\u1ED9p qu\xE0", moq: 10, allergens: ["Gluten", "Dairy", "Nuts"] },
-  "Seasonal Specials": { price: 36e4, unit: "h\u1ED9p", moq: 8, allergens: ["Gluten", "Eggs"] },
-  "Frozen Bakery Products": { price: 68e4, unit: "th\xF9ng 30 chi\u1EBFc", moq: 3, allergens: ["Gluten", "Dairy"] },
-  "Flour": { price: 54e4, unit: "bao 25kg", moq: 3, allergens: ["Gluten"] },
-  "Dairy & Chocolate": { price: 39e4, unit: "g\xF3i 1kg", moq: 4, allergens: ["Dairy", "Soy"] },
-  "Packaging": { price: 24e4, unit: "l\u1ED1c 50 h\u1ED9p", moq: 5, allergens: [] },
-  "Bakery Equipment": { price: 295e4, unit: "b\u1ED9", moq: 1, allergens: [] },
-  "Coffee Pairing": { price: 62e3, unit: "chi\u1EBFc", moq: 20, allergens: ["Gluten", "Dairy"] }
+var BAKERY_PREFIXES = [
+  "Ti\u1EC7m B\xE1nh",
+  "L\xF2 B\xE1nh Th\u1EE7 C\xF4ng",
+  "Maison",
+  "B\u1EBFp B\xE1nh",
+  "Atelier",
+  "Patisserie",
+  "Nh\xE0 B\xE1nh",
+  "Artisan Bakehouse"
+];
+var BAKERY_NAMES = [
+  "\xC1nh Kem",
+  "M\xF9a Thu",
+  "B\u01A1 V\xE0ng",
+  "Men T\u1EF1 Nhi\xEAn",
+  "H\u01B0\u01A1ng Qu\u1EBF",
+  "Hoa S\u1EEFa",
+  "C\u1ECF M\u1EADt",
+  "L\xE1 D\u1EE9a",
+  "Gi\xF3 Bi\u1EC3n",
+  "N\u1EAFng S\u1EDBm",
+  "S\u01B0\u01A1ng Mai",
+  "Tuy\u1EBFt Tr\u1EAFng",
+  "H\u1EA1nh Ph\xFAc",
+  "B\xECnh An",
+  "Vani \u1EA4m",
+  "M\u1EADt Ong",
+  "\u0110\u01B0\u1EDDng N\xE2u",
+  "H\u1EA1t M\u1EA7m",
+  "L\xFAa M\u1EA1ch",
+  "G\u1EA1o N\u1EBFp",
+  "Tr\xE0 Chi\u1EC1u"
+];
+var DISTRICTS_BY_CITY = {
+  "TP. H\u1ED3 Ch\xED Minh": ["Qu\u1EADn 1", "Qu\u1EADn 3", "Th\u1EA3o \u0110i\u1EC1n", "Ph\xFA Nhu\u1EADn", "B\xECnh Th\u1EA1nh", "Qu\u1EADn 7", "T\xE2n B\xECnh"],
+  "H\xE0 N\u1ED9i": ["Ho\xE0n Ki\u1EBFm", "T\xE2y H\u1ED3", "C\u1EA7u Gi\u1EA5y", "Ba \u0110\xECnh", "\u0110\u1ED1ng \u0110a", "Hai B\xE0 Tr\u01B0ng"],
+  "\u0110\xE0 N\u1EB5ng": ["H\u1EA3i Ch\xE2u", "S\u01A1n Tr\xE0", "Thanh Kh\xEA", "Ng\u0169 H\xE0nh S\u01A1n"],
+  "H\u1EA3i Ph\xF2ng": ["H\u1ED3ng B\xE0ng", "Ng\xF4 Quy\u1EC1n", "L\xEA Ch\xE2n"],
+  "C\u1EA7n Th\u01A1": ["Ninh Ki\u1EC1u", "C\xE1i R\u0103ng", "B\xECnh Th\u1EE7y"],
+  "Hu\u1EBF": ["Thu\u1EADn H\xF3a", "Ph\xFA Xu\xE2n"]
 };
-var REAL_CATEGORIES = MARKETPLACE_CATEGORIES.filter((c) => c.id !== "all");
-var MAJOR_CITIES = VIETNAM_PROVINCES_34.filter((p) => p.isMajorHub).map((p) => p.nameVi);
+function deterministicJitter(seed, range) {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return (x - Math.floor(x) - 0.5) * range;
+}
+var COVER_IMAGES = [
+  "/images/hero-bakery.jpg",
+  "/images/cake-celebration.jpg",
+  "/images/croissant-butter.jpg",
+  "/images/sourdough-loaf.jpg",
+  "/images/mousse-pastry.jpg",
+  "/images/fruit-tart.jpg",
+  "/images/gift-box.jpg",
+  "/images/office-teabreak.jpg",
+  "/images/party-accessories.jpg"
+];
+var cachedBakeries = null;
+function getDemoFallbackBakeries() {
+  if (cachedBakeries) return cachedBakeries;
+  const out = [];
+  const businessTypes = [
+    "bakery",
+    "bakery",
+    "bakery",
+    "home_baker",
+    "home_baker",
+    "franchise",
+    "bakery",
+    "supplier",
+    "factory",
+    "academy"
+  ];
+  for (let i = 1; i <= 500; i++) {
+    const province = i <= VIETNAM_PROVINCES_34.length ? VIETNAM_PROVINCES_34[i - 1] : VIETNAM_PROVINCES_34[(i * 7 + (i % 5 === 0 ? 26 : 0)) % VIETNAM_PROVINCES_34.length];
+    const bType = businessTypes[(i - 1) % businessTypes.length];
+    const districts = DISTRICTS_BY_CITY[province.nameVi] || ["Trung t\xE2m", "Ph\u01B0\u1EDDng 1", "Ph\u01B0\u1EDDng 2", "Khu \u0111\xF4 th\u1ECB m\u1EDBi"];
+    const district = districts[i % districts.length];
+    const prefix = bType === "home_baker" ? "B\u1EBFp B\xE1nh T\u1EA1i Gia" : bType === "factory" ? "Nh\xE0 M\xE1y B\xE1nh" : bType === "supplier" ? "Nh\xE0 Cung C\u1EA5p" : BAKERY_PREFIXES[i % BAKERY_PREFIXES.length];
+    const baseName = BAKERY_NAMES[i * 3 % BAKERY_NAMES.length];
+    const displayName = `${prefix} ${baseName} ${province.code.replace("VN-", "")}-${String(i).padStart(3, "0")} (Demo)`;
+    const hideExact = bType === "home_baker";
+    const lat = Number((province.lat + deterministicJitter(i * 3 + 1, hideExact ? 0.08 : 0.06)).toFixed(4));
+    const lng = Number((province.lng + deterministicJitter(i * 7 + 3, hideExact ? 0.08 : 0.06)).toFixed(4));
+    const isConsumer = ["bakery", "home_baker", "franchise"].includes(bType);
+    out.push({
+      id: 2e3 + i,
+      slug: `demo-bakery-${String(i).padStart(3, "0")}`,
+      name: displayName,
+      businessType: bType,
+      city: province.nameVi,
+      district,
+      address: hideExact ? `Khu v\u1EF1c ${district}, ${province.nameVi} (B\u1EA3o m\u1EADt \u0111\u1ECBa ch\u1EC9 Home Baker)` : `${12 + i * 11 % 240} \u0110\u01B0\u1EDDng ${["Nguy\u1EC5n Hu\u1EC7", "L\xEA L\u1EE3i", "Hai B\xE0 Tr\u01B0ng", "Tr\u1EA7n Ph\xFA", "V\xF5 Nguy\xEAn Gi\xE1p"][i % 5]}, ${district}, ${province.nameVi}`,
+      hideExactAddress: hideExact,
+      lat,
+      lng,
+      deliveryRadiusKm: bType === "home_baker" ? 6 : bType === "factory" ? 40 : 12,
+      rating: Number((4.4 + i % 7 * 0.09).toFixed(1)),
+      reviewCount: 14 + i * 19 % 280,
+      openingHours: bType === "bakery" ? "07:00 \u2013 21:00" : bType === "home_baker" ? "08:30 \u2013 19:30" : "08:00 \u2013 17:30",
+      sameDayEligible: isConsumer && i % 4 !== 0,
+      verified: i % 3 !== 0,
+      hasPromo: i % 3 === 0,
+      specialties: isConsumer ? ["B\xE1nh sinh nh\u1EADt", "Croissant", "Mousse", "Sourdough"].slice(0, 2 + i % 3) : ["Cung \u1EE9ng s\u1EC9 B2B", "OEM / ODM", "Giao l\u1EA1nh li\xEAn t\u1EC9nh"],
+      coverImage: bType === "supplier" || bType === "factory" ? "/images/workshop-kitchen.jpg" : COVER_IMAGES[i % COVER_IMAGES.length],
+      description: isConsumer ? `\u0110\u1ED1i t\xE1c ${bType === "home_baker" ? "Home Baker" : "ti\u1EC7m b\xE1nh th\u1EE7 c\xF4ng"} t\u1EA1i ${district}, ${province.nameVi} \u2014 d\u1EEF li\u1EC7u m\u1EABu Beta Demo ph\u1EE5c v\u1EE5 kh\xE1m ph\xE1 b\u1EA3n \u0111\u1ED3.` : `\u0110\u01A1n v\u1ECB h\u1EC7 sinh th\xE1i ng\xE0nh b\xE1nh (${bType}) t\u1EA1i ${province.nameVi} \u2014 d\u1EEF li\u1EC7u m\u1EABu Beta Demo.`,
+      certifications: i % 2 === 0 ? ["VSATTP", "Ki\u1EC3m \u0111\u1ECBnh n\u1ED9i b\u1ED9 Demo"] : ["HACCP Concept (Demo)"],
+      capabilities: isConsumer ? ["Giao l\u1EA1nh 2h", "\u0110\u1EB7t b\xE1nh theo y\xEAu c\u1EA7u", "G\xF3i qu\xE0 t\u1EB7ng"] : ["B\xE1o gi\xE1 s\u1EC9 RFQ", "V\u1EADn chuy\u1EC3n l\u1EA1nh"],
+      isDemoFallback: true
+    });
+  }
+  cachedBakeries = out;
+  return out;
+}
+var PRICE_BASE_BY_CAT = {
+  "Celebration Cakes": { price: 42e4, unit: "\u1ED5", wholesaleMoq: 5, allergens: ["Gluten", "Dairy", "Eggs"] },
+  "Croissants": { price: 54e3, unit: "chi\u1EBFc", wholesaleMoq: 20, allergens: ["Gluten", "Dairy", "Eggs"] },
+  "Sourdough": { price: 108e3, unit: "\u1ED5 700g", wholesaleMoq: 10, allergens: ["Gluten"] },
+  "Mousse Cakes": { price: 135e3, unit: "ph\u1EA7n", wholesaleMoq: 10, allergens: ["Gluten", "Dairy", "Eggs"] },
+  "Tarts": { price: 89e3, unit: "chi\u1EBFc", wholesaleMoq: 12, allergens: ["Gluten", "Dairy", "Eggs"] },
+  "Baguettes": { price: 39e3, unit: "\u1ED5", wholesaleMoq: 20, allergens: ["Gluten"] },
+  "Vietnamese Bakery": { price: 65e3, unit: "h\u1ED9p", wholesaleMoq: 15, allergens: ["Gluten", "Eggs"] },
+  "Cookies": { price: 79e3, unit: "h\u1ED9p 180g", wholesaleMoq: 15, allergens: ["Gluten", "Dairy", "Nuts"] },
+  "Savory Bakery": { price: 49e3, unit: "chi\u1EBFc", wholesaleMoq: 20, allergens: ["Gluten", "Dairy"] },
+  "Healthy & Vegan": { price: 118e3, unit: "\u1ED5 500g", wholesaleMoq: 10, allergens: ["Nuts"] },
+  "Gift Boxes": { price: 395e3, unit: "h\u1ED9p qu\xE0", wholesaleMoq: 10, allergens: ["Gluten", "Dairy", "Nuts"] },
+  "Seasonal Specials": { price: 345e3, unit: "h\u1ED9p", wholesaleMoq: 10, allergens: ["Gluten", "Eggs"] },
+  "Party Accessories": { price: 45e3, unit: "b\u1ED9", wholesaleMoq: 20, allergens: [] },
+  "Coffee Pairing": { price: 62e3, unit: "ph\u1EA7n", wholesaleMoq: 20, allergens: ["Gluten", "Dairy"] },
+  "Frozen Bakery Products": { price: 68e4, unit: "th\xF9ng 30 chi\u1EBFc", wholesaleMoq: 3, allergens: ["Gluten", "Dairy"] },
+  "Flour": { price: 54e4, unit: "bao 25kg", wholesaleMoq: 3, allergens: ["Gluten"] },
+  "Dairy & Chocolate": { price: 39e4, unit: "g\xF3i 1kg", wholesaleMoq: 4, allergens: ["Dairy", "Soy"] },
+  "Packaging": { price: 24e4, unit: "l\u1ED1c 50 h\u1ED9p", wholesaleMoq: 5, allergens: [] },
+  "Bakery Equipment": { price: 295e4, unit: "b\u1ED9", wholesaleMoq: 1, allergens: [] }
+};
+var OCCASION_MAP = {
+  "birthday-cakes": ["birthday", "office-birthday"],
+  "wedding-cakes": ["wedding", "anniversary"],
+  "bento-cakes": ["birthday", "apology", "anniversary"],
+  "mousse-entremet": ["anniversary", "valentine", "birthday"],
+  "cheesecake": ["weekend-family", "thank-you"],
+  "croissant-viennoiserie": ["weekend-family", "breakfast"],
+  "danish-puff": ["weekend-family", "office-birthday"],
+  "sourdough": ["healthy-treat", "fathers-day", "weekend-family"],
+  "baguette-rolls": ["weekend-family", "breakfast"],
+  "fruit-tarts": ["mothers-day", "thank-you"],
+  "savory-quiche": ["corporate-event", "grand-opening"],
+  "cupcakes-muffins": ["baby-shower", "graduation", "birthday"],
+  "cookies-biscotti": ["thank-you", "housewarming", "tet"],
+  "vietnamese-bakery": ["housewarming", "weekend-family"],
+  "mooncakes": ["mid-autumn", "corporate-event"],
+  "healthy-vegan": ["healthy-treat", "mothers-day"],
+  "office-teabreak": ["corporate-event", "grand-opening", "office-birthday"],
+  "gift-boxes": ["tet", "womens-day", "thank-you"],
+  "seasonal-specials": ["christmas", "valentine", "womens-day"],
+  "fresh-rescue": ["weekend-family", "healthy-treat"],
+  "breakfast-sets": ["weekend-family", "corporate-event"],
+  "coffee-pairing": ["corporate-event", "thank-you"],
+  "party-accessories": ["birthday", "wedding", "baby-shower", "graduation"],
+  "cake-flowers": ["womens-day", "anniversary", "valentine"],
+  "drinks-pairings": ["corporate-event", "weekend-family"],
+  "kids-school": ["birthday", "baby-shower"]
+};
 var cachedCatalog = null;
 function getDemoFallbackCatalog() {
   if (cachedCatalog) return cachedCatalog;
+  const bakeries = getDemoFallbackBakeries();
+  const consumerBakeries = bakeries.filter((b) => ["bakery", "home_baker", "franchise"].includes(b.businessType));
+  const b2bPartners = bakeries.filter((b) => !["bakery", "home_baker", "franchise"].includes(b.businessType));
   const items = [];
   let seq = 1;
-  for (const cat of REAL_CATEGORIES) {
-    const imgs = IMAGE_BY_CATEGORY[cat.id] || ["/brand/bakera-thumbnail.jpg"];
-    const baseCfg = PRICE_BASE_BY_CAT[cat.id] || { price: 95e3, unit: "chi\u1EBFc", moq: 6, allergens: ["Gluten"] };
-    for (let i = 0; i < 30; i++) {
-      const mod = FLAVOR_MODIFIERS[i % FLAVOR_MODIFIERS.length];
-      const partner = DEMO_PARTNERS[(seq + i) % DEMO_PARTNERS.length];
-      const city = MAJOR_CITIES[(seq + i) % MAJOR_CITIES.length];
-      const tierStep = Math.floor(i / 10);
+  MARKETPLACE_GROUPS_32.forEach((group, gIdx) => {
+    const countForGroup = gIdx < 24 ? 94 : 93;
+    const baseCfg = PRICE_BASE_BY_CAT[group.marketplaceCategory] || {
+      price: 95e3,
+      unit: "chi\u1EBFc",
+      wholesaleMoq: 10,
+      allergens: ["Gluten"]
+    };
+    const isB2B = group.audience === "b2b";
+    const pool2 = isB2B && b2bPartners.length > 0 ? b2bPartners : consumerBakeries;
+    for (let i = 0; i < countForGroup; i++) {
+      const sub = group.subCategories[i % group.subCategories.length];
+      const mod = FLAVOR_MODIFIERS[(i + gIdx) % FLAVOR_MODIFIERS.length];
+      const partner = pool2[(seq + i * 3) % pool2.length];
+      const tierStep = Math.floor(i / 32);
       const unitPrice = baseCfg.price + mod[2] + tierStep * Math.round(baseCfg.price * 0.14);
-      const isRescue = !["Flour", "Dairy & Chocolate", "Packaging", "Bakery Equipment", "Frozen Bakery Products"].includes(cat.id) && i % 4 === 0;
+      const isRescue = group.id === "fresh-rescue" || !isB2B && group.id !== "party-accessories" && i % 9 === 0;
       const tierLabelVi = tierStep === 0 ? "Ti\xEAu chu\u1EA9n" : tierStep === 1 ? "Signature" : "Reserve";
       const tierLabelEn = tierStep === 0 ? "Classic" : tierStep === 1 ? "Signature" : "Reserve";
       items.push({
         id: 1e4 + seq,
         organizationId: partner.id,
-        slug: `demo-${cat.id.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${String(i + 1).padStart(2, "0")}`,
+        slug: `demo-${group.id}-${String(i + 1).padStart(3, "0")}`,
         sku: `BKD-${String(seq).padStart(4, "0")}`,
-        name: `${cat.labelVi} \u2014 ${mod[0]} (${tierLabelVi})`,
-        nameEn: `${cat.labelEn} \u2014 ${mod[1]} (${tierLabelEn})`,
-        category: cat.id,
-        subCategory: tierLabelEn,
-        description: `[D\u1EEF li\u1EC7u Beta Demo] ${cat.description} Phi\xEAn b\u1EA3n ${mod[0]} tuy\u1EC3n ch\u1ECDn d\xE0nh cho b\u1EA3n xem tr\u01B0\u1EDBc kh\xF4ng k\u1EBFt n\u1ED1i DB.`,
+        name: `${sub.nameVi} \u2014 ${mod[0]} (${tierLabelVi})`,
+        nameEn: `${sub.nameEn} \u2014 ${mod[1]} (${tierLabelEn})`,
+        category: group.marketplaceCategory,
+        groupId: group.id,
+        subCategory: sub.nameVi,
+        description: `[D\u1EEF li\u1EC7u Beta Demo] ${group.labelVi} \xB7 ${sub.nameVi}. H\u01B0\u01A1ng v\u1ECB ${mod[0]} do ${partner.name} chu\u1EA9n b\u1ECB. Mua l\u1EBB t\u1EEB 1 s\u1EA3n ph\u1EA9m.`,
         priceVnd: unitPrice,
         wholesalePriceVnd: Math.round(unitPrice * 0.78),
-        moq: baseCfg.moq,
+        moq: isB2B ? baseCfg.wholesaleMoq : 1,
+        // Retail B2C MOQ is ALWAYS 1!
+        retailMoq: 1,
         unit: baseCfg.unit,
-        servings: cat.id === "Celebration Cakes" ? 8 + tierStep * 4 : cat.id === "Gift Boxes" ? 6 + tierStep * 3 : 1,
-        stockQty: 12 + seq * 7 % 45,
-        imageUrl: imgs[i % imgs.length],
+        servings: group.marketplaceCategory === "Celebration Cakes" ? 6 + tierStep * 4 : group.id === "office-teabreak" ? 10 + tierStep * 10 : 1,
+        stockQty: 8 + seq * 7 % 48,
+        imageUrl: group.imageUrl,
         rating: Number((4.5 + (seq + i) % 5 * 0.1).toFixed(1)),
-        isFeatured: i < 2,
+        isFeatured: i < 2 && !isB2B,
         isActive: true,
         isRescueEligible: isRescue,
         rescuePriceVnd: isRescue ? Math.round(unitPrice * 0.55) : null,
-        rescuePickupWindow: isRescue ? "18:30 \u2013 20:30 h\xF4m nay" : null,
+        rescuePickupWindow: isRescue ? "18:00 \u2013 20:30 h\xF4m nay" : null,
         allergens: baseCfg.allergens,
-        dietary: cat.id === "Healthy & Vegan" ? ["\xCDt \u0111\u01B0\u1EDDng", "Healthy"] : ["N\u01B0\u1EDBng t\u01B0\u01A1i trong ng\xE0y"],
-        variants: [
-          { label: "Ti\xEAu chu\u1EA9n", priceDeltaVnd: 0 },
-          { label: "H\u1ED9p qu\xE0 V\xE0ng Kem", priceDeltaVnd: 35e3 }
+        dietary: group.id === "healthy-vegan" ? ["\xCDt \u0111\u01B0\u1EDDng", "Healthy", "Vegan"] : ["N\u01B0\u1EDBng t\u01B0\u01A1i trong ng\xE0y"],
+        occasionTags: OCCASION_MAP[group.id] || ["weekend-family"],
+        variants: isB2B ? [{ label: `Th\xF9ng ti\xEAu chu\u1EA9n (MOQ ${baseCfg.wholesaleMoq})`, priceDeltaVnd: 0 }] : [
+          { label: "Ti\xEAu chu\u1EA9n (Mua l\u1EBB t\u1EEB 1)", priceDeltaVnd: 0 },
+          { label: "H\u1ED9p qu\xE0 V\xE0ng Kem k\xE8m thi\u1EC7p", priceDeltaVnd: 35e3 }
         ],
         bakeryName: partner.name,
         bakerySlug: partner.slug,
-        bakeryCity: city,
+        bakeryCity: partner.city,
         bakeryDistrict: partner.district,
-        sameDayEligible: true,
+        sameDayEligible: !isB2B && partner.sameDayEligible,
+        isB2B,
         isDemoFallback: true
       });
       seq++;
     }
-  }
+  });
   cachedCatalog = items;
   return items;
+}
+
+// src/domain/consumerCollections.ts
+var MOMENT_OCCASIONS = [
+  { slug: "birthday", labelVi: "Sinh nh\u1EADt", labelEn: "Birthday", summary: "B\xE1nh kem t\u01B0\u01A1i, bento v\u1EBD tay, n\u1EBFn \xE1nh v\xE0ng v\xE0 thi\u1EC7p vi\u1EBFt tay giao t\u1EADn ti\u1EC7c.", recommendedCategory: "Celebration Cakes", typicalGuests: "6\u201320 kh\xE1ch", budgetFromVnd: 29e4, imageUrl: "/images/cake-celebration.jpg", themeColors: ["Kem v\xE0ng", "Pastel h\u1ED3ng", "Xanh b\u01A1"], suggestedAddons: ["N\u1EBFn s\u1ED1 \xE1nh v\xE0ng", "Topper Happy Birthday", "B\u1ED9 dao d\u0129a g\u1ED7"] },
+  { slug: "wedding", labelVi: "\u0110\xE1m c\u01B0\u1EDBi", labelEn: "Wedding", summary: "B\xE1nh c\u01B0\u1EDBi nhi\u1EC1u t\u1EA7ng sang tr\u1ECDng, th\xE1p cupcake v\xE0 h\u1ED9p th\u1EED v\u1ECB 6 h\u01B0\u01A1ng.", recommendedCategory: "Celebration Cakes", typicalGuests: "50\u2013300 kh\xE1ch", budgetFromVnd: 28e5, imageUrl: "/images/cake-celebration.jpg", themeColors: ["Tr\u1EAFng ng\xE0", "V\xE0ng champagne", "Xanh sage"], suggestedAddons: ["Ch\xE2n \u0111\u1EBF pha l\xEA", "Hoa t\u01B0\u01A1i \u0111\u1ED3ng \u0111i\u1EC7u", "Xe giao l\u1EA1nh chuy\xEAn d\u1EE5ng"] },
+  { slug: "anniversary", labelVi: "K\u1EF7 ni\u1EC7m ng\xE0y c\u01B0\u1EDBi", labelEn: "Anniversary", summary: "Entremet tinh t\u1EBF, mousse v\u1ECB champagne ho\u1EB7c b\xE1nh tim hai ng\u01B0\u1EDDi l\xE3ng m\u1EA1n.", recommendedCategory: "Mousse Cakes", typicalGuests: "2\u20138 kh\xE1ch", budgetFromVnd: 42e4, imageUrl: "/images/mousse-pastry.jpg", themeColors: ["\u0110\u1ECF r\u01B0\u1EE3u", "V\xE0ng kem", "H\u1ED3ng ph\u1EA5n"], suggestedAddons: ["Thi\u1EC7p s\xE1p ni\xEAm phong", "Hoa \u0103n \u0111\u01B0\u1EE3c", "Ruy b\u0103ng l\u1EE5a"] },
+  { slug: "valentine", labelVi: "Valentine 14/2", labelEn: "Valentine", summary: "B\xE1nh tr\xE1i tim socola Valrhona, h\u1ED9p macaron v\xE0 hoa nh\u1ECF k\xE8m l\u1EDDi nh\u1EAFn.", recommendedCategory: "Seasonal Specials", typicalGuests: "2 kh\xE1ch", budgetFromVnd: 32e4, imageUrl: "/images/mousse-pastry.jpg", themeColors: ["\u0110\u1ECF nhung", "Kem s\u1EEFa", "Socola \u0111en"], suggestedAddons: ["B\xF3 hoa nh\u1ECF", "Socola truffle k\xE8m", "T\xFAi qu\xE0 l\u1EE5a"] },
+  { slug: "womens-day", labelVi: "8/3 & 20/10", labelEn: "Women's Day", summary: "B\xE1nh hoa kem b\u01A1 thanh nh\xE3 t\u1EB7ng m\u1EB9, v\u1EE3, \u0111\u1ED3ng nghi\u1EC7p v\xE0 \u0111\u1ED1i t\xE1c n\u1EEF.", recommendedCategory: "Gift Boxes", typicalGuests: "1\u201320 kh\xE1ch", budgetFromVnd: 26e4, imageUrl: "/images/gift-box.jpg", themeColors: ["H\u1ED3ng \u0111\xE0o", "Kem ivory", "T\xEDm lavender"], suggestedAddons: ["Thi\u1EC7p tri \xE2n", "Tr\xE0 \xF4 long hoa h\u1ED3ng", "H\u1ED9p n\u1EAFp k\xEDnh"] },
+  { slug: "mothers-day", labelVi: "Ng\xE0y c\u1EE7a M\u1EB9", labelEn: "Mother's Day", summary: "B\xE1nh \xEDt ng\u1ECDt, tr\xE1i c\xE2y t\u01B0\u01A1i \u0110\xE0 L\u1EA1t v\xE0 tr\xE0 th\u1EA3o m\u1ED9c \u1EA5m \xE1p gia \u0111\xECnh.", recommendedCategory: "Healthy & Vegan", typicalGuests: "4\u201310 kh\xE1ch", budgetFromVnd: 38e4, imageUrl: "/images/fruit-tart.jpg", themeColors: ["Kem \u1EA5m", "Xanh tr\xE0", "V\xE0ng m\u1EADt"], suggestedAddons: ["H\u1ED9p tr\xE0 hoa c\xFAc", "Thi\u1EC7p vi\u1EBFt tay"] },
+  { slug: "fathers-day", labelVi: "Ng\xE0y c\u1EE7a Cha", labelEn: "Father's Day", summary: "Tiramisu espresso \u0111\u1EADm \u0111\xE0, b\xE1nh socola 70% ho\u1EB7c b\xE1nh m\xEC sourdough nguy\xEAn c\xE1m.", recommendedCategory: "Sourdough", typicalGuests: "4\u201310 kh\xE1ch", budgetFromVnd: 36e4, imageUrl: "/images/sourdough-loaf.jpg", themeColors: ["N\xE2u espresso", "X\xE1m \u0111\xE1", "V\xE0ng \u0111\u1ED3ng"], suggestedAddons: ["Cold Brew chai th\u1EE7y tinh", "Thi\u1EC7p kraft"] },
+  { slug: "grand-opening", labelVi: "Khai tr\u01B0\u01A1ng", labelEn: "Grand Opening", summary: "M\xE2m b\xE1nh tea break ch\u1EC9n chu, b\xE1nh in logo doanh nghi\u1EC7p v\xE0 h\u1ED9p qu\xE0 kh\xE1ch VIP.", recommendedCategory: "Coffee Pairing", typicalGuests: "20\u2013100 kh\xE1ch", budgetFromVnd: 145e4, imageUrl: "/images/office-teabreak.jpg", themeColors: ["V\xE0ng gold", "\u0110\u1ECF may m\u1EAFn", "Kem"], suggestedAddons: ["Topper logo th\u01B0\u01A1ng hi\u1EC7u", "Khay g\u1ED7 tr\u01B0ng b\xE0y"] },
+  { slug: "corporate-event", labelVi: "H\u1ED9i ngh\u1ECB & S\u1EF1 ki\u1EC7n", labelEn: "Corporate Event", summary: "Combo tea break, b\xE1nh m\u1EB7n ng\u1ECDt xen k\u1EBD, h\xF3a \u0111\u01A1n VAT \u0111\u1EA7y \u0111\u1EE7.", recommendedCategory: "Coffee Pairing", typicalGuests: "30\u2013200 kh\xE1ch", budgetFromVnd: 22e5, imageUrl: "/images/office-teabreak.jpg", themeColors: ["Kem t\u1ED1i gi\u1EA3n", "N\xE2u caf\xE9"], suggestedAddons: ["C\xE0 ph\xEA & tr\xE0 h\u1ED9p", "Nh\xE2n s\u1EF1 b\xE0y ti\u1EC7c"] },
+  { slug: "housewarming", labelVi: "T\xE2n gia", labelEn: "Housewarming", summary: "Set b\xE1nh quy b\u01A1, b\xE1nh b\xF4ng lan tr\u1EE9ng mu\u1ED1i v\xE0 b\xE1nh m\xEC chia s\u1EBB \u1EA5m c\xFAng.", recommendedCategory: "Gift Boxes", typicalGuests: "10\u201325 kh\xE1ch", budgetFromVnd: 65e4, imageUrl: "/images/gift-box.jpg", themeColors: ["V\xE0ng \u1EA5m", "N\xE2u g\u1ED7"], suggestedAddons: ["T\xFAi qu\xE0 kraft", "Tr\xE0 \xF4 long"] },
+  { slug: "baby-shower", labelVi: "\u0110\u1EA7y th\xE1ng & Th\xF4i n\xF4i", labelEn: "Baby Shower", summary: "B\xE1nh kem tone pastel d\u1ECBu nh\u1EB9, cupcake an to\xE0n \xEDt ng\u1ECDt cho b\xE9 v\xE0 gia \u0111\xECnh.", recommendedCategory: "Celebration Cakes", typicalGuests: "15\u201340 kh\xE1ch", budgetFromVnd: 89e4, imageUrl: "/images/party-accessories.jpg", themeColors: ["Xanh baby", "H\u1ED3ng ph\u1EA5n", "V\xE0ng kem"], suggestedAddons: ["Set topper \u0111\u1ED9ng v\u1EADt", "H\u1ED9p cupcake c\u1EA3m \u01A1n"] },
+  { slug: "graduation", labelVi: "T\u1ED1t nghi\u1EC7p", labelEn: "Graduation", summary: "B\xE1nh bento l\u1EDDi ch\xFAc th\xF4ng minh, b\xF3 hoa mini v\xE0 h\u1ED9p cookies t\u1EB7ng b\u1EA1n b\xE8.", recommendedCategory: "Celebration Cakes", typicalGuests: "4\u201315 kh\xE1ch", budgetFromVnd: 32e4, imageUrl: "/images/party-accessories.jpg", themeColors: ["Xanh navy", "V\xE0ng gold"], suggestedAddons: ["Thi\u1EC7p ch\xFAc m\u1EEBng", "B\xF3ng bay s\u1ED1 n\u0103m"] },
+  { slug: "christmas", labelVi: "Gi\xE1ng sinh", labelEn: "Christmas", summary: "B\xE1nh kh\xFAc c\xE2y Yule Log, stollen \u0110\u1EE9c v\xE0 h\u1ED9p b\xE1nh quy g\u1EEBng \u1EA5m \xE1p.", recommendedCategory: "Seasonal Specials", typicalGuests: "6\u201320 kh\xE1ch", budgetFromVnd: 45e4, imageUrl: "/images/cake-celebration.jpg", themeColors: ["\u0110\u1ECF \u0111\u1EADm", "Xanh th\xF4ng", "V\xE0ng kem"], suggestedAddons: ["Cacao n\xF3ng", "N\u1EBFn th\xF4ng Noel"] },
+  { slug: "mid-autumn", labelVi: "Trung thu", labelEn: "Mid-Autumn", summary: "B\xE1nh trung thu n\u01B0\u1EDBng truy\u1EC1n th\u1ED1ng, lava tr\u1EE9ng mu\u1ED1i v\xE0 h\u1ED9p bi\u1EBFu \xE9p kim.", recommendedCategory: "Seasonal Specials", typicalGuests: "2\u201350 kh\xE1ch", budgetFromVnd: 39e4, imageUrl: "/images/gift-box.jpg", themeColors: ["V\xE0ng tr\u0103ng", "\u0110\u1ECF son", "N\xE2u tr\u1EA7m"], suggestedAddons: ["Tr\xE0 sen Hu\u1EBF", "In logo doanh nghi\u1EC7p"] },
+  { slug: "tet", labelVi: "T\u1EBFt Nguy\xEAn \u0110\xE1n", labelEn: "Lunar New Year", summary: "Gi\u1ECF qu\xE0 b\xE1nh m\u1EE9t th\u1EE7 c\xF4ng, biscotti h\u1EA1t dinh d\u01B0\u1EE1ng v\xE0 h\u1ED9p qu\xE0 tri \xE2n.", recommendedCategory: "Gift Boxes", typicalGuests: "Gia \u0111\xECnh & Doanh nghi\u1EC7p", budgetFromVnd: 58e4, imageUrl: "/images/gift-box.jpg", themeColors: ["V\xE0ng kim", "\u0110\u1ECF T\u1EBFt", "Kem ng\xE0"], suggestedAddons: ["Ruy b\u0103ng ch\xFAc Xu\xE2n", "Giao \u0111a \u0111\u1ECBa ch\u1EC9"] },
+  { slug: "thank-you", labelVi: "C\u1EA3m \u01A1n & Tri \xE2n", labelEn: "Thank You", summary: "H\u1ED9p cookies m\u1EC1m, madeleine ho\u1EB7c tart tr\xE1i c\xE2y g\u1ECDn g\xE0ng l\u1ECBch s\u1EF1.", recommendedCategory: "Cookies", typicalGuests: "1\u201310 kh\xE1ch", budgetFromVnd: 195e3, imageUrl: "/images/gift-box.jpg", themeColors: ["Kem", "Be", "N\xE2u nh\u1EA1t"], suggestedAddons: ["Thi\u1EC7p vi\u1EBFt tay"] },
+  { slug: "apology", labelVi: "Xin l\u1ED7i & L\xE0m l\xE0nh", labelEn: "Apology", summary: "B\xE1nh bento \u0111\xE1ng y\xEAu k\xE8m th\xF4ng \u0111i\u1EC7p ri\xEAng giao h\u1ECFa t\u1ED1c trong ng\xE0y.", recommendedCategory: "Celebration Cakes", typicalGuests: "1\u20132 kh\xE1ch", budgetFromVnd: 22e4, imageUrl: "/images/mousse-pastry.jpg", themeColors: ["Tr\u1EAFng kem", "H\u1ED3ng d\u1ECBu"], suggestedAddons: ["B\xF3 hoa nh\u1ECF", "Thi\u1EC7p nh\u1EAFn nhanh"] },
+  { slug: "office-birthday", labelVi: "Sinh nh\u1EADt \u0111\u1ED3ng nghi\u1EC7p", labelEn: "Office Birthday", summary: "Combo b\xE1nh kem c\u1EE1 v\u1EEBa k\xE8m b\u1ED9 dao d\u0129a v\xE0 n\u1EBFn \u0111\u1EE7 cho c\u1EA3 ph\xF2ng ban.", recommendedCategory: "Celebration Cakes", typicalGuests: "10\u201330 kh\xE1ch", budgetFromVnd: 55e4, imageUrl: "/images/office-teabreak.jpg", themeColors: ["V\xE0ng kem", "Xanh sage"], suggestedAddons: ["10\u201330 b\u1ED9 \u0111\u0129a gi\u1EA5y", "N\u1EBFn s\u1ED1", "H\xF3a \u0111\u01A1n VAT"] },
+  { slug: "weekend-family", labelVi: "Cu\u1ED1i tu\u1EA7n gia \u0111\xECnh", labelEn: "Weekend Family", summary: "\u1ED4 sourdough n\xF3ng gi\xF2n, croissant b\u01A1 Ph\xE1p v\xE0 tart tr\xE1i c\xE2y cho c\u1EA3 nh\xE0.", recommendedCategory: "Croissants", typicalGuests: "4\u20138 kh\xE1ch", budgetFromVnd: 295e3, imageUrl: "/images/hero-bakery.jpg", themeColors: ["N\xE2u b\xE1nh n\u01B0\u1EDBng", "V\xE0ng b\u01A1"], suggestedAddons: ["M\u1EE9t d\xE2u \u0110\xE0 L\u1EA1t", "C\xE0 ph\xEA l\u1EA1nh"] },
+  { slug: "healthy-treat", labelVi: "\u0102n v\u1EB7t Healthy", labelEn: "Healthy Treat", summary: "B\xE1nh keto, granola, thu\u1EA7n chay \xEDt \u0111\u01B0\u1EDDng gi\u1EEF d\xE1ng m\xE0 v\u1EABn th\u01A1m ngon.", recommendedCategory: "Healthy & Vegan", typicalGuests: "1\u20134 kh\xE1ch", budgetFromVnd: 145e3, imageUrl: "/images/sourdough-loaf.jpg", themeColors: ["Xanh l\xE1 m\u1ED9c", "Kem y\u1EBFn m\u1EA1ch"], suggestedAddons: ["Nh\xE3n calo & dinh d\u01B0\u1EE1ng"] }
+];
+var cachedCollections = null;
+function getOccasionCollections() {
+  if (cachedCollections) return cachedCollections;
+  const styles = ["T\u1ED1i gi\u1EA3n", "Ho\xE0ng gia V\xE0ng Kem", "\xCDt ng\u1ECDt Healthy", "Giao nhanh 2h", "Combo ti\u1EC7c l\u1EDBn"];
+  const out = [];
+  let idx = 1;
+  for (let i = 0; i < 50; i++) {
+    const occ = MOMENT_OCCASIONS[i % MOMENT_OCCASIONS.length];
+    const style = styles[Math.floor(i / MOMENT_OCCASIONS.length) % styles.length];
+    out.push({
+      id: `col-${idx}`,
+      code: `COL-${String(idx).padStart(2, "0")}`,
+      occasionSlug: occ.slug,
+      titleVi: `${occ.labelVi} \u2014 ${style}`,
+      subtitle: occ.summary,
+      productCount: 12 + i * 7 % 34,
+      priceFromVnd: occ.budgetFromVnd + i % 3 * 8e4,
+      imageUrl: occ.imageUrl,
+      badge: style
+    });
+    idx++;
+  }
+  cachedCollections = out;
+  return out;
+}
+var cachedOfficeCombos = null;
+var GUEST_TIERS = [
+  { count: 5, label: "5 kh\xE1ch" },
+  { count: 10, label: "10 kh\xE1ch" },
+  { count: 20, label: "20 kh\xE1ch" },
+  { count: 30, label: "30 kh\xE1ch" },
+  { count: 50, label: "50 kh\xE1ch" },
+  { count: 100, label: "100+ kh\xE1ch" }
+];
+var OFFICE_TYPES = [
+  "B\u1EEFa s\xE1ng",
+  "\u0102n x\u1EBF",
+  "Tea Break",
+  "H\u1ED9i ngh\u1ECB",
+  "Sinh nh\u1EADt nh\xE2n vi\xEAn",
+  "Qu\xE0 doanh nghi\u1EC7p"
+];
+function getOfficeCombos() {
+  if (cachedOfficeCombos) return cachedOfficeCombos;
+  const out = [];
+  const menus = [
+    ["Mini Croissant b\u01A1 Ph\xE1p", "Tart tr\xE1i c\xE2y t\u01B0\u01A1i", "Cookie socola mu\u1ED1i", "Tr\xE0 \xF4 long l\u1EA1nh"],
+    ["B\xE1nh m\xEC b\u01A1 t\u1ECFi gi\xF2n", "Quiche c\u1EA3i b\xF3 x\xF4i", "Brownie \xF3c ch\xF3", "Cold Brew c\xE0 ph\xEA"],
+    ["Pain au Chocolat mini", "Ch\xE0 b\xF4ng ph\xF4 mai", "Madeleine chanh v\xE0ng", "Tr\xE0 \u0111\xE0o cam s\u1EA3"],
+    ["Sourdough c\u1EAFt l\xE1t b\u01A1 m\u1EADt ong", "Muffin vi\u1EC7t qu\u1EA5t", "B\xE1nh su kem gi\xF2n", "Matcha Latte"]
+  ];
+  for (let i = 0; i < 100; i++) {
+    const tier = GUEST_TIERS[i % GUEST_TIERS.length];
+    const type = OFFICE_TYPES[Math.floor(i / GUEST_TIERS.length) % OFFICE_TYPES.length];
+    const menu = menus[i % menus.length];
+    const perGuest = 42e3 + i % 5 * 9e3;
+    out.push({
+      id: `off-${i + 1}`,
+      code: `OFF-${String(i + 1).padStart(3, "0")}`,
+      titleVi: `Combo ${type} ${tier.label} \u2014 Phi\xEAn b\u1EA3n ${["C\u1ED5 \u0111i\u1EC3n", "Signature", "Healthy", "Premium"][i % 4]}`,
+      guestCount: tier.count,
+      tierLabel: tier.label,
+      occasionType: type,
+      priceVnd: perGuest * tier.count,
+      pricePerGuestVnd: perGuest,
+      itemsIncluded: menu.map((m) => `${m} (${Math.max(5, tier.count)} ph\u1EA7n)`),
+      vatInvoiceEligible: true,
+      recurringEligible: type === "B\u1EEFa s\xE1ng" || type === "\u0102n x\u1EBF" || type === "Tea Break",
+      imageUrl: i % 3 === 0 ? "/images/office-teabreak.jpg" : i % 3 === 1 ? "/images/gift-box.jpg" : "/images/croissant-butter.jpg"
+    });
+  }
+  cachedOfficeCombos = out;
+  return out;
+}
+var cachedCakeTemplates = null;
+function getCakeDesignTemplates() {
+  if (cachedCakeTemplates) return cachedCakeTemplates;
+  const shapes = ["Tr\xF2n c\u1ED5 \u0111i\u1EC3n", "Tr\xE1i tim", "Vu\xF4ng t\u1ED1i gi\u1EA3n", "Bento 10cm", "Hoa 8 c\xE1nh", "Hai t\u1EA7ng ti\u1EC7c", "V\xF2m Dome", "L\u1EE5c gi\xE1c"];
+  const styles = ["H\xE0n Qu\u1ED1c t\u1ED1i gi\u1EA3n", "C\u1ED5 \u0111i\u1EC3n Ph\xE1p", "Hoa kem b\u01A1", "Hi\u1EC7n \u0111\u1EA1i V\xE0ng Kem", "Tr\u1EBB em vui nh\u1ED9n"];
+  const flavors = ["Vani d\xE2u \u0110\xE0 L\u1EA1t", "Socola Valrhona 70%", "Tr\xE0 B\xE1 T\u01B0\u1EDBc", "Matcha Uji \xEDt ng\u1ECDt", "Xo\xE0i chanh d\xE2y"];
+  const palettes = ["Kem v\xE0ng \xB7 Tr\u1EAFng ng\xE0", "Pastel h\u1ED3ng \xB7 Kem", "Xanh sage \xB7 V\xE0ng \u0111\u1ED3ng", "N\xE2u cacao \xB7 Kem s\u1EEFa", "T\xEDm lavender \xB7 Tr\u1EAFng"];
+  const occasions = ["Sinh nh\u1EADt", "\u0110\xE1m c\u01B0\u1EDBi", "K\u1EF7 ni\u1EC7m", "T\u1ED1t nghi\u1EC7p", "Doanh nghi\u1EC7p"];
+  const out = [];
+  for (let i = 0; i < 200; i++) {
+    const shape = shapes[i % shapes.length];
+    const style = styles[Math.floor(i / 8) % styles.length];
+    const flavor = flavors[i % flavors.length];
+    const tiers = shape.includes("Hai t\u1EA7ng") ? 2 : i % 15 === 0 ? 3 : 1;
+    out.push({
+      id: `tpl-${i + 1}`,
+      code: `CKT-${String(i + 1).padStart(3, "0")}`,
+      nameVi: `M\u1EABu ${shape} ${style} #${i + 1}`,
+      occasion: occasions[i % occasions.length],
+      shapeLabel: shape,
+      tiers,
+      flavor,
+      colorPalette: palettes[i % palettes.length],
+      styleTag: style,
+      servings: tiers === 1 ? shape.includes("Bento") ? 2 : 8 : tiers === 2 ? 22 : 40,
+      estimatedPriceVnd: (shape.includes("Bento") ? 21e4 : 42e4) * tiers + i % 4 * 45e3,
+      imageUrl: i % 3 === 0 ? "/images/cake-celebration.jpg" : i % 3 === 1 ? "/images/mousse-pastry.jpg" : "/images/party-accessories.jpg"
+    });
+  }
+  cachedCakeTemplates = out;
+  return out;
+}
+var cachedPromos = null;
+function getPromoPrograms() {
+  if (cachedPromos) return cachedPromos;
+  const fixed = [
+    { id: "pr-1", code: "BAKERA50", titleVi: "Gi\u1EA3m 50.000\u0111 cho \u0111\u01A1n \u0111\u1EA7u ti\xEAn", description: "\xC1p d\u1EE5ng cho kh\xE1ch h\xE0ng l\u1EA7n \u0111\u1EA7u \u0111\u1EB7t b\xE1nh t\u01B0\u01A1i tr\xEAn BAKERA.", type: "fixed", value: 5e4, minOrderVnd: 25e4, maxDiscountVnd: 5e4, scope: "new_user", expiresAt: "2027-03-31", terms: "M\u1ED7i t\xE0i kho\u1EA3n s\u1EED d\u1EE5ng 1 l\u1EA7n. Kh\xF4ng \xE1p d\u1EE5ng k\xE8m \u01B0u \u0111\xE3i gi\u1EA3i c\u1EE9u." },
+    { id: "pr-2", code: "FREESHIP30", titleVi: "H\u1ED7 tr\u1EE3 ph\xED giao l\u1EA1nh 30.000\u0111", description: "\u01AFu \u0111\xE3i v\u1EADn chuy\u1EC3n cho \u0111\u01A1n b\xE1nh t\u1EEB 300.000\u0111 n\u1ED9i th\xE0nh.", type: "freeship", value: 3e4, minOrderVnd: 3e5, maxDiscountVnd: 3e4, scope: "platform", expiresAt: "2027-02-28", terms: "\xC1p d\u1EE5ng cho b\xE1n k\xEDnh giao trong 8km." },
+    { id: "pr-3", code: "BIRTHDAY10", titleVi: "Gi\u1EA3m 10% b\xE1nh sinh nh\u1EADt & ph\u1EE5 ki\u1EC7n", description: "\u01AFu \u0111\xE3i cho \u0111\u01A1n b\xE1nh kem k\xE8m n\u1EBFn ho\u1EB7c topper ch\xFAc m\u1EEBng.", type: "percent", value: 10, minOrderVnd: 35e4, maxDiscountVnd: 12e4, scope: "occasion", expiresAt: "2027-06-30", terms: "Gi\u1EA3m t\u1ED1i \u0111a 120.000\u0111 tr\xEAn gi\xE1 tr\u1ECB s\u1EA3n ph\u1EA9m." },
+    { id: "pr-4", code: "OFFICE12", titleVi: "\u01AFu \u0111\xE3i 12% combo Tea Break v\u0103n ph\xF2ng", description: "D\xE0nh cho c\xF4ng ty \u0111\u1EB7t khay b\xE1nh t\u1EEB 1.200.000\u0111 tr\u1EDF l\xEAn.", type: "percent", value: 12, minOrderVnd: 12e5, maxDiscountVnd: 5e5, scope: "office", expiresAt: "2027-04-30", terms: "H\u1ED7 tr\u1EE3 xu\u1EA5t h\xF3a \u0111\u01A1n VAT \u0111i\u1EC7n t\u1EED." },
+    { id: "pr-5", code: "RESCUE20", titleVi: "Gi\u1EA3m th\xEAm 20.000\u0111 Gi\u1EA3i c\u1EE9u b\xE1nh t\u01B0\u01A1i", description: "Chung tay gi\u1EA3m l\xE3ng ph\xED th\u1EF1c ph\u1EA9m khung gi\u1EDD 18:00\u201320:30.", type: "fixed", value: 2e4, minOrderVnd: 12e4, maxDiscountVnd: 2e4, scope: "rescue", expiresAt: "2027-03-31", terms: "Ch\u1EC9 \xE1p d\u1EE5ng cho s\u1EA3n ph\u1EA9m trong m\u1EE5c Gi\u1EA3i c\u1EE9u b\xE1nh t\u01B0\u01A1i." }
+  ];
+  const scopes = ["platform", "occasion", "rescue", "office", "new_user"];
+  const out = [...fixed];
+  for (let i = 6; i <= 50; i++) {
+    const sc = scopes[i % scopes.length];
+    const isPct = i % 2 === 0;
+    const val = isPct ? 5 + i % 4 * 3 : 25e3 + i % 5 * 15e3;
+    out.push({
+      id: `pr-${i}`,
+      code: `${sc.slice(0, 3).toUpperCase()}${String(i).padStart(2, "0")}BK`,
+      titleVi: isPct ? `Gi\u1EA3m ${val}% nh\xF3m ${sc === "office" ? "v\u0103n ph\xF2ng" : sc === "occasion" ? "d\u1ECBp \u0111\u1EB7c bi\u1EC7t" : sc === "rescue" ? "gi\u1EA3i c\u1EE9u b\xE1nh" : "b\xE1nh t\u01B0\u01A1i"}` : `Gi\u1EA3m ${val.toLocaleString("vi-VN")}\u0111 \u0111\u01A1n h\xE0ng t\u1EEB ${(2e5 + i % 5 * 1e5).toLocaleString("vi-VN")}\u0111`,
+      description: "Ch\u01B0\u01A1ng tr\xECnh \u01B0u \u0111\xE3i minh b\u1EA1ch theo \u0111i\u1EC1u ki\u1EC7n gi\xE1 tr\u1ECB \u0111\u01A1n t\u1ED1i thi\u1EC3u (Demo beta).",
+      type: isPct ? "percent" : "fixed",
+      value: val,
+      minOrderVnd: 2e5 + i % 5 * 1e5,
+      maxDiscountVnd: isPct ? 15e4 : val,
+      scope: sc,
+      expiresAt: "2027-05-31",
+      terms: "\xC1p d\u1EE5ng cho s\u1EA3n ph\u1EA9m tham gia ch\u01B0\u01A1ng tr\xECnh. Ki\u1EC3m tra l\u1EA1i tr\xEAn m\xE1y ch\u1EE7 khi thanh to\xE1n."
+    });
+  }
+  cachedPromos = out;
+  return out;
+}
+function evaluatePromoCode(code, subtotalVnd, deliveryFeeVnd) {
+  const clean = (code || "").trim().toUpperCase();
+  if (!clean) return { valid: false, discountVnd: 0, message: "Vui l\xF2ng nh\u1EADp m\xE3 \u01B0u \u0111\xE3i." };
+  const promo = getPromoPrograms().find((p) => p.code.toUpperCase() === clean);
+  if (!promo) return { valid: false, discountVnd: 0, message: "M\xE3 \u01B0u \u0111\xE3i kh\xF4ng t\u1ED3n t\u1EA1i." };
+  if (subtotalVnd < promo.minOrderVnd) {
+    return {
+      valid: false,
+      discountVnd: 0,
+      promo,
+      message: `\u0110\u01A1n t\u1ED1i thi\u1EC3u ${promo.minOrderVnd.toLocaleString("vi-VN")}\u0111 \u0111\u1EC3 d\xF9ng m\xE3 ${promo.code}.`
+    };
+  }
+  let discount = 0;
+  if (promo.type === "freeship") discount = Math.min(deliveryFeeVnd, promo.maxDiscountVnd);
+  else if (promo.type === "percent") discount = Math.min(promo.maxDiscountVnd, Math.round(subtotalVnd * promo.value / 100));
+  else discount = Math.min(subtotalVnd, promo.maxDiscountVnd);
+  return {
+    valid: true,
+    discountVnd: discount,
+    promo,
+    message: `\xC1p d\u1EE5ng th\xE0nh c\xF4ng m\xE3 ${promo.code} (-${discount.toLocaleString("vi-VN")}\u0111).`
+  };
+}
+var SEARCH_SYNONYMS = {
+  "banh kem": ["celebration cakes", "sinh nhat", "birthday", "kem tuoi"],
+  "sinh nhat": ["celebration cakes", "birthday", "bento", "nen"],
+  "banh mi": ["sourdough", "baguettes", "banh mi viet"],
+  "sung bo": ["croissant", "croissants", "ngan lop"],
+  "croissant": ["croissants", "sung bo", "bo phap"],
+  "an kieng": ["healthy", "keto", "vegan", "it duong"],
+  "it duong": ["healthy", "keto", "vegan"],
+  "thuan chay": ["vegan", "healthy"],
+  "tiec tra": ["tea break", "office", "coffee pairing"],
+  "van phong": ["office", "tea break", "coffee pairing"],
+  "qua tang": ["gift boxes", "hop qua", "trung thu", "tet"],
+  "trung thu": ["seasonal specials", "gift boxes", "mooncake"],
+  "nen": ["party accessories", "topper", "phu kien"],
+  "phu kien": ["party accessories", "nen", "topper"],
+  "giai cuu": ["rescue", "fresh", "coffee pairing"],
+  "mousse": ["mousse cakes", "entremet", "tiramisu", "cheesecake"]
+};
+function expandDiscoveryQuery(raw) {
+  const norm = normalizeSearchText(raw);
+  if (!norm) return [];
+  const terms = /* @__PURE__ */ new Set([norm]);
+  for (const [k, syns] of Object.entries(SEARCH_SYNONYMS)) {
+    if (norm.includes(k) || k.includes(norm)) {
+      syns.forEach((s) => terms.add(normalizeSearchText(s)));
+    }
+  }
+  return Array.from(terms);
 }
 
 // src/db/seedScale.ts
@@ -3181,12 +3596,16 @@ var CITIES = [
 ];
 var CATEGORIES = ["bread", "pastry", "cake", "wholesale"];
 var PRODUCT_IMAGES = [
-  "/src/assets/images/hero_artisan_bakery_1798177944529.jpg",
-  "/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg",
-  "/src/assets/images/product_celebration_cake_1798177944958.jpg",
-  "/src/assets/images/product_sourdough_artisan_1798177945194.jpg",
-  "/src/assets/images/product_mousse_pastry_1798177947044.jpg",
-  "/src/assets/images/bakery_workshop_kitchen_1798177946578.jpg"
+  "/images/hero-bakery.jpg",
+  "/images/croissant-butter.jpg",
+  "/images/cake-celebration.jpg",
+  "/images/sourdough-loaf.jpg",
+  "/images/mousse-pastry.jpg",
+  "/images/fruit-tart.jpg",
+  "/images/gift-box.jpg",
+  "/images/office-teabreak.jpg",
+  "/images/party-accessories.jpg",
+  "/images/workshop-kitchen.jpg"
 ];
 function deterministicOffset(seed) {
   const x = Math.sin(seed * 9301 + 49297) * 233280;
@@ -3306,6 +3725,10 @@ function applyMarketplaceFilters(sourceList, query) {
   const rescue = query.rescue === "true";
   const featured = query.featured === "true";
   const wholesale = query.wholesale === "true";
+  const sameDay = query.sameDay === "true";
+  const occasion = typeof query.occasion === "string" ? query.occasion.trim() : "";
+  const audience = typeof query.audience === "string" ? query.audience.trim() : "";
+  const groupId = typeof query.groupId === "string" ? query.groupId.trim() : "";
   const minPrice = query.minPrice !== void 0 && query.minPrice !== "" ? Number(query.minPrice) : null;
   const maxPrice = query.maxPrice !== void 0 && query.maxPrice !== "" ? Number(query.maxPrice) : null;
   const sort = typeof query.sort === "string" ? query.sort : "featured";
@@ -3314,29 +3737,49 @@ function applyMarketplaceFilters(sourceList, query) {
   const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
   const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(100, Math.floor(rawLimit)) : 24;
   let list = [...sourceList];
+  if (audience === "consumer") {
+    const b2bCats = /* @__PURE__ */ new Set(["Frozen Bakery Products", "Flour", "Dairy & Chocolate", "Packaging", "Bakery Equipment"]);
+    list = list.filter((p) => !p.isB2B && !b2bCats.has(p.category));
+  } else if (audience === "b2b") {
+    const b2bCats = /* @__PURE__ */ new Set(["Frozen Bakery Products", "Flour", "Dairy & Chocolate", "Packaging", "Bakery Equipment"]);
+    list = list.filter((p) => p.isB2B || b2bCats.has(p.category) || p.moq >= 2);
+  }
+  if (groupId && groupId !== "all") {
+    list = list.filter((p) => p.groupId === groupId);
+  }
   if (category && category !== "all") {
     const catNorm = normalizeSearchText(category);
     list = list.filter(
-      (p) => normalizeSearchText(p.category) === catNorm || normalizeSearchText(p.subCategory) === catNorm
+      (p) => normalizeSearchText(p.category) === catNorm || normalizeSearchText(p.subCategory) === catNorm || normalizeSearchText(p.groupId || "") === catNorm
     );
   }
   if (subCategory && subCategory !== "all") {
     const subNorm = normalizeSearchText(subCategory);
     list = list.filter((p) => normalizeSearchText(p.subCategory).includes(subNorm));
   }
+  if (occasion && occasion !== "all") {
+    const occNorm = normalizeSearchText(occasion);
+    list = list.filter(
+      (p) => (p.occasionTags || []).some((t) => normalizeSearchText(t) === occNorm) || normalizeSearchText(p.name).includes(occNorm) || normalizeSearchText(p.category).includes(occNorm)
+    );
+  }
   if (city && city !== "all") {
     const cityNorm = normalizeSearchText(city);
-    list = list.filter((p) => normalizeSearchText(p.bakeryCity) === cityNorm);
+    list = list.filter((p) => normalizeSearchText(p.bakeryCity).includes(cityNorm) || cityNorm.includes(normalizeSearchText(p.bakeryCity)));
   }
   if (search) {
-    const q = normalizeSearchText(search);
-    list = list.filter(
-      (p) => normalizeSearchText(p.name).includes(q) || normalizeSearchText(p.nameEn).includes(q) || normalizeSearchText(p.category).includes(q) || normalizeSearchText(p.subCategory).includes(q) || normalizeSearchText(p.bakeryName).includes(q) || normalizeSearchText(p.description).includes(q)
-    );
+    const expandedTerms = expandDiscoveryQuery(search);
+    list = list.filter((p) => {
+      const haystack = normalizeSearchText(
+        `${p.name} ${p.nameEn} ${p.category} ${p.subCategory} ${p.bakeryName} ${p.description} ${(p.occasionTags || []).join(" ")} ${(p.dietary || []).join(" ")}`
+      );
+      return expandedTerms.some((term) => haystack.includes(term));
+    });
   }
   if (rescue) list = list.filter((p) => p.isRescueEligible && p.stockQty > 0 && p.rescuePriceVnd);
   if (featured) list = list.filter((p) => p.isFeatured);
   if (wholesale) list = list.filter((p) => p.moq >= 2);
+  if (sameDay) list = list.filter((p) => p.sameDayEligible);
   if (minPrice !== null && Number.isFinite(minPrice) && minPrice >= 0) {
     list = list.filter((p) => (rescue && p.rescuePriceVnd ? p.rescuePriceVnd : wholesale ? p.wholesalePriceVnd : p.priceVnd) >= minPrice);
   }
@@ -3554,21 +3997,26 @@ function createApp() {
         return;
       }
       const d = parsed.data;
+      const provinceGeo = resolveProvinceCoords(d.city);
+      const bodyLat = typeof req.body?.lat === "number" && Number.isFinite(req.body.lat) && req.body.lat >= 8 && req.body.lat <= 24 ? req.body.lat : null;
+      const bodyLng = typeof req.body?.lng === "number" && Number.isFinite(req.body.lng) && req.body.lng >= 102 && req.body.lng <= 110 ? req.body.lng : null;
+      const finalLat = bodyLat ?? provinceGeo.lat;
+      const finalLng = bodyLng ?? provinceGeo.lng;
       const slug = `${d.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${Date.now().toString().slice(-4)}`;
       const created = await db.transaction(async (tx) => {
         const [org] = await tx.insert(organizations).values({
           slug,
           name: d.name,
           businessType: d.businessType,
-          city: d.city,
+          city: provinceGeo.normalizedCity,
           district: d.district,
           address: d.address,
           hideExactAddress: d.businessType === "home_baker" ? true : d.hideExactAddress,
-          lat: 10.7769,
-          lng: 106.7009,
+          lat: finalLat,
+          lng: finalLng,
           verified: false,
           subscriptionPlan: d.businessType === "home_baker" ? "home_baker" : "starter_bakery",
-          coverImage: "/src/assets/images/hero_artisan_bakery_1798177944529.jpg",
+          coverImage: "/images/hero-bakery.jpg",
           description: d.description
         }).returning();
         const assignedRole = d.businessType === "home_baker" ? "home_baker" : d.businessType === "supplier" ? "supplier" : d.businessType === "equipment_vendor" ? "equipment_vendor" : "bakery_owner";
@@ -3583,11 +4031,11 @@ function createApp() {
           organizationId: org.id,
           name: `${d.name} \u2014 Chi nh\xE1nh ch\xEDnh`,
           code: `BR-${org.id}-01`,
-          city: d.city,
+          city: provinceGeo.normalizedCity,
           district: d.district,
           address: d.address,
-          lat: 10.7769,
-          lng: 106.7009
+          lat: finalLat,
+          lng: finalLng
         });
         await tx.update(users).set({ activeRole: assignedRole, activeOrgId: org.id, updatedAt: /* @__PURE__ */ new Date() }).where(eq3(users.id, req.dbUserId));
         await tx.insert(auditLogs).values({
@@ -3631,43 +4079,118 @@ function createApp() {
     }
   });
   app.get("/api/organizations", async (req, res) => {
-    try {
-      const type = typeof req.query.type === "string" ? req.query.type : "";
-      const city = typeof req.query.city === "string" ? req.query.city : "";
-      const search = typeof req.query.search === "string" ? req.query.search.trim().toLowerCase() : "";
-      const lat = req.query.lat ? Number(req.query.lat) : null;
-      const lng = req.query.lng ? Number(req.query.lng) : null;
-      const maxDistanceKm = req.query.maxDistanceKm ? Number(req.query.maxDistanceKm) : null;
-      const rows = await withSeed(() => db.select().from(organizations).orderBy(desc(organizations.rating)));
-      let filtered = rows.map(sanitizeOrgForPublic);
+    const dbSummary = getDatabaseConfigSummary();
+    const type = typeof req.query.type === "string" ? req.query.type : "";
+    const mode = typeof req.query.mode === "string" ? req.query.mode : "all";
+    const city = typeof req.query.city === "string" ? req.query.city : "";
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+    const sameDay = req.query.sameDay === "true";
+    const verified = req.query.verified === "true";
+    const hasPromo = req.query.hasPromo === "true";
+    const cakeType = typeof req.query.cakeType === "string" ? req.query.cakeType.trim() : "";
+    const lat = req.query.lat ? Number(req.query.lat) : null;
+    const lng = req.query.lng ? Number(req.query.lng) : null;
+    const maxDistanceKm = req.query.maxDistanceKm ? Number(req.query.maxDistanceKm) : null;
+    const rawLimit = Number(req.query.limit);
+    const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(500, Math.floor(rawLimit)) : 120;
+    const filterAndFormat = (rawList, isDemoFallback) => {
+      let filtered = rawList.map(sanitizeOrgForPublic).filter((o) => Number.isFinite(o.lat) && Number.isFinite(o.lng) && o.lat >= 8 && o.lat <= 24 && o.lng >= 102 && o.lng <= 110);
+      if (mode === "consumer") {
+        filtered = filtered.filter((o) => ["bakery", "home_baker", "franchise"].includes(o.businessType));
+      } else if (mode === "ecosystem") {
+        filtered = filtered.filter((o) => !["bakery", "home_baker", "franchise"].includes(o.businessType));
+      }
       if (type && type !== "all") filtered = filtered.filter((o) => o.businessType === type);
-      if (city && city !== "all") filtered = filtered.filter((o) => o.city === city);
+      if (city && city !== "all") {
+        const cityNorm = normalizeSearchText(city);
+        filtered = filtered.filter((o) => normalizeSearchText(o.city).includes(cityNorm) || cityNorm.includes(normalizeSearchText(o.city)));
+      }
+      if (sameDay) filtered = filtered.filter((o) => Boolean(o.sameDayEligible));
+      if (verified) filtered = filtered.filter((o) => Boolean(o.verified));
+      if (hasPromo) filtered = filtered.filter((o) => Boolean(o.hasPromo ?? isDemoFallback));
+      if (cakeType && cakeType !== "all") {
+        const ctNorm = normalizeSearchText(cakeType);
+        filtered = filtered.filter((o) => {
+          const hay = normalizeSearchText(`${(o.specialties || []).join(" ")} ${o.description} ${o.name}`);
+          return hay.includes(ctNorm);
+        });
+      }
       if (search) {
+        const q = normalizeSearchText(search);
         filtered = filtered.filter(
-          (o) => o.name.toLowerCase().includes(search) || o.city.toLowerCase().includes(search) || o.district.toLowerCase().includes(search) || o.description.toLowerCase().includes(search)
+          (o) => normalizeSearchText(`${o.name} ${o.city} ${o.district} ${o.description} ${o.address}`).includes(q)
         );
       }
       let enriched = filtered.map((o) => ({
         ...o,
-        certifications: JSON.parse(o.certificationsJson || "[]"),
-        capabilities: JSON.parse(o.capabilitiesJson || "[]"),
-        distanceKm: lat !== null && lng !== null ? haversineDistanceKm(lat, lng, o.lat, o.lng) : null
+        certifications: Array.isArray(o.certifications) ? o.certifications : JSON.parse(o.certificationsJson || "[]"),
+        capabilities: Array.isArray(o.capabilities) ? o.capabilities : JSON.parse(o.capabilitiesJson || "[]"),
+        distanceKm: lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng) ? haversineDistanceKm(lat, lng, o.lat, o.lng) : null,
+        isDemoFallback
       }));
       if (maxDistanceKm !== null && Number.isFinite(maxDistanceKm) && lat !== null && lng !== null) {
         enriched = enriched.filter((o) => (o.distanceKm ?? 999) <= maxDistanceKm);
       }
-      if (lat !== null && lng !== null) {
+      if (lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng)) {
         enriched.sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
       }
-      res.json({ organizations: enriched, total: enriched.length });
+      return {
+        organizations: enriched.slice(0, limit),
+        total: enriched.length,
+        source: isDemoFallback ? "demo_fallback" : "postgresql",
+        isDemoFallback
+      };
+    };
+    if (dbSummary.host === "unconfigured") {
+      if (isBetaFallbackAllowed()) {
+        res.json({
+          ...filterAndFormat(getDemoFallbackBakeries(), true),
+          notice: "\u0110ang hi\u1EC3n th\u1ECB b\u1EA3n \u0111\u1ED3 500 ti\u1EC7m b\xE1nh & \u0111\u1ED1i t\xE1c Beta Demo (ch\u01B0a c\u1EA5u h\xECnh DATABASE_URL)."
+        });
+        return;
+      }
+      res.status(503).json({
+        error: "C\u01A1 s\u1EDF d\u1EEF li\u1EC7u b\u1EA3n \u0111\u1ED3 ch\u01B0a \u0111\u01B0\u1EE3c c\u1EA5u h\xECnh tr\xEAn m\xE1y ch\u1EE7.",
+        code: "DATABASE_NOT_CONFIGURED",
+        organizations: [],
+        total: 0
+      });
+      return;
+    }
+    try {
+      const rows = await withSeed(() => db.select().from(organizations).orderBy(desc(organizations.rating)));
+      res.json(filterAndFormat(rows, false));
     } catch (error) {
       console.error("GET /api/organizations failed:", error);
-      res.status(500).json({ error: "Failed to load organizations." });
+      if (process.env["ALLOW_BETA_DEMO_FALLBACK"] === "true") {
+        res.json({
+          ...filterAndFormat(getDemoFallbackBakeries(), true),
+          notice: "K\u1EBFt n\u1ED1i DB t\u1EA1m gi\xE1n \u0111o\u1EA1n \u2014 \u0111ang hi\u1EC3n th\u1ECB d\u1EEF li\u1EC7u b\u1EA3n \u0111\u1ED3 Beta Demo."
+        });
+        return;
+      }
+      res.status(503).json({
+        error: "Kh\xF4ng th\u1EC3 t\u1EA3i d\u1EEF li\u1EC7u b\u1EA3n \u0111\u1ED3 t\u1EEB c\u01A1 s\u1EDF d\u1EEF li\u1EC7u. Vui l\xF2ng th\u1EED l\u1EA1i.",
+        code: "DATABASE_UNAVAILABLE",
+        organizations: [],
+        total: 0
+      });
     }
   });
   app.get("/api/organizations/:slug", async (req, res) => {
+    const slug = req.params.slug;
+    const dbSummary = getDatabaseConfigSummary();
+    if (dbSummary.host === "unconfigured" && isBetaFallbackAllowed()) {
+      const demoOrg = getDemoFallbackBakeries().find((o) => o.slug === slug);
+      if (!demoOrg) {
+        res.status(404).json({ error: "Bakery organization not found." });
+        return;
+      }
+      const demoProducts = getDemoFallbackCatalog().filter((p) => p.bakerySlug === slug).slice(0, 12);
+      res.json({ organization: demoOrg, branches: [], products: demoProducts, source: "demo_fallback", isDemoFallback: true });
+      return;
+    }
     try {
-      const slug = req.params.slug;
       const [org] = await withSeed(
         () => db.select().from(organizations).where(eq3(organizations.slug, slug)).limit(1)
       );
@@ -3684,12 +4207,80 @@ function createApp() {
           capabilities: JSON.parse(org.capabilitiesJson || "[]")
         },
         branches: orgBranches,
-        products: orgProducts
+        products: orgProducts,
+        source: "postgresql",
+        isDemoFallback: false
       });
     } catch (error) {
       console.error("GET /api/organizations/:slug failed:", error);
-      res.status(500).json({ error: "Failed to load bakery profile." });
+      res.status(503).json({ error: "Failed to load bakery profile." });
     }
+  });
+  app.get("/api/public/taxonomy/groups", (_req, res) => {
+    res.json({
+      groups: MARKETPLACE_GROUPS_32,
+      subCategoriesCount: ALL_SUBCATEGORIES_160.length,
+      categories: MARKETPLACE_CATEGORIES
+    });
+  });
+  app.get("/api/public/moments", (req, res) => {
+    const occasion = typeof req.query.occasion === "string" ? req.query.occasion : "";
+    const collections = getOccasionCollections();
+    const filteredCols = occasion ? collections.filter((c) => c.occasionSlug === occasion) : collections;
+    res.json({
+      occasions: MOMENT_OCCASIONS,
+      collections: filteredCols,
+      totalCollections: filteredCols.length
+    });
+  });
+  app.get("/api/public/office-combos", (req, res) => {
+    const guests = req.query.guests ? Number(req.query.guests) : null;
+    const type = typeof req.query.type === "string" ? req.query.type : "";
+    let combos = getOfficeCombos();
+    if (guests && Number.isFinite(guests)) combos = combos.filter((c) => c.guestCount === guests);
+    if (type && type !== "all") combos = combos.filter((c) => c.occasionType === type);
+    res.json({ combos, total: combos.length });
+  });
+  app.get("/api/public/cake-templates", (req, res) => {
+    const occasion = typeof req.query.occasion === "string" ? req.query.occasion : "";
+    const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 24));
+    let templates = getCakeDesignTemplates();
+    if (occasion && occasion !== "all") templates = templates.filter((t) => t.occasion === occasion);
+    res.json({ templates: templates.slice(0, limit), total: templates.length });
+  });
+  app.get("/api/public/promotions", (_req, res) => {
+    const promos = getPromoPrograms();
+    res.json({ promotions: promos, total: promos.length });
+  });
+  app.post("/api/public/promotions/validate", (req, res) => {
+    const code = typeof req.body?.code === "string" ? req.body.code : "";
+    const subtotalVnd = Math.max(0, Number(req.body?.subtotalVnd) || 0);
+    const deliveryFeeVnd = Math.max(0, Number(req.body?.deliveryFeeVnd) || 0);
+    res.json(evaluatePromoCode(code, subtotalVnd, deliveryFeeVnd));
+  });
+  app.get("/api/public/discovery/suggestions", (req, res) => {
+    const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    if (!q) {
+      res.json({
+        suggestions: ["B\xE1nh sinh nh\u1EADt \xEDt ng\u1ECDt", "Croissant b\u01A1 Ph\xE1p", "B\xE1nh m\xEC Sourdough", "Combo Tea Break v\u0103n ph\xF2ng", "H\u1ED9p qu\xE0 Trung thu", "N\u1EBFn & topper sinh nh\u1EADt"],
+        expandedTerms: []
+      });
+      return;
+    }
+    const expanded = expandDiscoveryQuery(q);
+    const matchedGroups = MARKETPLACE_GROUPS_32.filter((g) => {
+      const hay = normalizeSearchText(`${g.labelVi} ${g.labelEn} ${g.subCategories.map((s) => s.nameVi).join(" ")}`);
+      return expanded.some((term) => hay.includes(term));
+    }).slice(0, 6);
+    const matchedOccasions = MOMENT_OCCASIONS.filter(
+      (o) => expanded.some((term) => normalizeSearchText(`${o.labelVi} ${o.summary}`).includes(term))
+    ).slice(0, 4);
+    res.json({
+      suggestions: matchedGroups.map((g) => g.labelVi),
+      groups: matchedGroups.map((g) => ({ id: g.id, labelVi: g.labelVi, category: g.marketplaceCategory })),
+      occasions: matchedOccasions.map((o) => ({ slug: o.slug, labelVi: o.labelVi })),
+      expandedTerms: expanded
+    });
   });
   app.get("/api/products", async (req, res) => {
     const dbSummary = getDatabaseConfigSummary();
@@ -4297,6 +4888,189 @@ function createApp() {
       })
     ).min(1)
   });
+  const MultiVendorOrderSchema = z.object({
+    customerName: z.string().min(2).max(120),
+    customerPhone: z.string().min(8).max(25),
+    fulfillmentType: z.enum(["delivery", "pickup"]).default("delivery"),
+    deliveryAddress: z.string().max(300).default(""),
+    paymentMethod: z.enum(["qr_payos_demo", "cash", "card_demo"]).default("qr_payos_demo"),
+    voucherCode: z.string().max(40).optional(),
+    notes: z.string().max(400).optional(),
+    groups: z.array(
+      z.object({
+        organizationId: z.number().int().positive(),
+        bakeryName: z.string().optional(),
+        channel: z.enum(["marketplace", "rescue", "wholesale"]).default("marketplace"),
+        items: z.array(
+          z.object({
+            productId: z.number().int().optional(),
+            productName: z.string().min(1),
+            variantSummary: z.string().default("Ti\xEAu chu\u1EA9n"),
+            quantity: z.number().int().min(1).max(1e3),
+            unitPriceVnd: z.number().int().min(0)
+          })
+        ).min(1)
+      })
+    ).min(1)
+  });
+  app.post("/api/orders/multi-vendor", optionalAuth, async (req, res) => {
+    try {
+      const idempotencyKey = typeof req.headers["idempotency-key"] === "string" ? req.headers["idempotency-key"] : void 0;
+      const cached = checkIdempotency(idempotencyKey);
+      if (cached) {
+        res.status(cached.statusCode).json(cached.body);
+        return;
+      }
+      const dbSummary = getDatabaseConfigSummary();
+      if (dbSummary.host === "unconfigured") {
+        res.status(503).json({
+          error: "Thanh to\xE1n ch\u01B0a kh\u1EA3 d\u1EE5ng v\xEC c\u01A1 s\u1EDF d\u1EEF li\u1EC7u PostgreSQL ch\u01B0a \u0111\u01B0\u1EE3c c\u1EA5u h\xECnh tr\xEAn m\xF4i tr\u01B0\u1EDDng n\xE0y.",
+          code: "DATABASE_NOT_CONFIGURED"
+        });
+        return;
+      }
+      await ensureSeeded();
+      const parsed = MultiVendorOrderSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: "Th\xF4ng tin \u0111\u1EB7t h\xE0ng ch\u01B0a h\u1EE3p l\u1EC7.", details: parsed.error.flatten() });
+        return;
+      }
+      const d = parsed.data;
+      const batchCode = `BKM-${Date.now().toString().slice(-6)}`;
+      const createdOrders = await db.transaction(async (tx) => {
+        const outOrders = [];
+        let combinedSubtotal = 0;
+        const verifiedGroups = [];
+        for (const group of d.groups) {
+          const verifiedItems = [];
+          for (const item of group.items) {
+            if (item.productId) {
+              const [prod] = await tx.select().from(products).where(eq3(products.id, item.productId)).limit(1);
+              if (!prod || !prod.isActive) {
+                throw { status: 404, message: `S\u1EA3n ph\u1EA9m #${item.productId} kh\xF4ng t\u1ED3n t\u1EA1i ho\u1EB7c \u0111\xE3 ng\u1EEBng b\xE1n.` };
+              }
+              const updatedRows = await tx.update(products).set({ stockQty: sql2`${products.stockQty} - ${item.quantity}` }).where(and(eq3(products.id, item.productId), sql2`${products.stockQty} >= ${item.quantity}`)).returning({ id: products.id });
+              if (updatedRows.length === 0) {
+                throw { status: 409, message: `Kh\xF4ng \u0111\u1EE7 t\u1ED3n kho cho "${prod.name}" (C\xF2n ${prod.stockQty}, y\xEAu c\u1EA7u ${item.quantity}).` };
+              }
+              const authoritativePrice = group.channel === "rescue" && prod.isRescueEligible && prod.rescuePriceVnd ? prod.rescuePriceVnd : group.channel === "wholesale" && item.quantity >= prod.moq ? prod.wholesalePriceVnd : prod.priceVnd;
+              verifiedItems.push({
+                productId: prod.id,
+                productName: prod.name,
+                variantSummary: item.variantSummary,
+                quantity: item.quantity,
+                unitPriceVnd: authoritativePrice
+              });
+            } else {
+              verifiedItems.push({
+                productId: null,
+                productName: item.productName,
+                variantSummary: item.variantSummary,
+                quantity: item.quantity,
+                unitPriceVnd: item.unitPriceVnd
+              });
+            }
+          }
+          const grpSub = verifiedItems.reduce((s, i) => s + i.quantity * i.unitPriceVnd, 0);
+          const grpFee = d.fulfillmentType === "delivery" ? estimateDeliveryFeeVnd(4.5, false, true) : 0;
+          combinedSubtotal += grpSub;
+          verifiedGroups.push({
+            organizationId: group.organizationId,
+            bakeryName: group.bakeryName || `Ti\u1EC7m b\xE1nh #${group.organizationId}`,
+            channel: group.channel,
+            subtotalVnd: grpSub,
+            deliveryFeeVnd: grpFee,
+            items: verifiedItems
+          });
+        }
+        const totalDelivery = verifiedGroups.reduce((s, g) => s + g.deliveryFeeVnd, 0);
+        const promoEval = d.voucherCode ? evaluatePromoCode(d.voucherCode, combinedSubtotal, totalDelivery) : { valid: false, discountVnd: 0 };
+        let remainingDiscount = promoEval.valid ? promoEval.discountVnd : 0;
+        for (let idx = 0; idx < verifiedGroups.length; idx++) {
+          const g = verifiedGroups[idx];
+          const isLast = idx === verifiedGroups.length - 1;
+          const share = combinedSubtotal > 0 ? g.subtotalVnd / combinedSubtotal : 0;
+          const grpDiscount = isLast ? remainingDiscount : Math.min(remainingDiscount, Math.round((promoEval.valid ? promoEval.discountVnd : 0) * share));
+          remainingDiscount = Math.max(0, remainingDiscount - grpDiscount);
+          const discounted = Math.max(0, g.subtotalVnd - grpDiscount);
+          const taxVnd = Math.round(discounted * 0.08);
+          const totalVnd = discounted + g.deliveryFeeVnd + taxVnd;
+          const orderNumber = `${batchCode}-${idx + 1}`;
+          const [created] = await tx.insert(orders).values({
+            orderNumber,
+            organizationId: g.organizationId,
+            userId: req.dbUserId ?? null,
+            customerName: d.customerName,
+            customerPhone: d.customerPhone,
+            channel: g.channel,
+            status: "confirmed",
+            paymentStatus: "paid",
+            paymentMethod: d.paymentMethod,
+            subtotalVnd: g.subtotalVnd,
+            discountVnd: grpDiscount,
+            deliveryFeeVnd: g.deliveryFeeVnd,
+            taxVnd,
+            totalVnd,
+            depositVnd: 0,
+            paidVnd: totalVnd,
+            fulfillmentType: d.fulfillmentType,
+            deliveryAddress: d.fulfillmentType === "delivery" ? d.deliveryAddress : "Nh\u1EADn t\u1EA1i c\u1EEDa h\xE0ng",
+            scheduledAt: (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace("T", " "),
+            notes: `[Multi-vendor ${batchCode}] ${d.notes || ""}`.trim(),
+            isDemoPayment: true
+          }).returning();
+          for (const it of g.items) {
+            await tx.insert(orderItems).values({
+              orderId: created.id,
+              productId: it.productId,
+              productName: it.productName,
+              variantSummary: it.variantSummary,
+              quantity: it.quantity,
+              unitPriceVnd: it.unitPriceVnd,
+              lineTotalVnd: it.quantity * it.unitPriceVnd
+            });
+          }
+          await tx.insert(orderEvents).values({
+            orderId: created.id,
+            fromStatus: "draft",
+            toStatus: created.status,
+            actorUid: req.user?.uid ?? "guest",
+            actorRole: req.activeRole ?? "consumer",
+            note: `T\u1EA1o \u0111\u01A1n con ${idx + 1}/${verifiedGroups.length} thu\u1ED9c l\xF4 \u0111a c\u1EEDa h\xE0ng ${batchCode}`
+          });
+          outOrders.push({
+            orderId: created.id,
+            orderNumber: created.orderNumber,
+            organizationId: g.organizationId,
+            bakeryName: g.bakeryName,
+            subtotalVnd: g.subtotalVnd,
+            deliveryFeeVnd: g.deliveryFeeVnd,
+            taxVnd,
+            discountVnd: grpDiscount,
+            totalVnd
+          });
+        }
+        return outOrders;
+      });
+      const grandTotalVnd = createdOrders.reduce((s, o) => s + o.totalVnd, 0);
+      const responseBody = {
+        batchCode,
+        orders: createdOrders,
+        orderCount: createdOrders.length,
+        grandTotalVnd,
+        voucherApplied: d.voucherCode ? d.voucherCode.toUpperCase() : null
+      };
+      saveIdempotency(idempotencyKey, 201, responseBody);
+      res.status(201).json(responseBody);
+    } catch (error) {
+      if (error?.status) {
+        res.status(error.status).json({ error: error.message });
+        return;
+      }
+      console.error("POST /api/orders/multi-vendor failed:", error);
+      res.status(500).json({ error: "Kh\xF4ng th\u1EC3 kh\u1EDFi t\u1EA1o \u0111\u01A1n h\xE0ng \u0111a c\u1EEDa h\xE0ng." });
+    }
+  });
   app.post("/api/orders", optionalAuth, async (req, res) => {
     try {
       const idempotencyKey = typeof req.headers["idempotency-key"] === "string" ? req.headers["idempotency-key"] : void 0;
@@ -4848,7 +5622,7 @@ function createApp() {
           costVnd: d.costVnd || Math.round(d.priceVnd * 0.38),
           stockQty: d.stockQty,
           moq: d.moq,
-          imageUrl: "/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg"
+          imageUrl: "/images/croissant-butter.jpg"
         }).returning();
         res.status(201).json({ product: created });
       } catch (error) {

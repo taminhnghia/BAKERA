@@ -1,16 +1,22 @@
-# BAKERA TEST RESULTS — v1.1.0 (SMP04.1 + SMP04 + SMP04.2)
+# BAKERA TEST RESULTS — v1.1.0 (SMP04.1 + SMP04.2 + SMP05 + SMP06 Consumer-First)
 
 - **Date**: 2026-12-25
-- **Unit Test Suite (`npm test`)**: **3 test files passed, 29/29 tests passed**
+- **Unit Test Suite (`npm test`)**: **4 test files passed, 37/37 tests passed**
   - `src/domain/engines.test.ts`: 9/9 passed
-  - `src/domain/smp04.test.ts`: 12/12 passed (520 taxonomy records, 108 services, 34 Vietnamese provinces, 540 demo catalog products across 18 categories, Vietnamese accent-insensitive search, 4 transaction state machines, 108 Cake Studio 3.0 shape presets, 84 piping presets, structure feasibility validator, ingredient-derived allergens, pure-Node RS256 Firebase ID token verification)
+  - `src/domain/smp04.test.ts`: 12/12 passed (19 marketplace categories + `all`, 520 taxonomy records, 108 services, 34 Vietnamese provinces, 3,000 demo catalog products across 19 categories, Vietnamese accent-insensitive search, 4 transaction state machines, 108 Cake Studio 3.0 shape presets, 84 piping presets, structure feasibility validator, ingredient-derived allergens, pure-Node RS256 Firebase ID token verification)
+  - `src/domain/smp06.test.ts`: 8/8 passed (32 product groups / 160 subcategories, 500 demo bakeries across 34 provinces with `home_baker` privacy masking, 3,000 products with retail MOQ = 1 and `/images/` URLs, 20 occasions / 50 collections / 100 office combos / 200 cake templates / 50 promo programs, transparent promo rules, Vietnamese discovery synonym expansion, province coordinate resolution, zero legacy `/src/assets/images/` literals in `src/`)
   - `src/server/auth.test.ts`: 8/8 passed
-- **Build (`npm run build`)**: Passed (`vite build` + `esbuild` → `server-dist/app.mjs` 264.0 KB, zero `jwks-rsa` / `jose` / `firebase-admin` imports).
+- **Build (`npm run build`)**: Passed (`vite build` with lazy route code-splitting + `esbuild` → `server-dist/app.mjs` 330.7 KB, zero `jwks-rsa` / `jose` / `firebase-admin` imports, 10 images in `dist/images/`).
 - **Simulated Vercel Node.js 22 Cold Start (`env -i VERCEL=1 NODE_ENV=production`)**:
-  - `GET /api/health` → `200 {"status":"ok","version":"1.1.0","firebaseVerifier":"node-crypto-rs256","taxonomyCount":520,"servicesCount":108,"provincesCount":34}` (no `bootError`)
-  - `GET /api/orders` → `401`
-  - `GET /api/products?limit=2&search=banh+mi` (unconfigured beta) → `200 total=120 source=demo_fallback checkoutDisabled=true`
-  - `GET /api/products` (`COMMERCIAL_PRODUCTION=true`, unconfigured DB) → `503 DATABASE_NOT_CONFIGURED`
-  - `GET /api/public/taxonomy` → `200 total=520`
-  - `GET /api/public/services` → `200 total=108`
-  - `GET /api/public/provinces` → `200 total=34`
+  - `GET /api/health` → `200 {"status":"ok","version":"1.1.0","firebaseVerifier":"node-crypto-rs256","serverless":true,"databaseConfigured":false,"taxonomyCount":520,"servicesCount":108,"provincesCount":34}`
+  - `GET /api/products?limit=2&audience=consumer` (unconfigured beta) → `200 total=2442 source=demo_fallback checkoutDisabled=true img=/images/mousse-pastry.jpg`
+  - `GET /api/products?limit=2` (unconfigured beta) → `200 total=3000 source=demo_fallback`
+  - `GET /api/organizations?mode=consumer&limit=2` (unconfigured beta) → `200 total=350 source=demo_fallback isDemoFallback=true`
+  - `GET /api/organizations?mode=all&limit=2` (unconfigured beta) → `200 total=500 source=demo_fallback`
+  - `GET /api/public/moments` → `200 occasions=20 collections=50`
+  - `GET /api/public/office-combos` → `200 total=100`
+  - `GET /api/public/cake-templates` → `200 total=200`
+  - `POST /api/public/promotions/validate` (`BAKERA50`, 300,000đ) → `200 valid=true discountVnd=50000`
+  - `POST /api/orders/multi-vendor` (unconfigured DB) → `503 DATABASE_NOT_CONFIGURED`
+  - `GET /api/orders` (unauth) → `401`
+  - `GET /api/products` & `GET /api/organizations` (`COMMERCIAL_PRODUCTION=true`, unconfigured DB) → `503 DATABASE_NOT_CONFIGURED`

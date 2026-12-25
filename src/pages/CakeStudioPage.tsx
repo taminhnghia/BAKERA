@@ -16,12 +16,15 @@ import {
   CheckCircle2,
   Scissors,
   Palette,
+  Download,
+  ImagePlus,
 } from 'lucide-react';
 import { Cake3DViewer } from '../components/Cake3DViewer.tsx';
 import { estimateCakeDesign } from '../domain/engines.ts';
 import { formatVnd } from '../domain/i18n.ts';
 import { useApp } from '../context/AppContext.tsx';
 import { authFetch } from '../lib/firebase.ts';
+import { trackEvent } from '../lib/analytics.ts';
 import {
   CAKE_SHAPE_PRESETS,
   deriveDietaryAndAllergens,
@@ -89,10 +92,14 @@ export const CakeStudioPage: React.FC = () => {
   const [inscription, setInscription] = useState('BAKERA Reserve');
   const [eventDate, setEventDate] = useState('2026-12-30');
   const [fulfillmentType, setFulfillmentType] = useState<'delivery' | 'pickup'>('delivery');
+  const [contactName, setContactName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
 
   const [aiConcept, setAiConcept] = useState<{ source: string; text: string } | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [referencePreview, setReferencePreview] = useState<string | null>(null);
+  const [accessories, setAccessories] = useState<string[]>(['Nến ánh vàng']);
 
   const activePreset = useMemo(
     () => CAKE_SHAPE_PRESETS.find((p) => p.id === selectedPresetId) || CAKE_SHAPE_PRESETS[0],
@@ -217,6 +224,16 @@ export const CakeStudioPage: React.FC = () => {
   };
 
   const handleSaveDesign = async (andRequestQuote: boolean) => {
+    if (andRequestQuote) {
+      if (contactName.trim().length < 2) {
+        showToast('Vui lòng nhập tên liên hệ để nhận báo giá.', 'error');
+        return;
+      }
+      if (contactPhone.trim().length < 8) {
+        showToast('Vui lòng nhập số điện thoại hợp lệ (tối thiểu 8 ký tự).', 'error');
+        return;
+      }
+    }
     setSaving(true);
     try {
       const res = await authFetch('/api/cake-designs', {
@@ -256,12 +273,12 @@ export const CakeStudioPage: React.FC = () => {
         const reqRes = await authFetch('/api/cake-requests', {
           method: 'POST',
           body: JSON.stringify({
-            customerName: 'Khách thiết kế Cake Studio 3.0',
-            customerPhone: '0909 888 123',
+            customerName: contactName.trim(),
+            customerPhone: contactPhone.trim(),
             title,
             eventDate,
             city: 'TP. Hồ Chí Minh',
-            district: 'Quận 1',
+            district: 'Trung tâm',
             servings: validation.estimatedServings,
             budgetMinVnd: Math.round(estimate.estimatedPriceVnd * 0.9),
             budgetMaxVnd: Math.round(estimate.estimatedPriceVnd * 1.15),
@@ -273,6 +290,8 @@ export const CakeStudioPage: React.FC = () => {
               boardSizeCm,
               tiers,
               inscription,
+              accessories,
+              hasReferenceImage: Boolean(referencePreview),
             },
           }),
         });
@@ -913,6 +932,81 @@ export const CakeStudioPage: React.FC = () => {
               </button>
             </div>
 
+            {/* Accessories & Reference Image (Offline-safe) */}
+            <div className="pt-2 border-t border-[#543724]/10 space-y-2 text-[11px]">
+              <p className="font-semibold text-[#543724]">Phụ kiện đi kèm</p>
+              <div className="flex flex-wrap gap-1.5">
+                {['Nến ánh vàng', 'Topper Happy Birthday', 'Hoa tươi', 'Trái cây tươi', 'Thiệp viết tay'].map((acc) => {
+                  const active = accessories.includes(acc);
+                  return (
+                    <button
+                      key={acc}
+                      type="button"
+                      onClick={() => setAccessories((prev) => (active ? prev.filter((x) => x !== acc) : [...prev, acc]))}
+                      className={`px-2 py-1 rounded border cursor-pointer ${
+                        active ? 'bg-[#35483D] text-white border-[#35483D]' : 'bg-white text-[#543724] border-[#543724]/20'
+                      }`}
+                    >
+                      {acc}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-dashed border-[#B88635] text-[#543724] cursor-pointer hover:bg-[#FFF6E5]">
+                  <ImagePlus className="w-3.5 h-3.5 text-[#B88635]" />
+                  <span>{referencePreview ? 'Đổi ảnh mẫu' : 'Tải ảnh mẫu'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => setReferencePreview(typeof reader.result === 'string' ? reader.result : null);
+                      reader.readAsDataURL(file);
+                      trackEvent('cake_design_action', { action: 'upload_reference' });
+                    }}
+                  />
+                </label>
+                {referencePreview && (
+                  <img src={referencePreview} alt="Ảnh mẫu tham khảo" className="w-9 h-9 rounded object-cover border border-[#D4A657]/50" />
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const payload = {
+                  title,
+                  preset: activePreset.nameVi,
+                  standStyle,
+                  boardSizeCm,
+                  tiers,
+                  decoration,
+                  accessories,
+                  inscription,
+                  eventDate,
+                  servings: validation.estimatedServings,
+                  estimatedPriceVnd: estimate.estimatedPriceVnd,
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `bakera-cake-spec-${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                trackEvent('cake_design_action', { action: 'export_spec' });
+                showToast('Đã xuất bản vẽ thông số thiết kế bánh (JSON).', 'success');
+              }}
+              className="w-full py-2 rounded-lg border border-[#543724]/20 bg-white text-[#543724] text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[#F5EDE1] cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" /> Xuất thông số thiết kế
+            </button>
+
             <button
               type="button"
               disabled={aiLoading}
@@ -922,6 +1016,25 @@ export const CakeStudioPage: React.FC = () => {
               <Sparkles className="w-3.5 h-3.5 text-[#B88635]" />
               {aiLoading ? 'Đang tạo gợi ý...' : 'Gợi ý Concept AI'}
             </button>
+
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={contactName}
+                onChange={(e) => setContactName(e.target.value)}
+                placeholder="Tên nhận báo giá"
+                aria-label="Tên nhận báo giá"
+                className="px-2.5 py-2 rounded-lg border border-[#543724]/20 bg-white text-xs text-[#2A1C12] placeholder:text-[#7A6A5B]/70"
+              />
+              <input
+                type="tel"
+                value={contactPhone}
+                onChange={(e) => setContactPhone(e.target.value)}
+                placeholder="SĐT nhận báo giá"
+                aria-label="Số điện thoại nhận báo giá"
+                className="px-2.5 py-2 rounded-lg border border-[#543724]/20 bg-white text-xs text-[#2A1C12] placeholder:text-[#7A6A5B]/70"
+              />
+            </div>
 
             <div className="grid grid-cols-2 gap-2">
               <button

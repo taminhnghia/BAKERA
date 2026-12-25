@@ -37,12 +37,16 @@ const CITIES = [
 
 const CATEGORIES = ['bread', 'pastry', 'cake', 'wholesale'];
 const PRODUCT_IMAGES = [
-  '/src/assets/images/hero_artisan_bakery_1798177944529.jpg',
-  '/src/assets/images/product_croissant_viennoiserie_1798177943713.jpg',
-  '/src/assets/images/product_celebration_cake_1798177944958.jpg',
-  '/src/assets/images/product_sourdough_artisan_1798177945194.jpg',
-  '/src/assets/images/product_mousse_pastry_1798177947044.jpg',
-  '/src/assets/images/bakery_workshop_kitchen_1798177946578.jpg',
+  '/images/hero-bakery.jpg',
+  '/images/croissant-butter.jpg',
+  '/images/cake-celebration.jpg',
+  '/images/sourdough-loaf.jpg',
+  '/images/mousse-pastry.jpg',
+  '/images/fruit-tart.jpg',
+  '/images/gift-box.jpg',
+  '/images/office-teabreak.jpg',
+  '/images/party-accessories.jpg',
+  '/images/workshop-kitchen.jpg',
 ];
 
 function deterministicOffset(seed: number): number {
