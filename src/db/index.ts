@@ -76,7 +76,11 @@ export function buildPoolConfig(): { config: PoolConfig; summary: DatabaseConfig
   const connectionString = process.env['DATABASE_URL'];
   const config: PoolConfig = {
     connectionString,
-    ssl: ssl || (connectionString?.includes('sslmode=require') ? { rejectUnauthorized: false } : false),
+    ssl:
+      ssl ||
+      (connectionString?.includes('sslmode=require')
+        ? { rejectUnauthorized: process.env['SQL_SSL_REJECT_UNAUTHORIZED'] !== 'false' }
+        : false),
     max: maxPoolSize,
     connectionTimeoutMillis,
     idleTimeoutMillis,

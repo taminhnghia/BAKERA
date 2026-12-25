@@ -1,17 +1,16 @@
-# BAKERA Implementation Tracker (SMP01 → SMP03)
+# BAKERA IMPLEMENTATION TRACKER (SMP01 – SMP04.2)
 
-| Area | Status | Notes |
-| --- | --- | --- |
-| P0: API Auth & RBAC (`requireAuth`, `requirePermission`, `requireOrganizationMembership`) | Done | All private ERP & Admin routes return 401/403 without valid auth/role/org membership |
-| P0: Demo vs Production Role Separation | Done | Guests default to `guest`; new users get `consumer`; `PATCH /api/me/preferences` blocks escalation; `x-bakera-demo-role` disabled unless `DEMO_MODE=true` in non-prod |
-| P0: PostgreSQL Pool Hardening (`SQL_PORT`, TLS, timeouts, serverless cap) | Done | `src/db/index.ts` supports discrete `SQL_*` vars and `DATABASE_URL` fallback |
-| P0: Transactional Integrity (`db.transaction`, server prices, stock guard, idempotency) | Done | Orders, quote acceptance, inventory adjustment, recalls, PayOS webhooks |
-| P0: Vercel Serverless Compatibility (`api/index.ts`, `vercel.json`, `createApp`) | Done | Preserves local `server.ts` on port 3000 and Vite SPA routing |
-| P1: Six Pure Languages (`vi`, `en`, `zh-CN`, `ja`, `ko`, `es`) & VN Terminology | Done | `Thiết kế bánh 3D`, `Tổng quan`, `Không gian làm việc`, `Thanh toán`, `Quản lý kho`, `Sản xuất` |
-| P1: Complete Firebase Auth (Google + Email/Password + Verify + Reset + Org Reg) | Done | `src/lib/firebase.ts`, `src/context/AppContext.tsx`, `AccountPage` |
-| P1: Dedicated Domain Pages (Replace Aliases) | Done | `/suppliers`, `/equipment`, `/factories`, `/franchise`, `/recipes`, `/journal`, `/workspace/finance`, `/workspace/analytics`, `/workspace/settings` |
-| P1: 40 Free Bakery Tools | Done | All 40 tools interactive (`ToolsPage.tsx` + `ExtendedToolsWorkspace.tsx` + `toolsEngine.ts`) |
-| P1: 16 Intelligence Engines (incl. #16 `BAKERA LINGUA`) | Done | Executable via `POST /api/intelligence/run` and `/workspace/analytics` |
-| P1: PayOS v2 HMAC Adapter & Resend 6-Language Email Adapter | Done | Strict Demo/Live separation (`PAYOS_LIVE_ENABLED`, `ALLOW_LIVE_EMAILS`) |
-| P1: Deterministic Stage A/B Demo Seeder (Blocked in Prod) | Done | `src/db/seedScale.ts` |
-| P1: GitHub Actions CI (`bun.lock`) & External Services Setup Docs | Done | `.github/workflows/ci.yml`, `EXTERNAL_SERVICES_SETUP.md` |
+- **Version**: `1.1.0`
+- **Date**: 2026-12-25
+- **Vercel Target**: `https://bakera-beta.vercel.app/`
+
+| Milestone | Scope | Status | Verification |
+| --- | --- | --- | --- |
+| SMP01–03 | Core full-stack Marketplace, 3D Studio v1, 20 Tools, ERP/POS, Food Passport, Auth & RBAC | Completed | 17/17 existing Vitest tests + PostgreSQL 21 tables |
+| SMP04.1 (P0) | Root-cause Vercel `ERR_REQUIRE_ESM` (`firebase-admin` → `jwks-rsa` → `jose`) fix | Completed | Pure Node.js `crypto` RS256 verifier in `src/lib/firebase-admin.ts`; zero `firebase-admin`/`jose` in `server-dist/app.mjs` |
+| SMP04.1 (P0) | `GET /api/products` hardening (503 on DB error, never fake empty 200), pagination, accent-insensitive Vietnamese search, sort/price/city filters, 6 UI states | Completed | `src/server/app.ts` + `src/pages/MarketplacePage.tsx` |
+| SMP04 | Master taxonomy (520 records / 13 families), 108 services / 27 types, 34 Vietnamese provinces, 540 demo catalog products / 18 categories | Completed | `src/domain/taxonomy.ts`, `src/domain/demoCatalog.ts` |
+| SMP04 | Ecosystem expansion pages (`/services`, `/corporate-gifts`, `/careers`, `/taxonomy`, `/promotions`) | Completed | `src/pages/EcosystemExpansionPages.tsx` + routes wired in `src/App.tsx` |
+| SMP04 | Universal Transaction State Engine (4 state machines) | Completed | `src/domain/transactionStates.ts` |
+| SMP04.2 | Cake Studio 3.0 (Quick/Pro modes, 108 shape presets, 84 piping presets, independent tier editor, cross-section visualization, physical feasibility & truthful allergen check) | Completed | `src/domain/cakeStudioEngine.ts`, `src/components/Cake3DViewer.tsx`, `src/pages/CakeStudioPage.tsx` |
+| External Action | Push rebuilt `server-dist/app.mjs` to GitHub + set `DATABASE_URL` (or `SQL_*`) in Vercel Dashboard | Pending User | Required for live PostgreSQL data on `bakera-beta.vercel.app` |

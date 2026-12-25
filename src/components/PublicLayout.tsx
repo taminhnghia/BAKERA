@@ -234,6 +234,11 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
               <li><Link to="/journal" className="hover:text-[#FFFDF8]">{t.journalTitle}</Link></li>
               <li><Link to="/academy" className="hover:text-[#FFFDF8]">{t.academyTitle}</Link></li>
               <li><Link to="/community" className="hover:text-[#FFFDF8]">{t.communityTitle}</Link></li>
+              <li><Link to="/services" className="hover:text-[#FFFDF8]">Dịch vụ ngành bánh</Link></li>
+              <li><Link to="/corporate-gifts" className="hover:text-[#FFFDF8]">Quà tặng doanh nghiệp</Link></li>
+              <li><Link to="/promotions" className="hover:text-[#FFFDF8]">Ưu đãi & Voucher</Link></li>
+              <li><Link to="/careers" className="hover:text-[#FFFDF8]">Tuyển dụng</Link></li>
+              <li><Link to="/taxonomy" className="hover:text-[#FFFDF8]">Danh mục chuẩn</Link></li>
               <li><Link to="/pricing" className="hover:text-[#FFFDF8]">{t.pricingTitle}</Link></li>
             </ul>
           </div>

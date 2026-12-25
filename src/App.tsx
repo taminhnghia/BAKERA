@@ -18,6 +18,13 @@ import { ToolsPage } from './pages/ToolsPage.tsx';
 import { AcademyPage, AccountPage, CommunityPage, PricingPage } from './pages/EcosystemPages.tsx';
 import { EquipmentPage, FactoriesPage, FranchisePage, SuppliersPage } from './pages/B2BDomainPages.tsx';
 import { JournalPage, RecipeLibraryPage } from './pages/EditorialPages.tsx';
+import {
+  CareersPage,
+  CorporateGiftsPage,
+  PromotionsPage,
+  ServicesPage,
+  TaxonomyExplorerPage,
+} from './pages/EcosystemExpansionPages.tsx';
 import { WorkspaceDashboardPage } from './pages/WorkspaceDashboardPage.tsx';
 import { WorkspacePosPage } from './pages/WorkspacePosPage.tsx';
 import {
@@ -94,6 +101,11 @@ export default function App() {
             <Route path="/recipes" element={<RecipeLibraryPage />} />
             <Route path="/journal" element={<JournalPage />} />
             <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/corporate-gifts" element={<CorporateGiftsPage />} />
+            <Route path="/careers" element={<CareersPage />} />
+            <Route path="/taxonomy" element={<TaxonomyExplorerPage />} />
+            <Route path="/promotions" element={<PromotionsPage />} />
             <Route path="/passport/:code" element={<FoodPassportPublicPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/account/*" element={<AccountPage />} />

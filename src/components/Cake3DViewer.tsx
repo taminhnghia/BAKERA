@@ -3,14 +3,32 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+export interface Cake3DTierInput {
+  diameterCm: number;
+  heightCm: number;
+  spacingCm?: number;
+  colorHex: string;
+  accentHex: string;
+  spongeColorHex?: string;
+  fillingColorHex?: string;
+  visible?: boolean;
+}
+
 export interface Cake3DConfig {
-  shape: 'round' | 'square' | 'heart' | 'hexagon';
+  shape: 'round' | 'square' | 'heart' | 'hexagon' | 'oval' | 'star' | 'flower' | 'dome';
   sizeCm: number;
   tiers: number;
   colorHex: string;
   accentHex: string;
   decoration: string;
   inscription: string;
+  /** Optional Cake Studio 3.0 extensions */
+  tierConfigs?: Cake3DTierInput[];
+  boardSizeCm?: number;
+  standStyle?: 'ceramic' | 'gold' | 'wood' | 'marble';
+  pipingPattern?: 'rosette' | 'pearl' | 'shell' | 'ruffle' | 'swag' | 'flower' | 'weave' | 'dot';
+  pipingColorHex?: string;
+  showCrossSection?: boolean;
 }
 
 function createHeartShape(scale: number): THREE.Shape {
@@ -230,60 +248,108 @@ export const Cake3DViewer: React.FC<{ config: Cake3DConfig }> = ({ config }) => 
       disposeGroup(cakeRoot);
       const c = configRef.current;
 
-      // 1. Ceramic Stoneware Cake Pedestal (LatheGeometry composite base)
+      // 1. Cake Stand (ceramic, champagne gold, marble, or wood)
+      const standStyle = c.standStyle || 'ceramic';
+      const standColor =
+        standStyle === 'gold'
+          ? '#D4A657'
+          : standStyle === 'wood'
+            ? '#8E623F'
+            : standStyle === 'marble'
+              ? '#EFEBE4'
+              : '#E7DDD0';
+      const boardRadius = Math.max(1.25, ((c.boardSizeCm || c.sizeCm + 6) / 20) * 1.05);
       const standPoints = [
         new THREE.Vector2(0.0, 0.0),
-        new THREE.Vector2(0.52, 0.0),
+        new THREE.Vector2(0.56, 0.0),
         new THREE.Vector2(0.42, 0.08),
         new THREE.Vector2(0.24, 0.34),
-        new THREE.Vector2(1.38, 0.42),
-        new THREE.Vector2(1.42, 0.48),
-        new THREE.Vector2(1.36, 0.50),
+        new THREE.Vector2(boardRadius, 0.42),
+        new THREE.Vector2(boardRadius + 0.04, 0.48),
+        new THREE.Vector2(boardRadius, 0.5),
         new THREE.Vector2(0.0, 0.48),
       ];
       const standGeo = new THREE.LatheGeometry(standPoints, 48);
       const standMat = new THREE.MeshPhysicalMaterial({
-        color: '#E7DDD0',
-        roughness: 0.32,
-        metalness: 0.08,
-        clearcoat: 0.45,
+        color: standColor,
+        roughness: standStyle === 'gold' ? 0.24 : standStyle === 'wood' ? 0.65 : 0.3,
+        metalness: standStyle === 'gold' ? 0.72 : 0.08,
+        clearcoat: standStyle === 'wood' ? 0.15 : 0.5,
       });
       const standMesh = new THREE.Mesh(standGeo, standMat);
       standMesh.castShadow = true;
       standMesh.receiveShadow = true;
       cakeRoot.add(standMesh);
 
-      // 2. Stacked Cake Tiers + Glossy Accent Drip Collar + Piped Pearl InstancedMesh
-      const frostingMat = new THREE.MeshStandardMaterial({
-        color: c.colorHex,
-        roughness: 0.68,
-        metalness: 0.02,
-      });
-      const dripMat = new THREE.MeshPhysicalMaterial({
-        color: c.accentHex,
-        roughness: 0.16,
-        metalness: 0.15,
-        clearcoat: 0.9,
-      });
+      // 2. Build resolved tier list (uses independent tierConfigs when provided)
+      const resolvedTiers: Cake3DTierInput[] =
+        c.tierConfigs && c.tierConfigs.length > 0
+          ? c.tierConfigs.filter((t) => t.visible !== false)
+          : Array.from({ length: Math.max(1, Math.min(4, c.tiers)) }).map((_, idx) => ({
+              diameterCm: Math.max(12, c.sizeCm - idx * 4),
+              heightCm: 11,
+              spacingCm: 0,
+              colorHex: c.colorHex,
+              accentHex: c.accentHex,
+              spongeColorHex: '#F3DFB5',
+              fillingColorHex: '#B87B3B',
+              visible: true,
+            }));
+
+      const pipingColor = c.pipingColorHex || '#FFF9F0';
       const pearlMat = new THREE.MeshStandardMaterial({
-        color: '#FFF9F0',
-        roughness: 0.25,
-        metalness: 0.35,
+        color: pipingColor,
+        roughness: 0.28,
+        metalness: 0.18,
       });
 
-      const baseScale = Math.max(0.8, Math.min(1.25, c.sizeCm / 20));
-      let currentY = 0.50;
-      const tierCount = Math.max(1, Math.min(4, c.tiers));
+      let currentY = 0.5;
+      const pattern = c.pipingPattern || 'pearl';
 
-      for (let t = 0; t < tierCount; t++) {
-        const radius = baseScale * (1.0 - t * 0.22);
-        const tierHeight = 0.58;
+      resolvedTiers.forEach((tier, t) => {
+        const radius = Math.max(0.45, Math.min(1.4, (tier.diameterCm / 20) * 1.0));
+        const tierHeight = Math.max(0.35, Math.min(1.1, tier.heightCm / 19));
+        const spacerH = t > 0 ? Math.max(0, (tier.spacingCm || 0) / 19) : 0;
+
+        if (spacerH > 0.02) {
+          const pillarMat = new THREE.MeshPhysicalMaterial({ color: '#EEDAB0', roughness: 0.18, metalness: 0.65 });
+          for (let p = 0; p < 4; p++) {
+            const ang = (p / 4) * Math.PI * 2 + Math.PI / 4;
+            const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, spacerH, 12), pillarMat);
+            pillar.position.set(Math.cos(ang) * radius * 0.68, currentY + spacerH / 2, Math.sin(ang) * radius * 0.68);
+            cakeRoot.add(pillar);
+          }
+          currentY += spacerH;
+        }
+
+        const frostingMat = new THREE.MeshStandardMaterial({
+          color: tier.colorHex || c.colorHex,
+          roughness: 0.66,
+          metalness: 0.02,
+        });
+        const dripMat = new THREE.MeshPhysicalMaterial({
+          color: tier.accentHex || c.accentHex,
+          roughness: 0.18,
+          metalness: 0.16,
+          clearcoat: 0.85,
+        });
 
         let tierGeo: THREE.BufferGeometry;
+        const thetaLength = c.showCrossSection ? Math.PI * 1.5 : Math.PI * 2;
         if (c.shape === 'square') {
           tierGeo = new THREE.BoxGeometry(radius * 1.75, tierHeight, radius * 1.75);
         } else if (c.shape === 'hexagon') {
-          tierGeo = new THREE.CylinderGeometry(radius, radius, tierHeight, 6);
+          tierGeo = new THREE.CylinderGeometry(radius, radius, tierHeight, 6, 1, false, 0, thetaLength);
+        } else if (c.shape === 'star') {
+          tierGeo = new THREE.CylinderGeometry(radius, radius, tierHeight, 10, 1, false, 0, thetaLength);
+        } else if (c.shape === 'flower') {
+          tierGeo = new THREE.CylinderGeometry(radius, radius, tierHeight, 16, 1, false, 0, thetaLength);
+        } else if (c.shape === 'dome') {
+          tierGeo = new THREE.SphereGeometry(radius, 36, 20, 0, thetaLength, 0, Math.PI / 2);
+          tierGeo.scale(1, tierHeight / radius, 1);
+        } else if (c.shape === 'oval') {
+          tierGeo = new THREE.CylinderGeometry(radius, radius, tierHeight, 44, 1, false, 0, thetaLength);
+          tierGeo.scale(1.22, 1, 0.88);
         } else if (c.shape === 'heart') {
           const shape = createHeartShape(radius * 1.25);
           tierGeo = new THREE.ExtrudeGeometry(shape, {
@@ -296,44 +362,71 @@ export const Cake3DViewer: React.FC<{ config: Cake3DConfig }> = ({ config }) => 
           tierGeo.rotateX(-Math.PI / 2);
           tierGeo.translate(0, -tierHeight / 2, 0);
         } else {
-          tierGeo = new THREE.CylinderGeometry(radius, radius, tierHeight, 48);
+          tierGeo = new THREE.CylinderGeometry(radius, radius, tierHeight, 48, 1, false, 0, thetaLength);
         }
 
         const tierMesh = new THREE.Mesh(tierGeo, frostingMat);
-        tierMesh.position.y = currentY + tierHeight / 2;
+        tierMesh.position.y = c.shape === 'dome' ? currentY : currentY + tierHeight / 2;
         tierMesh.castShadow = true;
         tierMesh.receiveShadow = true;
         cakeRoot.add(tierMesh);
 
-        // Accent caramel/ganache collar ring on top edge
-        if (c.shape === 'round' || c.shape === 'hexagon') {
-          const collarGeo = new THREE.TorusGeometry(radius * 0.99, 0.032, 12, c.shape === 'hexagon' ? 6 : 42);
+        // Cross-section internal sponge & filling layers reveal
+        if (c.showCrossSection && c.shape !== 'square' && c.shape !== 'heart') {
+          const spongeMat = new THREE.MeshStandardMaterial({ color: tier.spongeColorHex || '#F3DFB5', roughness: 0.9 });
+          const fillMat = new THREE.MeshStandardMaterial({ color: tier.fillingColorHex || '#B87B3B', roughness: 0.35 });
+          for (let layer = 0; layer < 3; layer++) {
+            const ly = currentY + (layer + 0.5) * (tierHeight / 3);
+            const sliceMat = layer === 1 ? fillMat : spongeMat;
+            const plane = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.96, tierHeight / 3.4, 0.025), sliceMat);
+            plane.position.set(0, ly, radius * 0.48);
+            plane.rotation.y = Math.PI / 2;
+            cakeRoot.add(plane);
+          }
+        }
+
+        // Accent ganache/cream collar on top rim
+        if (c.shape === 'round' || c.shape === 'hexagon' || c.shape === 'flower') {
+          const collarGeo = new THREE.TorusGeometry(radius * 0.99, 0.03, 12, c.shape === 'hexagon' ? 6 : 42);
           const collar = new THREE.Mesh(collarGeo, dripMat);
           collar.rotation.x = Math.PI / 2;
-          collar.position.y = currentY + tierHeight - 0.01;
+          collar.position.y = currentY + tierHeight - 0.012;
           cakeRoot.add(collar);
         }
 
-        // Instanced piped pearls around bottom rim of each tier
-        const pearlCount = 24;
-        const pearlGeo = new THREE.SphereGeometry(0.036, 10, 10);
-        const pearls = new THREE.InstancedMesh(pearlGeo, pearlMat, pearlCount);
+        // Instanced cream piping ring reflecting selected piping preset pattern
+        const count = pattern === 'rosette' || pattern === 'flower' ? 16 : pattern === 'swag' ? 20 : 28;
+        const pipSize = pattern === 'rosette' || pattern === 'flower' ? 0.068 : pattern === 'ruffle' ? 0.052 : 0.036;
+        const pipGeo =
+          pattern === 'shell' || pattern === 'swag'
+            ? new THREE.ConeGeometry(pipSize * 1.1, pipSize * 2.1, 8)
+            : new THREE.SphereGeometry(pipSize, 10, 10);
+        const pipMesh = new THREE.InstancedMesh(pipGeo, pearlMat, count);
         const dummy = new THREE.Object3D();
-        for (let i = 0; i < pearlCount; i++) {
-          const angle = (i / pearlCount) * Math.PI * 2;
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2;
+          if (c.showCrossSection && angle > Math.PI * 1.48) continue;
           const r = c.shape === 'square' ? radius * 0.92 : radius * 1.01;
-          dummy.position.set(Math.cos(angle) * r, currentY + 0.03, Math.sin(angle) * r);
+          const waveY = pattern === 'swag' ? Math.sin(i * 1.2) * 0.09 + 0.14 : pattern === 'rosette' ? tierHeight - 0.06 : 0.035;
+          dummy.position.set(
+            Math.cos(angle) * r * (c.shape === 'oval' ? 1.22 : 1),
+            currentY + waveY,
+            Math.sin(angle) * r * (c.shape === 'oval' ? 0.88 : 1),
+          );
+          if (pattern === 'ruffle') dummy.scale.set(1.4, 0.7, 0.6);
+          else if (pattern === 'rosette') dummy.scale.set(1.1, 0.85, 1.1);
+          else dummy.scale.set(1, 1, 1);
           dummy.updateMatrix();
-          pearls.setMatrixAt(i, dummy.matrix);
+          pipMesh.setMatrixAt(i, dummy.matrix);
         }
-        pearls.computeBoundingSphere();
-        cakeRoot.add(pearls);
+        pipMesh.computeBoundingSphere();
+        cakeRoot.add(pipMesh);
 
-        // Top inscription plaque & botanical / macaron accents on highest tier
-        if (t === tierCount - 1) {
-          const plaqueTex = createInscriptionTexture(c.inscription, c.colorHex, c.accentHex);
+        // Top inscription plaque & botanical ornaments on highest tier
+        if (t === resolvedTiers.length - 1) {
+          const plaqueTex = createInscriptionTexture(c.inscription, tier.colorHex || c.colorHex, tier.accentHex || c.accentHex);
           plaqueTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-          const plaqueGeo = new THREE.CylinderGeometry(radius * 0.68, radius * 0.68, 0.018, 36);
+          const plaqueGeo = new THREE.CylinderGeometry(radius * 0.66, radius * 0.66, 0.018, 36);
           const plaqueMat = new THREE.MeshStandardMaterial({
             map: plaqueTex,
             roughness: 0.45,
@@ -345,19 +438,18 @@ export const Cake3DViewer: React.FC<{ config: Cake3DConfig }> = ({ config }) => 
           plaque.position.y = currentY + tierHeight + 0.012;
           cakeRoot.add(plaque);
 
-          // Decorative figs / macarons / berries crown
           const ornamentCount = c.decoration === 'minimal_ribbon' ? 3 : 6;
           const figMat = new THREE.MeshStandardMaterial({
-            color: c.decoration === 'botanical_gold' ? '#B98246' : '#6A2E35',
+            color: c.decoration === 'botanical_gold' ? '#C9963F' : '#6A2E35',
             roughness: c.decoration === 'botanical_gold' ? 0.22 : 0.48,
-            metalness: c.decoration === 'botanical_gold' ? 0.72 : 0.05,
+            metalness: c.decoration === 'botanical_gold' ? 0.76 : 0.05,
           });
           const leafMat = new THREE.MeshStandardMaterial({ color: '#35483D', roughness: 0.7 });
           for (let k = 0; k < ornamentCount; k++) {
             const ang = (k / ornamentCount) * Math.PI * 2 + 0.3;
-            const orn = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 14), figMat);
+            const orn = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 14), figMat);
             orn.scale.set(1, 0.75, 1);
-            orn.position.set(Math.cos(ang) * radius * 0.74, currentY + tierHeight + 0.06, Math.sin(ang) * radius * 0.74);
+            orn.position.set(Math.cos(ang) * radius * 0.74, currentY + tierHeight + 0.058, Math.sin(ang) * radius * 0.74);
             cakeRoot.add(orn);
 
             const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.14, 6), leafMat);
@@ -369,7 +461,7 @@ export const Cake3DViewer: React.FC<{ config: Cake3DConfig }> = ({ config }) => 
         }
 
         currentY += tierHeight;
-      }
+      });
 
       controls.target.set(0, currentY * 0.55, 0);
       requestRender();
@@ -407,9 +499,24 @@ export const Cake3DViewer: React.FC<{ config: Cake3DConfig }> = ({ config }) => 
     };
   }, []);
 
+  const tierSig = JSON.stringify(config.tierConfigs || []);
   useEffect(() => {
     rebuildRef.current?.();
-  }, [config.shape, config.sizeCm, config.tiers, config.colorHex, config.accentHex, config.decoration, config.inscription]);
+  }, [
+    config.shape,
+    config.sizeCm,
+    config.tiers,
+    config.colorHex,
+    config.accentHex,
+    config.decoration,
+    config.inscription,
+    config.boardSizeCm,
+    config.standStyle,
+    config.pipingPattern,
+    config.pipingColorHex,
+    config.showCrossSection,
+    tierSig,
+  ]);
 
   if (webglUnavailable) {
     return (

@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { DecodedIdToken } from 'firebase-admin/auth';
 import { eq } from 'drizzle-orm';
-import { adminAuth } from '../lib/firebase-admin.ts';
+import { adminAuth, type VerifiedFirebaseToken } from '../lib/firebase-admin.ts';
 import { db } from '../db/index.ts';
 import { organizationMembers, users } from '../db/schema.ts';
 import { BAKERA_ROLES, hasPermission, type BakeraRoleId, type Permission } from '../domain/roles.ts';
@@ -14,7 +13,7 @@ export interface OrgMembershipContext {
 }
 
 export interface AuthRequest extends Request {
-  user?: DecodedIdToken;
+  user?: VerifiedFirebaseToken;
   dbUserId?: number;
   activeRole?: BakeraRoleId;
   activeOrgId?: number | null;

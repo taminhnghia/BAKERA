@@ -1,0 +1,123 @@
+/**
+ * BAKERA Universal Transaction State Engine (SMP04 §24)
+ * Separates payment status from fulfillment status across all 4 ecosystem transaction workflows.
+ */
+
+export type ConsumerOrderState =
+  | 'DRAFT'
+  | 'PENDING_PAYMENT'
+  | 'CONFIRMED'
+  | 'PREPARING'
+  | 'READY'
+  | 'DELIVERING'
+  | 'READY_FOR_PICKUP'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'REJECTED'
+  | 'EXPIRED'
+  | 'PAYMENT_FAILED'
+  | 'REFUND_REQUESTED'
+  | 'REFUNDED'
+  | 'DISPUTED';
+
+export type CustomCakeOrderState =
+  | 'REQUESTED'
+  | 'QUOTED'
+  | 'DESIGN_APPROVED'
+  | 'DEPOSIT_PAID'
+  | 'IN_PRODUCTION'
+  | 'QUALITY_CHECK'
+  | 'READY'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'REJECTED'
+  | 'DISPUTED';
+
+export type B2BOrderState =
+  | 'RFQ'
+  | 'QUOTED'
+  | 'APPROVED'
+  | 'PURCHASE_ORDER'
+  | 'FULFILLING'
+  | 'RECEIVED'
+  | 'RECONCILED'
+  | 'CANCELLED'
+  | 'REJECTED'
+  | 'DISPUTED';
+
+export type ServiceBookingState =
+  | 'REQUESTED'
+  | 'CONFIRMED'
+  | 'SCHEDULED'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'REJECTED'
+  | 'REFUND_REQUESTED'
+  | 'REFUNDED';
+
+export const CONSUMER_ORDER_TRANSITIONS: Record<ConsumerOrderState, ConsumerOrderState[]> = {
+  DRAFT: ['PENDING_PAYMENT', 'CANCELLED'],
+  PENDING_PAYMENT: ['CONFIRMED', 'PAYMENT_FAILED', 'EXPIRED', 'CANCELLED'],
+  CONFIRMED: ['PREPARING', 'CANCELLED', 'REFUND_REQUESTED'],
+  PREPARING: ['READY', 'CANCELLED', 'DISPUTED'],
+  READY: ['DELIVERING', 'READY_FOR_PICKUP', 'DISPUTED'],
+  DELIVERING: ['COMPLETED', 'DISPUTED', 'REFUND_REQUESTED'],
+  READY_FOR_PICKUP: ['COMPLETED', 'DISPUTED', 'REFUND_REQUESTED'],
+  COMPLETED: ['REFUND_REQUESTED', 'DISPUTED'],
+  CANCELLED: [],
+  REJECTED: [],
+  EXPIRED: ['PENDING_PAYMENT'],
+  PAYMENT_FAILED: ['PENDING_PAYMENT', 'CANCELLED'],
+  REFUND_REQUESTED: ['REFUNDED', 'REJECTED', 'DISPUTED'],
+  REFUNDED: [],
+  DISPUTED: ['REFUNDED', 'COMPLETED', 'CANCELLED'],
+};
+
+export const CUSTOM_CAKE_TRANSITIONS: Record<CustomCakeOrderState, CustomCakeOrderState[]> = {
+  REQUESTED: ['QUOTED', 'REJECTED', 'CANCELLED'],
+  QUOTED: ['DESIGN_APPROVED', 'REQUESTED', 'CANCELLED'],
+  DESIGN_APPROVED: ['DEPOSIT_PAID', 'CANCELLED'],
+  DEPOSIT_PAID: ['IN_PRODUCTION', 'CANCELLED', 'DISPUTED'],
+  IN_PRODUCTION: ['QUALITY_CHECK', 'DISPUTED'],
+  QUALITY_CHECK: ['READY', 'IN_PRODUCTION', 'DISPUTED'],
+  READY: ['COMPLETED', 'DISPUTED'],
+  COMPLETED: ['DISPUTED'],
+  CANCELLED: [],
+  REJECTED: [],
+  DISPUTED: ['COMPLETED', 'CANCELLED'],
+};
+
+export const B2B_ORDER_TRANSITIONS: Record<B2BOrderState, B2BOrderState[]> = {
+  RFQ: ['QUOTED', 'REJECTED', 'CANCELLED'],
+  QUOTED: ['APPROVED', 'RFQ', 'CANCELLED'],
+  APPROVED: ['PURCHASE_ORDER', 'CANCELLED'],
+  PURCHASE_ORDER: ['FULFILLING', 'CANCELLED', 'DISPUTED'],
+  FULFILLING: ['RECEIVED', 'DISPUTED'],
+  RECEIVED: ['RECONCILED', 'DISPUTED'],
+  RECONCILED: [],
+  CANCELLED: [],
+  REJECTED: [],
+  DISPUTED: ['RECONCILED', 'CANCELLED'],
+};
+
+export const SERVICE_BOOKING_TRANSITIONS: Record<ServiceBookingState, ServiceBookingState[]> = {
+  REQUESTED: ['CONFIRMED', 'REJECTED', 'CANCELLED'],
+  CONFIRMED: ['SCHEDULED', 'CANCELLED', 'REFUND_REQUESTED'],
+  SCHEDULED: ['IN_PROGRESS', 'CANCELLED', 'REFUND_REQUESTED'],
+  IN_PROGRESS: ['COMPLETED', 'REFUND_REQUESTED'],
+  COMPLETED: ['REFUND_REQUESTED'],
+  CANCELLED: [],
+  REJECTED: [],
+  REFUND_REQUESTED: ['REFUNDED', 'REJECTED'],
+  REFUNDED: [],
+};
+
+export function canTransition<T extends string>(
+  table: Record<T, T[]>,
+  from: T,
+  to: T,
+): boolean {
+  const allowed = table[from];
+  return Array.isArray(allowed) && allowed.includes(to);
+}

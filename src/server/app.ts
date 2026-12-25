@@ -57,6 +57,113 @@ import { SUPPORTED_LOCALES, type SupportedLocale } from '../domain/i18n.ts';
 import { generateCakeConceptWithGemini, runBakeraCopilot } from './gemini.ts';
 import { createPayosPaymentLink, getPayosConfigStatus, verifyPayosWebhookSignature } from './payos.ts';
 import { getEmailProviderStatus, getNotificationHistory, sendTransactionalEmail } from './email.ts';
+import {
+  MARKETPLACE_CATEGORIES,
+  PRODUCT_TAXONOMY,
+  SERVICE_DEFINITIONS,
+  VIETNAM_PROVINCES_34,
+} from '../domain/taxonomy.ts';
+import {
+  getDemoFallbackCatalog,
+  normalizeSearchText,
+  type MarketplaceProductDTO,
+} from '../domain/demoCatalog.ts';
+import { runScaleSeed } from '../db/seedScale.ts';
+
+let activeSeedTask: Promise<Awaited<ReturnType<typeof runScaleSeed>>> | null = null;
+
+function isBetaFallbackAllowed(): boolean {
+  if (process.env['ALLOW_BETA_DEMO_FALLBACK'] === 'true') return true;
+  if (process.env['COMMERCIAL_PRODUCTION'] === 'true') return false;
+  return getDatabaseConfigSummary().host === 'unconfigured';
+}
+
+function applyMarketplaceFilters(
+  sourceList: MarketplaceProductDTO[],
+  query: Record<string, unknown>,
+) {
+  const category = typeof query.category === 'string' ? query.category.trim() : '';
+  const subCategory = typeof query.subCategory === 'string' ? query.subCategory.trim() : '';
+  const city = typeof query.city === 'string' ? query.city.trim() : '';
+  const search = typeof query.search === 'string' ? query.search.trim() : '';
+  const rescue = query.rescue === 'true';
+  const featured = query.featured === 'true';
+  const wholesale = query.wholesale === 'true';
+  const minPrice = query.minPrice !== undefined && query.minPrice !== '' ? Number(query.minPrice) : null;
+  const maxPrice = query.maxPrice !== undefined && query.maxPrice !== '' ? Number(query.maxPrice) : null;
+  const sort = typeof query.sort === 'string' ? query.sort : 'featured';
+  const rawPage = Number(query.page);
+  const rawLimit = Number(query.limit);
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(100, Math.floor(rawLimit)) : 24;
+
+  let list = [...sourceList];
+
+  if (category && category !== 'all') {
+    const catNorm = normalizeSearchText(category);
+    list = list.filter(
+      (p) =>
+        normalizeSearchText(p.category) === catNorm ||
+        normalizeSearchText(p.subCategory) === catNorm,
+    );
+  }
+  if (subCategory && subCategory !== 'all') {
+    const subNorm = normalizeSearchText(subCategory);
+    list = list.filter((p) => normalizeSearchText(p.subCategory).includes(subNorm));
+  }
+  if (city && city !== 'all') {
+    const cityNorm = normalizeSearchText(city);
+    list = list.filter((p) => normalizeSearchText(p.bakeryCity) === cityNorm);
+  }
+  if (search) {
+    const q = normalizeSearchText(search);
+    list = list.filter(
+      (p) =>
+        normalizeSearchText(p.name).includes(q) ||
+        normalizeSearchText(p.nameEn).includes(q) ||
+        normalizeSearchText(p.category).includes(q) ||
+        normalizeSearchText(p.subCategory).includes(q) ||
+        normalizeSearchText(p.bakeryName).includes(q) ||
+        normalizeSearchText(p.description).includes(q),
+    );
+  }
+  if (rescue) list = list.filter((p) => p.isRescueEligible && p.stockQty > 0 && p.rescuePriceVnd);
+  if (featured) list = list.filter((p) => p.isFeatured);
+  if (wholesale) list = list.filter((p) => p.moq >= 2);
+  if (minPrice !== null && Number.isFinite(minPrice) && minPrice >= 0) {
+    list = list.filter((p) => (rescue && p.rescuePriceVnd ? p.rescuePriceVnd : wholesale ? p.wholesalePriceVnd : p.priceVnd) >= minPrice);
+  }
+  if (maxPrice !== null && Number.isFinite(maxPrice) && maxPrice > 0) {
+    list = list.filter((p) => (rescue && p.rescuePriceVnd ? p.rescuePriceVnd : wholesale ? p.wholesalePriceVnd : p.priceVnd) <= maxPrice);
+  }
+
+  switch (sort) {
+    case 'price_asc':
+      list.sort((a, b) => a.priceVnd - b.priceVnd);
+      break;
+    case 'price_desc':
+      list.sort((a, b) => b.priceVnd - a.priceVnd);
+      break;
+    case 'rating':
+      list.sort((a, b) => b.rating - a.rating || Number(b.isFeatured) - Number(a.isFeatured));
+      break;
+    case 'newest':
+      list.sort((a, b) => b.id - a.id);
+      break;
+    case 'featured':
+    default:
+      list.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || b.rating - a.rating || a.id - b.id);
+      break;
+  }
+
+  const total = list.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const safePage = Math.min(page, totalPages);
+  const offset = (safePage - 1) * limit;
+  const paged = list.slice(offset, offset + limit);
+
+  return { paged, total, page: safePage, limit, totalPages };
+}
 
 // In-memory idempotency cache for duplicate write suppression (per-instance + DB unique order numbers)
 const idempotencyStore = new Map<string, { statusCode: number; body: unknown; createdAt: number }>();
@@ -115,11 +222,16 @@ export function createApp(): Express {
     const dbSummary = getDatabaseConfigSummary();
     res.json({
       status: 'ok',
-      version: '1.0.5',
+      version: '1.1.0',
       service: 'BAKERA Global Bakery Industry Ecosystem',
       demoMode: isDemoModeEnabled(),
+      firebaseVerifier: 'node-crypto-rs256',
+      betaDemoFallbackAllowed: isBetaFallbackAllowed(),
       languages: SUPPORTED_LOCALES,
       intelligenceEnginesCount: SIXTEEN_INTELLIGENCE_ENGINES.length,
+      taxonomyCount: PRODUCT_TAXONOMY.length,
+      servicesCount: SERVICE_DEFINITIONS.length,
+      provincesCount: VIETNAM_PROVINCES_34.length,
       databaseMode: dbSummary.mode,
       databaseConfigured: dbSummary.host !== 'unconfigured',
       serverless: dbSummary.serverless,
@@ -454,13 +566,40 @@ export function createApp(): Express {
   });
 
   app.get('/api/products', async (req, res) => {
-    try {
-      const category = typeof req.query.category === 'string' ? req.query.category : '';
-      const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
-      const rescue = req.query.rescue === 'true';
-      const featured = req.query.featured === 'true';
-      const wholesale = req.query.wholesale === 'true';
+    const dbSummary = getDatabaseConfigSummary();
+    const fallbackAllowed = isBetaFallbackAllowed();
 
+    // When PostgreSQL is not configured on this environment:
+    // - In explicit beta preview mode, return the clearly labeled read-only demo catalog.
+    // - In commercial production, NEVER return fake products or HTTP 200 []; return HTTP 503.
+    if (dbSummary.host === 'unconfigured') {
+      if (fallbackAllowed) {
+        const result = applyMarketplaceFilters(getDemoFallbackCatalog(), req.query as Record<string, unknown>);
+        res.json({
+          products: result.paged,
+          total: result.total,
+          page: result.page,
+          limit: result.limit,
+          totalPages: result.totalPages,
+          source: 'demo_fallback',
+          isDemoFallback: true,
+          checkoutDisabled: true,
+          notice:
+            'Đang hiển thị danh mục Beta Demo chỉ đọc (chưa cấu hình DATABASE_URL trên môi trường này). Thanh toán tạm tắt để bảo toàn dữ liệu thương mại.',
+          categories: MARKETPLACE_CATEGORIES,
+        });
+        return;
+      }
+      res.status(503).json({
+        error: 'Cơ sở dữ liệu PostgreSQL chưa được cấu hình trên máy chủ.',
+        code: 'DATABASE_NOT_CONFIGURED',
+        products: [],
+        total: 0,
+      });
+      return;
+    }
+
+    try {
       const [allProducts, allOrgs, activeRecalls] = await withSeed(() =>
         Promise.all([
           db.select().from(products).orderBy(desc(products.isFeatured), desc(products.rating)),
@@ -473,7 +612,7 @@ export function createApp(): Express {
       const recalledNames = new Set(activeRecalls.map((fp) => fp.productName.toLowerCase()));
       const orgById = new Map(allOrgs.map((o) => [o.id, sanitizeOrgForPublic(o)]));
 
-      let list = allProducts
+      const list: MarketplaceProductDTO[] = allProducts
         .filter((p) => p.isActive && !recalledNames.has(p.name.toLowerCase()))
         .map((p) => {
           const org = orgById.get(p.organizationId);
@@ -487,39 +626,85 @@ export function createApp(): Express {
             bakeryCity: org?.city ?? 'TP. Hồ Chí Minh',
             bakeryDistrict: org?.district ?? '',
             sameDayEligible: org?.sameDayEligible ?? false,
+            isDemoFallback: false,
           };
         });
 
-      if (category && category !== 'all') {
-        list = list.filter(
-          (p) => p.category.toLowerCase() === category.toLowerCase() || p.subCategory.toLowerCase() === category.toLowerCase(),
-        );
-      }
-      if (search) {
-        const q = search.toLowerCase();
-        list = list.filter(
-          (p) =>
-            p.name.toLowerCase().includes(q) ||
-            p.nameEn.toLowerCase().includes(q) ||
-            p.category.toLowerCase().includes(q) ||
-            p.bakeryName.toLowerCase().includes(q),
-        );
-      }
-      if (rescue) list = list.filter((p) => p.isRescueEligible && p.stockQty > 0 && p.rescuePriceVnd);
-      if (featured) list = list.filter((p) => p.isFeatured);
-      if (wholesale) list = list.filter((p) => p.moq >= 3);
-
-      res.json({ products: list, total: list.length });
+      const result = applyMarketplaceFilters(list, req.query as Record<string, unknown>);
+      res.json({
+        products: result.paged,
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages: result.totalPages,
+        source: 'postgresql',
+        isDemoFallback: false,
+        checkoutDisabled: false,
+        categories: MARKETPLACE_CATEGORIES,
+      });
     } catch (error) {
       console.error('GET /api/products failed:', error);
-      res.status(500).json({ error: 'Failed to load products.' });
+      // NEVER conceal commercial database errors behind HTTP 200 []
+      if (process.env['ALLOW_BETA_DEMO_FALLBACK'] === 'true') {
+        const result = applyMarketplaceFilters(getDemoFallbackCatalog(), req.query as Record<string, unknown>);
+        res.json({
+          products: result.paged,
+          total: result.total,
+          page: result.page,
+          limit: result.limit,
+          totalPages: result.totalPages,
+          source: 'demo_fallback',
+          isDemoFallback: true,
+          checkoutDisabled: true,
+          notice:
+            'Kết nối PostgreSQL tạm thời gián đoạn — đang hiển thị danh mục Beta Demo chỉ đọc. Thanh toán tạm khóa.',
+          categories: MARKETPLACE_CATEGORIES,
+        });
+        return;
+      }
+      res.status(503).json({
+        error: 'Không thể kết nối cơ sở dữ liệu sản phẩm. Vui lòng thử lại sau ít phút.',
+        code: 'DATABASE_UNAVAILABLE',
+        products: [],
+        total: 0,
+      });
     }
   });
 
   app.get('/api/products/:slug', async (req, res) => {
+    const slug = req.params.slug;
+    const dbSummary = getDatabaseConfigSummary();
+
+    if (dbSummary.host === 'unconfigured') {
+      if (isBetaFallbackAllowed()) {
+        const demoItem = getDemoFallbackCatalog().find((p) => p.slug === slug);
+        if (!demoItem) {
+          res.status(404).json({ error: 'Product not found.' });
+          return;
+        }
+        res.json({
+          product: demoItem,
+          organization: {
+            id: demoItem.organizationId,
+            slug: demoItem.bakerySlug,
+            name: demoItem.bakeryName,
+            city: demoItem.bakeryCity,
+            district: demoItem.bakeryDistrict,
+            verified: false,
+            description: 'Đối tác mô phỏng trong chế độ Beta Demo chỉ đọc.',
+          },
+          isDemoFallback: true,
+          checkoutDisabled: true,
+        });
+        return;
+      }
+      res.status(503).json({ error: 'Database is not configured.', code: 'DATABASE_NOT_CONFIGURED' });
+      return;
+    }
+
     try {
       const [product] = await withSeed(() =>
-        db.select().from(products).where(eq(products.slug, req.params.slug)).limit(1),
+        db.select().from(products).where(eq(products.slug, slug)).limit(1),
       );
       if (!product) {
         res.status(404).json({ error: 'Product not found.' });
@@ -534,11 +719,81 @@ export function createApp(): Express {
           variants: JSON.parse(product.variantsJson || '[]'),
         },
         organization: org ? sanitizeOrgForPublic(org) : null,
+        isDemoFallback: false,
+        checkoutDisabled: false,
       });
     } catch (error) {
       console.error('GET /api/products/:slug failed:', error);
-      res.status(500).json({ error: 'Failed to load product detail.' });
+      res.status(503).json({ error: 'Failed to load product detail.', code: 'DATABASE_UNAVAILABLE' });
     }
+  });
+
+  // Public SMP04 taxonomy, services, provinces & read-only demo catalog APIs
+  app.get('/api/public/taxonomy', (req, res) => {
+    const family = typeof req.query.family === 'string' ? req.query.family.trim() : '';
+    const search = typeof req.query.search === 'string' ? normalizeSearchText(req.query.search) : '';
+    let items = PRODUCT_TAXONOMY;
+    if (family && family !== 'all') {
+      items = items.filter((r) => r.family === family);
+    }
+    if (search) {
+      items = items.filter(
+        (r) =>
+          normalizeSearchText(r.nameVi).includes(search) ||
+          normalizeSearchText(r.nameEn).includes(search) ||
+          normalizeSearchText(r.subCategory).includes(search) ||
+          normalizeSearchText(r.code).includes(search),
+      );
+    }
+    const families = Array.from(new Set(PRODUCT_TAXONOMY.map((t) => t.family)));
+    res.json({
+      categories: MARKETPLACE_CATEGORIES,
+      families,
+      taxonomy: items,
+      total: items.length,
+    });
+  });
+
+  app.get('/api/public/services', (req, res) => {
+    const group = typeof req.query.group === 'string' ? req.query.group.trim() : '';
+    const search = typeof req.query.search === 'string' ? normalizeSearchText(req.query.search) : '';
+    let items = SERVICE_DEFINITIONS;
+    if (group && group !== 'all') {
+      items = items.filter((s) => s.categoryGroup === group);
+    }
+    if (search) {
+      items = items.filter(
+        (s) =>
+          normalizeSearchText(s.nameVi).includes(search) ||
+          normalizeSearchText(s.nameEn).includes(search) ||
+          normalizeSearchText(s.type).includes(search),
+      );
+    }
+    res.json({ services: items, total: items.length });
+  });
+
+  app.get('/api/public/provinces', (req, res) => {
+    const region = typeof req.query.region === 'string' ? req.query.region.trim() : '';
+    const items =
+      region && region !== 'all'
+        ? VIETNAM_PROVINCES_34.filter((p) => p.region === region)
+        : VIETNAM_PROVINCES_34;
+    res.json({ provinces: items, total: items.length });
+  });
+
+  app.get('/api/public/demo-catalog', (req, res) => {
+    const result = applyMarketplaceFilters(getDemoFallbackCatalog(), req.query as Record<string, unknown>);
+    res.json({
+      products: result.paged,
+      total: result.total,
+      page: result.page,
+      limit: result.limit,
+      totalPages: result.totalPages,
+      source: 'demo_fallback',
+      isDemoFallback: true,
+      checkoutDisabled: true,
+      categories: MARKETPLACE_CATEGORIES,
+    });
   });
 
   // Public recipe library (non-confidential fields only — excludes COGS & private margins)
@@ -2279,6 +2534,46 @@ export function createApp(): Express {
       res.status(500).json({ error: 'Failed to load platform administration overview.' });
     }
   });
+
+  app.post(
+    '/api/admin/seed-demo',
+    requireAuth,
+    requirePermission('admin:platform'),
+    async (req: AuthRequest, res) => {
+      if (process.env['COMMERCIAL_PRODUCTION'] === 'true' || process.env['NODE_ENV'] === 'production') {
+        res.status(403).json({
+          error: 'Không cho phép khởi tạo dữ liệu mẫu trên môi trường production thương mại.',
+          code: 'DEMO_SEED_BLOCKED_IN_PROD',
+        });
+        return;
+      }
+      if (activeSeedTask) {
+        res.status(409).json({
+          error: 'Một tiến trình khởi tạo dữ liệu mẫu đang chạy. Vui lòng đợi hoàn tất.',
+          code: 'SEED_IN_PROGRESS',
+        });
+        return;
+      }
+
+      const stage = req.body?.stage === 'B' ? 'B' : 'A';
+      const confirm = req.body?.confirmDemo === true;
+      if (!confirm) {
+        res.status(400).json({ error: 'Cần xác nhận rõ ràng confirmDemo: true để khởi tạo dữ liệu.' });
+        return;
+      }
+
+      activeSeedTask = runScaleSeed(stage);
+      try {
+        const result = await activeSeedTask;
+        res.json({ status: 'seeded', ...result });
+      } catch (error) {
+        console.error('POST /api/admin/seed-demo failed:', error);
+        res.status(500).json({ error: 'Khởi tạo dữ liệu mẫu thất bại.' });
+      } finally {
+        activeSeedTask = null;
+      }
+    },
+  );
 
   return app;
 }

@@ -22,8 +22,8 @@ export interface ScaleStageConfig {
 }
 
 export const STAGE_CONFIGS: Record<'A' | 'B', ScaleStageConfig> = {
-  A: { stage: 'A', bakeries: 100, suppliers: 50, branches: 150, products: 1000 },
-  B: { stage: 'B', bakeries: 300, suppliers: 120, branches: 500, products: 3000 },
+  A: { stage: 'A', bakeries: 60, suppliers: 30, branches: 100, products: 600 },
+  B: { stage: 'B', bakeries: 250, suppliers: 120, branches: 450, products: 5000 },
 };
 
 const CITIES = [
