@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Search, Leaf, Building2, ShoppingBag } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { Search, Leaf, Building2, ShoppingBag, RefreshCw } from 'lucide-react';
 import { SafeImage } from '../components/SafeImage.tsx';
 import { useApp } from '../context/AppContext.tsx';
 import { formatVnd } from '../domain/i18n.ts';
@@ -47,14 +47,22 @@ const CATEGORIES = [
 
 export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale' }> = ({ mode = 'market' }) => {
   const { t, locale, addToCart } = useApp();
+  const { category: routeCategory } = useParams<{ category?: string }>();
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('all');
+  const [category, setCategory] = useState(routeCategory || 'all');
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
+
+  useEffect(() => {
+    setCategory(routeCategory || 'all');
+  }, [routeCategory]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setLoading(true);
+      setErrorMsg(null);
       const params = new URLSearchParams();
       if (category !== 'all') params.set('category', category);
       if (search.trim()) params.set('search', search.trim());
@@ -62,13 +70,22 @@ export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale'
       if (mode === 'wholesale') params.set('wholesale', 'true');
 
       fetch(`/api/products?${params.toString()}`)
-        .then((r) => r.json())
-        .then((data) => setProducts(data.products || []))
-        .catch((err) => console.error(err))
+        .then(async (r) => {
+          if (!r.ok) {
+            throw new Error(`API ${r.status}`);
+          }
+          const data = await r.json();
+          setProducts(Array.isArray(data.products) ? data.products : []);
+        })
+        .catch((err) => {
+          console.error('Failed to load marketplace products:', err);
+          setProducts([]);
+          setErrorMsg('Không thể tải danh sách sản phẩm từ máy chủ API. Vui lòng thử lại hoặc kiểm tra kết nối cơ sở dữ liệu.');
+        })
         .finally(() => setLoading(false));
-    }, 180);
+    }, 150);
     return () => window.clearTimeout(timer);
-  }, [category, search, mode]);
+  }, [category, search, mode, retryTick]);
 
   const title =
     mode === 'fresh'
@@ -155,6 +172,18 @@ export const MarketplacePage: React.FC<{ mode?: 'market' | 'fresh' | 'wholesale'
           {[1, 2, 3, 4, 5, 6].map((n) => (
             <div key={n} className="h-[380px] rounded-xl bg-[#F5EDE1]/60 animate-pulse" />
           ))}
+        </div>
+      ) : errorMsg ? (
+        <div className="py-16 text-center border border-[#8B261D]/25 bg-[#FFFDF8] rounded-xl space-y-4 px-6">
+          <p className="text-sm font-medium text-[#8B261D]">{errorMsg}</p>
+          <button
+            type="button"
+            onClick={() => setRetryTick((n) => n + 1)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#543724] text-[#FFFDF8] text-xs font-medium cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Thử tải lại
+          </button>
         </div>
       ) : products.length === 0 ? (
         <div className="py-16 text-center border border-dashed border-[#543724]/20 rounded-xl space-y-3">

@@ -115,11 +115,13 @@ export function createApp(): Express {
     const dbSummary = getDatabaseConfigSummary();
     res.json({
       status: 'ok',
+      version: '1.0.4',
       service: 'BAKERA Global Bakery Industry Ecosystem',
       demoMode: isDemoModeEnabled(),
       languages: SUPPORTED_LOCALES,
       intelligenceEnginesCount: SIXTEEN_INTELLIGENCE_ENGINES.length,
       databaseMode: dbSummary.mode,
+      databaseConfigured: dbSummary.host !== 'unconfigured',
       serverless: dbSummary.serverless,
       payos: getPayosConfigStatus().mode,
       email: getEmailProviderStatus().mode,

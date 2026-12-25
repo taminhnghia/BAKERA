@@ -239,7 +239,11 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
         </div>
         <div className="border-t border-white/10 py-5 text-xs text-[#F5EDE1]/60">
           <div className="max-w-[1320px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between gap-2">
-            <span>© 2026 BAKERA — Global Bakery Industry Ecosystem.</span>
+            <span>
+              © 2026 BAKERA — Global Bakery Industry Ecosystem ·{' '}
+              <span className="font-mono text-[#F5EDE1]/80">v{__APP_VERSION__}</span>{' '}
+              <span className="text-[#F5EDE1]/50">({__BUILD_DATE__})</span>
+            </span>
             <span>Asia/Ho_Chi_Minh · VND · 6 Languages (VI / EN / 中文 / 日本語 / 한국어 / ES)</span>
           </div>
         </div>
